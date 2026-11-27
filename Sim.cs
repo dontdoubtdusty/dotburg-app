@@ -191,6 +191,7 @@ partial class Sim
     public void Note(string text)
     {
         if (Quiet || recentNotes.Contains(text)) return;
+        AwayLog?.Add(text);   // kept for the Dotburg Today window while a catch-up plays (Offline.cs)
         recentNotes.Insert(0, text);
         if (recentNotes.Count > 12) recentNotes.RemoveAt(recentNotes.Count - 1);
         // Written by the chronicler (Chronicler.cs): in their voice, signed, or left out if they would rather not.
@@ -208,6 +209,7 @@ partial class Sim
         Crier = text;
         CrierLine(text);   // every call is kept in the crier's Messenger chat (Messenger.cs)
         Pop("", text, "", false, true);
+        ReignHeard(text);   // the line that names a new leader (Reigns.cs)
         chatterDue = TickNo + Secs(ChatterMs[0] / 1000, ChatterMs[1] / 1000);
     }
 

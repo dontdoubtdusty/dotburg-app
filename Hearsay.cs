@@ -277,13 +277,40 @@ partial class Sim
     }
 
     // A mood reason as street talk (0.90.1): the tips' short labels read as gossip, not as a list entry.
-    static string SpyTale(string why)
+    // The grove walk names a real pair seen there (0.90.2), else stays nameless.
+    string SpyTale(string why)
     {
-        if (why == "Walks in the grove") return "folk are out walking in the grove, and happier for it";
+        if (why == "Walks in the grove")
+            return GrovePair() is { } pair ? $"{pair} were out walking in the grove, and happier for it" : "folk are out walking in the grove, and happier for it";
         if (why == "They grumble about the times") return "people grumble about the times";
         if (why.StartsWith("The leader is ")) return $"they call you {why["The leader is ".Length..]}";
         if (why.StartsWith("A feud between ")) return $"there's bad blood between {why["A feud between ".Length..]}";
         return why.Length > 1 ? char.ToLowerInvariant(why[0]) + why[1..] : why;
+    }
+
+    // A living grown-up pair of townsfolk bound by marriage or friendship, picked by a hash of the day (no Rng), named
+    // as "the Millers" when they share a family name, else by both first names; null when the town has no such pair.
+    string? GrovePair()
+    {
+        bool Ok(Walker? w) => w is { Gone: false, Lead: false, Kid: 0 } && w.Kind == "";
+        var pairs = new List<(Walker a, Walker b)>();
+        foreach (var a in Walkers)
+        {
+            if (!Ok(a)) continue;
+            foreach (var bd in a.Bonds)
+                if (bd.Kind == "friend" && bd.Who > a.Id && (bd.Who == a.Spouse || bd.Str >= 0.3) && ById(bd.Who) is { } b && Ok(b))
+                    pairs.Add((a, b));
+        }
+        if (pairs.Count == 0) return null;
+        var married = pairs.Where(p => p.a.Spouse == p.b.Id).ToList();
+        var pool = married.Count > 0 ? married : pairs;   // couples first, as the owner asked
+        var (x, y) = pool[(int)(Trait01(DayNumber, 4071) * pool.Count) % pool.Count];
+        if (x.Last != "" && x.Last == y.Last)
+        {
+            string l = x.Last;
+            return "the " + (l.EndsWith("s") || l.EndsWith("x") || l.EndsWith("z") || l.EndsWith("ch") || l.EndsWith("sh") ? l + "es" : l + "s");
+        }
+        return $"{CitizenFirst(x)} and {CitizenFirst(y)}";
     }
 
     // A sister's reason as a key: her ruler's trait or the rule gap, without amounts.

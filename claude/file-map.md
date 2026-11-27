@@ -54,8 +54,12 @@ Line counts are rough (refreshed Nov 14, 2026, version 0.86.0; Hearsay.cs added 
 | `Sounds.cs` | 233 | Messenger sounds (message, nudge, sign-in, chronicle ding, start-up chord, minimise and restore whooshes): loads `resources/sounds` or makes them in code, picks one per frame (`ListenForSounds`), mute (`ToggleMute`, M, `SpeakerButton`). |
 | `Restart.cs` | 123 | Restart button in the town title bar, XP confirm dialog, `Restart()` (backup, archived chronicle, new region). |
 | `XpText.cs` | 165 | Text drawn by Windows GDI as XP drew it (`GetGlyphOutline`, gasp-table smoothing), copied into the ImGui font atlas as custom glyphs (`Add`, `Paint`). |
-| `Offline.cs` | 75 | Work offline (0.89): the player's 0, 1 or 2 hours (`offline` file), `PlanCatchUp`, `StepCatchUp` (plays the capped time away behind the sign-in page), `CatchUpLine`. |
-| `Menus.cs` | 190 | The Messenger menu bar (0.89): File (Work offline submenu, Exit), Help (About Dotburg); `MenuBar`, `MenuLayer`, `DropDown`, `AboutBox`. |
+| `Offline.cs` | 78 | Work offline (0.89): the player's 0, 1 or 2 hours (`offline` file), `PlanCatchUp`, `StepCatchUp` (plays the capped time away behind the sign-in page; starts and ends Dotburg Today), `CatchUpLine`. |
+| `Reigns.cs` | 110 | The roll of leaders (0.93): `Reign`, `Sim.Reigns`, `HowWords`, `OpenReign` (from `Appoint`), `CloseReign`, `RetitleReign`, `EnsureReign` (load), `ReignHeard` (the announcing line and the leader toast), `ReignSpan`, `ReignsLine` (soak). |
+| `TodayUi.cs` | 213 | Dotburg Today after a catch-up and View > Leaders (0.93): `TodayStart`/`TodayEnd`, `TodayBox`, `LeadersBox`, `ReignRow`, `LeaderFace` (the leader portrait, shared with the Messenger), `ModalBack`, `ModalFrame`, `ScrollField`, `Heading`. |
+| `Menus.cs` | 201 | The Messenger menu bar (0.89): File (Work offline submenu, Exit), View (Leaders, Dotburg Today; 0.93), Help (Dotburg Help, the wiki in a browser, About Dotburg); `MenuBar`, `MenuLayer` (also F1), `DropDown`, `AboutBox`. |
+| `Wiki.cs` | 114 | The wiki, Dotburg's part only (0.93.1): name, colors, `ExtraCss`, buildings drawn as SVG from their sprites (`SpriteSvg`, `SpritePixels`), picture sizes for Help (`Aspect`, `PngSize`, `ShotPath`), and pass-throughs (`Pages`, `Find`, `Runs`, `Plain`, ...) that `HelpUi.cs` uses. Reading `resources/wiki.txt`, category pages, link checks and `Dotburg Wiki.html` are `Raykit.Wiki` (`../raykit/src/Wiki.cs`, ProjectReference in `DotburgApp.csproj`). `WikiPage` is `Raykit.WikiPage` (global alias at the top). |
+| `HelpUi.cs` | 540* | Help > Dotburg Help (0.91, wiki look 0.92): `OpenHelp`, `HelpBox` (XP window: Back, Main page, Open in browser, Close), `HelpContents`, `HelpPage` (own y layout, text wraps beside the infobox), `Infobox`, `DrawWikiPic`, `TocBox`, `Table`, `Boxed` (navbox, categories), `MainExtras` (portals, Did you know), `Flow` (word wrap with links), `OpenWikiInBrowser`. |
 | `Storage.cs` | 304 | Save and load (`town.json`, temp file then move), chronicle file and archive (`ArchiveChronicle`), backup before a restart (`Backup`), `DOTBURG_DIR` override for tests. |
 
 ## Other files
@@ -67,6 +71,8 @@ Line counts are rough (refreshed Nov 14, 2026, version 0.86.0; Hearsay.cs added 
 | `Build Dotburg.bat` | Publishes Release to `..\Dotburg Town` and makes the Desktop and Start menu shortcuts. Run after meaningful changes (close the app first). |
 | `DotburgApp.csproj` | .NET 10, Raylib-cs 8, ImGui.NET, rlImgui-cs; copies `resources/`. |
 | `resources/voices.txt` | The Voices phrase file: tagged hand-written parts (format at its top). Check it with `--voices`. |
+| `resources/wiki.txt` | The wiki pages (format and writing rule at its top), for Help and `Dotburg Wiki.html`. `Build Dotburg.bat` writes the web page and lists broken links and missing pictures. |
+| `resources/make-wiki-images.ps1`, `resources/wiki-images/` | The wiki's screenshots (16: town scenes at 8x from `--pic`, plus the whole window), made by running the Release build with test flags. Rerun after the town's look changes. |
 | `resources/` | `dotburg.ico`, `dotburg.png`, `dotburg-512.png` (icon), `make-icon.mjs` (draws it), `fonts/PixelifySans.ttf`. |
 | `resources/avatars.png`, `resources/make-photo-avatars.ps1`, `resources/avatar-photos/` | Display pictures (0.75: 64 cells, 8 across, 96 px): 58 Pexels photos and 6 kept cartoons, listed with crop and 2005-style treatment in `avatar-photos/avatars.txt`; the script builds the atlas from that list. |
 | `resources/make-avatars.ps1`, `resources/avatar-sheets/` | The old AI icon sheets and the script that cut them (0.57); kept as the source of the 6 cartoon cells. |
@@ -77,6 +83,7 @@ Line counts are rough (refreshed Nov 14, 2026, version 0.86.0; Hearsay.cs added 
 | `%APPDATA%\Dotburg\` | `town.json` (save), `chronicle.txt` (the chronicle), `chronicles\` (chronicles of towns before a restart), `town-before-restart.json` (backup), `muted` (sound off). |
 
 ## Where to find things
+- Who led when and how each leader came in: `Sim.Reigns` and `HowWords` in `Reigns.cs` (set in `Appoint` via `nextHow` in `Politics.cs`); shown by `TodayUi.cs`.
 - How wars and blights start, run and end: `MaybeWar`, `StepWar`, `StepSisterWar`, `StepBlight` in `War.cs` (called from `Events()` in `Region.cs`); what a struck sister suffers: `Struck`.
 - What someone says in the Messenger: `resources/voices.txt` for events moved to Voices (sister aid, notables, the leader's friends and enemies), else the tables at the bottom of `Messenger.cs`; how a part is picked: `Voices.Score` and `Pick` in `Voices.cs`.
 - How fires start, spread and are fought: `Fuel` and `StepFires` in `Fires.cs`; how often they start: `FireDice`.

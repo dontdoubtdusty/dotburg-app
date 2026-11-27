@@ -30,6 +30,7 @@ partial class Sim
         int lid = lw?.Id ?? 0;
         if (lid != PalLeader) NewLeader(PalLeader, lid);
         else FallHow = "";   // the same leader kept the chair (a speaker's turn came back to them): forget how
+        RetitleReign();   // an epithet earned in office reaches the roll of leaders (Reigns.cs)
         if (lw == null) return;
 
         // Who qualifies now: friendship or grudge in either direction, with a lower bar to stay than to join.

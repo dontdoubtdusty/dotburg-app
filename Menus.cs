@@ -4,7 +4,9 @@ using Raylib_cs;
 
 namespace Dotburg;
 
-// The Messenger's menu bar (0.89), as MSN had under its title bar: File (Work offline, Exit) and Help (About).
+// The Messenger's menu bar (0.89), as MSN had under its title bar: File (Work offline, Exit), View (Leaders and
+// Dotburg Today, 0.93) and Help (Dotburg Help,
+// the wiki in a browser, About).
 // The bar is drawn with the Messenger; the drop-downs and the About box are drawn last, over everything.
 public partial class Program
 {
@@ -13,14 +15,14 @@ public partial class Program
         // One row of a drop-down: a label, what a click does, or a submenu; Check draws a bullet before it.
         record MenuRow(string Label, Action? Do = null, bool Sub = false, bool Check = false, bool Line = false);
 
-        int menuOpen;                 // 0 none, 1 File, 2 Help
+        int menuOpen;                 // 0 none, 1 File, 2 View, 3 Help
         bool subOpen;                 // File > Work offline's submenu is showing
         bool aboutOpen;               // the About box is up
         Vector2 menuAt;               // where the open drop-down hangs (under its label)
         Vector2 barA, barB;           // the menu bar this frame, so a click on it does not close the menu
 
         static float MenuH => ImGui.GetTextLineHeight() + 6;
-        static readonly string[] MenuNames = { "File", "Help" };
+        static readonly string[] MenuNames = { "File", "View", "Help" };
 
         // The bar itself, from a across to right. Click a name to open its menu; while one is open, moving onto
         // another name opens that one instead, as Windows does.
@@ -57,15 +59,30 @@ public partial class Program
         MenuRow[] OfflineRows() => OfflineChoices.Select(h => new MenuRow(
             h == 0 ? "Off: the town waits while closed" : $"Keep going for up to {h} hour{(h > 1 ? "s" : "")}",
             () => SetOffline(h), Check: offlineHours == h)).ToArray();
-        MenuRow[] HelpRows() => new MenuRow[] { new("About Dotburg", () => aboutOpen = true) };
+        MenuRow[] ViewRows() => new MenuRow[]
+        {
+            new($"Leaders of {sim.Name}", OpenLeaders),
+            new("Dotburg Today", () => { todayOpen = true; listTop = true; }),
+        };
+        MenuRow[] HelpRows() => new MenuRow[]
+        {
+            new("Dotburg Help   F1", () => OpenHelp()),
+            new("Open the wiki in a browser", OpenWikiInBrowser),
+            new("", Line: true),
+            new("About Dotburg", () => aboutOpen = true),
+        };
 
         // Drawn after everything else: the open drop-down (and submenu), the About box, and whether the rest of the
         // window should ignore the mouse.
         void MenuLayer()
         {
+            if (Raylib.IsKeyPressed(KeyboardKey.F1) && !helpOpen && !askRestart && !aboutOpen && !todayOpen && !leadersOpen) OpenHelp();
             if (menuOpen != 0) OpenMenu();
             if (aboutOpen) AboutBox();
-            modal = askRestart || menuOpen != 0 || aboutOpen;
+            if (todayOpen) TodayBox();
+            if (leadersOpen) LeadersBox();
+            if (helpOpen) HelpBox();
+            modal = askRestart || menuOpen != 0 || aboutOpen || helpOpen || todayOpen || leadersOpen;
         }
 
         // The open drop-down. A see-through window under it catches the mouse; a click anywhere off the menus,
@@ -80,7 +97,7 @@ public partial class Program
             ImGui.End();
 
             var fg = ImGui.GetForegroundDrawList();
-            var rows = menuOpen == 1 ? FileRows() : HelpRows();
+            var rows = menuOpen == 1 ? FileRows() : menuOpen == 2 ? ViewRows() : HelpRows();
             var (a, b, hot, rowTop) = DropDown(fg, menuAt, rows);
             bool over = ImGui.IsMouseHoveringRect(a, b, false) || ImGui.IsMouseHoveringRect(barA, barB, false);
             if (hot >= 0) subOpen = rows[hot].Sub;

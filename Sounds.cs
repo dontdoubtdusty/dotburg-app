@@ -66,7 +66,7 @@ public partial class Program
             if (heardTick < 0) { heardTick = now; heardNudge = sim.NudgeTick; heardChron = chronLast; return; }
 
             bool nudge = sim.NudgeTick != heardNudge;
-            bool online = sim.Toasts.Any(t => t.Text == "has just signed in.");
+            bool online = sim.Toasts.Any(t => t.Text == "has just signed in." || t.Leader);   // a new leader signs in too
             // A message: a line someone else wrote that became visible since the last frame, in a conversation the
             // reader is not looking at right now (MSN stays quiet for the window you are typing in).
             bool reading = panelsOn && Raylib.IsWindowFocused() && !Raylib.IsWindowMinimized();

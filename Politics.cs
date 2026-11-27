@@ -91,6 +91,14 @@ partial class Sim
     public string TraitWords => string.Join(", ", LeaderTraits.Select(t => t.Name));
     public string TraitBlurb => string.Join("; ", LeaderTraits.Select(t => t.Blurb));
 
+    // Test only (--newleader): an election brings in a new leader now, for a shot of the leader toast.
+    public void TestNewLeader()
+    {
+        if (GovKey == "none") FormRule();
+        nextHow = "election";
+        Say($"Election day: {Appoint(null)} wins.");
+    }
+
     // For the soak: the traits of the dot-man who would be chosen from this town now (or a roll if it is empty).
     public string[] TestAppoint()
     {
@@ -152,6 +160,7 @@ partial class Sim
         LastElection = Age;
         Honoured = 0;
         Regnal = new();
+        Reigns.Clear();   // the roll of leaders belongs to the old town
         guards.Clear();
         Bodies.Clear(); // the old town's people of note stay with the old town
         ClearCouncil();
@@ -272,6 +281,7 @@ partial class Sim
         bool keep = lw != null && lw.Kid == 0 && Chance() < Clamp(0.2 + 0.6 * Mood, 0, 0.8) * Math.Min(1, LeaderSuits(Govs.Get(k).Harsh));
         if (keep) RuleKept++; else RuleNew++;
         if (lw != null && !keep) FallHow = "stepdown";
+        if (!keep) nextHow = lw != null ? "rule" : "charge";
         SetGov(k, "", keep);
         // The new leader by first name, or full name when it is the old leader's first name too.
         string nu = Leader == null ? "someone" : lw != null && !keep && old.Contains($" {Leader.Name}") && LeaderWalker is { } nw ? CitizenName(nw) : Leader.Name;
@@ -337,7 +347,7 @@ partial class Sim
         if (LeaderWalker is { } old) Retire(old); // the outgoing leader stays in town under their old title
         foreach (var w in Walkers) w.Lead = false;
         var pool = Walkers.Where(w => !w.Gone && w.Goal != Goal.Leave && w.Goal != Goal.Taken).ToList();
-        if (pool.Count == 0) { Leader = null; return ""; }
+        if (pool.Count == 0) { Leader = null; CloseReign(); return ""; }
         var same = prefer == null ? new List<Walker>() : pool.Where(w => w.C == prefer).ToList();
         // Harsh rule raises the cruel and proud, gentle rule the merciful and tolerant: the candidates' own traits
         // are weighed (0.68), an heir who takes after the parent is likelier, and a dotlet hardly ever rules.
@@ -350,6 +360,7 @@ partial class Sim
         Leader = new Leader { Name = nm, Gen = gen, Since = Age };
         Leader.Traits = CitizenTraits(chosen);
         EnsureBody(chosen, nm, heir);
+        OpenReign(chosen);  // the roll of leaders (Reigns.cs)
         StaticDirty = true; // the seat's banner follows the leader's home
         return LeaderTitle;
     }
@@ -363,6 +374,7 @@ partial class Sim
         if (!keep || LeaderWalker == null) Appoint(null);
         else if (k == "crown" && Leader != null) Regnal[Leader.Name] = Leader.Gen = (Regnal.TryGetValue(Leader.Name, out var n) ? n : 0) + 1;
         guards.RemoveAll(g => g.Goal is not (Goal.Taken or Goal.Fetch));
+        if (keep) RetitleReign();
         StaticDirty = true;
         if (line != "") Say(line);   // "": the caller says it, once the new leader is known
     }
@@ -467,6 +479,7 @@ partial class Sim
         Mood = Clamp(Mood + (G.Mood - 0.6), 0, 1);
         LastElection = Age;
         StaticDirty = true;
+        nextHow = "founding";
         string t = Appoint(null);
         Say($"With {adults.Count} grown dot-men, {Name} settles on {An(G.Lower)}: {why[GovKey].reason}. {t} leads.");
     }
@@ -509,8 +522,8 @@ partial class Sim
             Say(Pick(new[] { "A scandal at the hall.", "Bribes are found in the ledgers.", "The treasury comes up short." }));
             return;
         }
-        if (GovKey == "crown" && Mood > 0.7 && OncePer(25)) { SetGov("council", $"{LeaderTitle} grants {Name} a council.", false); return; }
-        if (GovKey == "temple" && Mood < 0.3 && OncePer(8)) { SetGov("council", $"{Name} turns from the temple to a council.", false); return; }
+        if (GovKey == "crown" && Mood > 0.7 && OncePer(25)) { nextHow = "rule"; SetGov("council", $"{LeaderTitle} grants {Name} a council.", false); return; }
+        if (GovKey == "temple" && Mood < 0.3 && OncePer(8)) { nextHow = "rule"; SetGov("council", $"{Name} turns from the temple to a council.", false); return; }
         if (GovKey == "junta" && OncePer(17)) { SetGov("party", $"{LeaderTitle} declares a Party state.", true); return; }
         if (g.Harsh >= 0.5 && Mood < 0.5 && many && Odds(2 * g.Harsh * (1 - Mood) * TraitMul(t => t.Flee))) Emigrate();
         if (GovKey == "party" && many && Odds((0.12 + 0.2 * (1 - Mood)) * TraitMul(t => t.Arrest))) Arrest();
@@ -530,14 +543,16 @@ partial class Sim
         if (GovKey != "party" && GovKey != "junta" && (GovKey == "crown" || tenure >= 2 || proud)) Honour(); // the proud see to their own statue
         if (GovKey == "party" && Chance() < Collapse)
         {
+            nextHow = "collapse";
             SetGov(TurnTo("council", "commune"), $"{line0} The Party state collapses.", false);
             return;
         }
+        nextHow = GovKey == "crown" ? "heir" : "death";
         string n = Appoint(GovKey == "crown" ? c : null, GovKey == "crown" ? parent : null, GovKey == "crown");
         LastElection = Age;
         string line = $"{line0} {n} {Govs.Succeed[GovKey]}.";
+        Say(line);   // before the festival, so the roll of leaders keeps this line (Reigns.cs)
         if (GovKey == "crown") StartFestival(line); // a coronation
-        Say(line);
     }
 
     // An assassin strikes. The attempt may kill outright, wound (and perhaps kill days later), or be survived.
@@ -582,6 +597,7 @@ partial class Sim
         var parent = Leader?.Traits;
         Unseat(lw, true);
         Nudge(-0.1, "the leader murdered");
+        nextHow = "murder";
         if (GovKey == "crown") { Say($"{line} {Appoint(c, parent, true)} takes the throne."); return; }
         if (G.Harsh >= 0.8)
         {
@@ -605,6 +621,7 @@ partial class Sim
         Nudge(0.25, "the revolution");
         string line = $"Revolution! The {old} falls; {t} flees{(dest != null ? " to " + dest.Name : "")}.";
         Npc("ringleader", "won", false, old);
+        nextHow = "revolution";
         SetGov(TurnTo("commune", "council"), line, false);
         StartFestival(line);
     }
@@ -615,6 +632,7 @@ partial class Sim
         FallHow = "coup";
         Unseat(lw, false);
         Nudge(-0.1, "a coup");
+        nextHow = "coup";
         SetGov("junta", $"A coup: the army deposes {t}{CrisisCause()}.", false);
     }
 
@@ -625,6 +643,7 @@ partial class Sim
         if (GovKey == "commune")
         {
             FallHow = "turn";
+            nextHow = "turn";
             Appoint(null);
             Say($"{(Leader != null ? Leader.Name : "Someone")} takes a turn as speaker.");
             return;
@@ -632,6 +651,7 @@ partial class Sim
         if (Mood < 0.35 && Chance() < 0.3)
         {
             // The strongman comes from the angry: the Party's leader is chosen as usual (cruel and ambitious first).
+            nextHow = "strongman";
             SetGov("party", "", false);
             Say($"A strongman wins the vote{CrisisCause()}: {LeaderTitle}. {Name} becomes a Party state.");
             return;
@@ -644,6 +664,7 @@ partial class Sim
         }
         Nudge(0.05, "a new leader elected");
         FallHow = "election";
+        nextHow = "election";
         Say($"Election day: {Appoint(null)} wins.");
     }
 
@@ -651,6 +672,7 @@ partial class Sim
     {
         string t = LeaderTitle;
         FallHow = "stepdown";
+        nextHow = "stepdown";
         Unseat(lw, false);
         if (tenure >= 2) Honour();
         LastElection = Age;

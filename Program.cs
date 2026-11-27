@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.90.1";
+    const string Version = "Dotburg 0.93.1";
 
     [STAThread]
     static void Main(string[] args)
@@ -85,6 +85,15 @@ public partial class Program
             // --hands: write sample chat hands (Hands.cs) to hands.txt next to the exe and exit.
             if (Array.IndexOf(args, "--hands") >= 0) { Sim.WriteHandSamples(Path.Combine(AppContext.BaseDirectory, "hands.txt")); return; }
             // --voices: check resources/voices.txt and write sample conversations (Voices.cs) to voice-samples.txt next to the exe, then exit.
+            int wikiAt = Array.IndexOf(args, "--wiki-html");   // write the wiki web page (the build calls this) and list broken links
+            if (wikiAt >= 0 && wikiAt + 1 < args.Length)
+            {
+                var bad = Wiki.WriteHtml(args[wikiAt + 1], Version);
+                string report = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[wikiAt + 1]))!, "wiki-problems.txt");
+                if (bad.Count > 0) File.WriteAllLines(report, bad); else File.Delete(report);
+                Environment.ExitCode = bad.Count > 0 ? 1 : 0;
+                return;
+            }
             if (Array.IndexOf(args, "--voices") >= 0) { Sim.WriteVoiceSamples(Path.Combine(AppContext.BaseDirectory, "voice-samples.txt")); return; }
             // --names: sample names to names.txt; with a save in DOTBURG_DIR, also load it and list its townsfolk (never saves).
             if (Array.IndexOf(args, "--names") >= 0)
@@ -130,7 +139,9 @@ public partial class Program
                 else if (args[i] == "--season" && i + 1 < args.Length) forceSeason = int.Parse(args[++i]);
                 else if (args[i] == "--skin" && i + 1 < args.Length) forceSkin = args[++i];
                 else if (args[i] == "--catchup" && i + 1 < args.Length) catchMin = double.Parse(args[++i]);   // play N minutes away on start (Offline.cs)
-                else if (args[i] == "--menu" && i + 1 < args.Length) { string m = args[++i]; menuOpen = m == "help" ? 2 : m == "about" ? 0 : 1; subOpen = m == "offline"; aboutOpen = m == "about"; }   // screenshot an open menu (Menus.cs)
+                else if (args[i] == "--help" && i + 1 < args.Length) OpenHelp(args[++i]);   // screenshot a help page (HelpUi.cs)
+                else if (args[i] == "--menu" && i + 1 < args.Length) { string m = args[++i]; menuOpen = m == "help" ? 3 : m == "view" ? 2 : m == "about" ? 0 : 1; subOpen = m == "offline"; aboutOpen = m == "about"; }   // screenshot an open menu (Menus.cs)
+                else if (args[i] == "--leaders") leadersOpen = true;   // screenshot View > Leaders (TodayUi.cs)
                 else if (args[i] == "--truth") Sim.Truth = true;   // tips show the real numbers, not hearsay (Hearsay.cs)
                 else if (args[i] == "--dread") Sim.ForceDread = 0.8;   // every leader feared (Hearsay.cs), to measure the feared band
             }
@@ -163,6 +174,8 @@ public partial class Program
             if (forceHungry) { sim.TestHunger(); for (int i = 0; i < 400; i++) sim.Tick(Sim.TickMs); }
             if (forceHoard) sim.TestHoard();
             if (forceBrigade) Console.WriteLine(sim.TestBrigade());
+            if (args.Contains("--newleader")) sim.TestNewLeader();   // a leader toast in the shot (Reigns.cs)
+            if (args.Contains("--today")) StepCatchUp(1e9);   // with --catchup N: play it all now, so a shot shows Dotburg Today
             if (forceChat) selKey = sim.TestChat();
             if (args.Contains("--pals")) { selKey = sim.TestPals(); chronicleView.AddRange(sim.ChronicleQueue); }
             if (openChat != null && sim.Convos.FirstOrDefault(c => c.Key.StartsWith(openChat)) is { } oc) selKey = oc.Key;
@@ -265,7 +278,7 @@ public partial class Program
                 }
                 else if (!testing) SnapWindow();
 
-                if (shot != null && frameNo == (forceChat ? 40 : 6))
+                if (shot != null && frameNo == (forceChat || args.Contains("--newleader") ? 40 : 6))
                 {
                     Image s = Raylib.LoadImageFromScreen();
                     Raylib.ExportImage(s, shot);
@@ -320,13 +333,14 @@ public partial class Program
                 string.Join("\n", sim.SayLog!.Where(l => Illness.Any(k => l.Contains(k)))) +
                 $"\n--- sister rulers ---\n{sim.SayLog!.Count(Sim.RulerDeathLine)} ruler deaths in {ticks * Sim.TickMs / Sim.DayMs:F0} days\n" +
                 string.Join("\n", sim.SayLog!.Where(Sim.RulerDeathLine).Take(30)));
-            File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "soak.txt"), $"\n--- hearsay ---\n{sim.HearsayLine()}\n--- council ---\n{sim.CouncilLine()}\n--- notables ---\n{sim.KeepersLine()}\n{string.Join("\n", sim.SayLog!.Where(l => l.Contains("council") || l.Contains("elders of")).TakeLast(25))}\n");
+            File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "soak.txt"), $"\n--- hearsay ---\n{sim.HearsayLine()}\n--- leaders ---\n{sim.ReignsLine()}\n--- council ---\n{sim.CouncilLine()}\n--- notables ---\n{sim.KeepersLine()}\n{string.Join("\n", sim.SayLog!.Where(l => l.Contains("council") || l.Contains("elders of")).TakeLast(25))}\n");
             // How chatty the Messenger is: lines per town day over the last 10 days, by kind of chat, and a sample.
             double days = Math.Min(10, Math.Max(1, sim.Age / Sim.DayMs));
             var kinds = sim.Convos.GroupBy(c => c.Kind).Select(g =>
                 $"{g.Key,-8} chats {g.Count(),2}  lines kept {g.Sum(c => c.Lines.Count),4}  per day {g.Sum(c => c.Lines.Count(l => l.Day > sim.DayNumber - 10)) / days:F1}");
             var sample = sim.Convos.Where(c => c.Kind == "pal").Concat(sim.Convos.Take(4)).SelectMany(c => c.Lines.TakeLast(6).Select(l => $"[{c.Title}] {l.From}: {l.Text}"));
             sample = sample.Concat(sim.Convos.Where(c => c.Title.StartsWith("Steward")).SelectMany(c => c.Lines.TakeLast(15).Select(l => $"[steward] {l.Text}")));   // the morning report (0.87.3)
+            sample = sample.Concat(sim.Convos.Where(c => c.Title.StartsWith("Informer") || c.Title.EndsWith("the gossip")).SelectMany(c => c.Lines.TakeLast(15).Select(l => $"[spymaster] {l.Text}")));   // the spymaster's word (0.90.2)
             File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "soak.txt"), $"\n--- messenger ---\nleaders signed in {sim.PalLeaders}, friends added {sim.PalFriendsMade}, blocked added {sim.PalFoesMade}, best friendship with a leader {sim.PalBestFriend:F2}, worst grudge {sim.PalBestGrudge:F2}\n" + string.Join("\n", kinds) + "\n" + string.Join("\n", sample) + "\n");
             // Every crier line, for judging variety: the full list, and the most common openings.
             File.WriteAllLines(Path.Combine(AppContext.BaseDirectory, "soak-say.txt"), sim.SayLog!);

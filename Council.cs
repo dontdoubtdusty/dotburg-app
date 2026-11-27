@@ -26,7 +26,8 @@ partial class Sim
     string councilGov = "";          // the rule when last checked
     int councilDay;                  // the day dismissals were last weighed
     readonly Dictionary<int, int> metDay = new();   // dot-man id -> the day they last walked to the council; not saved
-    public int CouncilFilled, CouncilDropped, CouncilSnubbed, CouncilKept;   // soak counters
+    public int CouncilFilled, CouncilDropped, CouncilSnubbed, CouncilKept, CouncilDismissed;   // soak counters
+    double councilGrudgeMax, councilGrudgeAt;   // soak: deepest councillor-leader grudge weighed, and the bar it faced
 
     static readonly string[] JobSeats = { "steward", "captain", "physician", "spymaster" };
     static readonly string[] ElderSeats = { "elder", "elder2" };
@@ -202,7 +203,9 @@ partial class Sim
             var w = ById(s.Id);
             if (w == null) continue;
             double grudge = Math.Max(BondOf(w, lw.Id, "grudge")?.Str ?? 0, BondOf(lw, w.Id, "grudge")?.Str ?? 0);
+            if (grudge > councilGrudgeMax) { councilGrudgeMax = grudge; councilGrudgeAt = at; }
             if (grudge < at) continue;
+            CouncilDismissed++;
             Drop(s, w, lw, true);
             Say($"{LeaderTitle} puts {CitizenName(w)} out of the council.", true);
             return;   // one a day at most
@@ -336,7 +339,7 @@ partial class Sim
 
     // Soak summary: who sits now and how the seats changed hands.
     public string CouncilLine() =>
-        $"seats filled {CouncilFilled}, kept by a new leader {CouncilKept}, dropped or put out {CouncilDropped}, passed over {CouncilSnubbed}\n" +
+        $"seats filled {CouncilFilled}, kept by a new leader {CouncilKept}, dropped or put out {CouncilDropped}, passed over {CouncilSnubbed}, dismissed {CouncilDismissed}, deepest grudge weighed {councilGrudgeMax:F2} (bar {councilGrudgeAt:F2})\n" +
         string.Join("\n", Council.Select(s => ById(s.Id) is { } w
             ? $"{s.Role}: {SeatTitle(s, w)} ({string.Join(", ", CitizenTraits(w))}), {s.How}, {(Age - s.Since) / DayMs:F1} days, skill {Skill(w, s.Role):F2}, tells x{CouncilFactor(s.Role):F2}"
             : $"{s.Role}: gone"));

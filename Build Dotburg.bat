@@ -14,6 +14,20 @@ if errorlevel 1 (
     exit /b 1
 )
 
+rem The wiki as a web page next to the app, made from the same pages as Help > Dotburg Help.
+start "" /wait "%APP%\Dotburg.exe" --wiki-html "%APP%\Dotburg Wiki.html"
+if exist "%APP%\wiki-problems.txt" (
+    echo.
+    echo The wiki has broken links:
+    type "%APP%\wiki-problems.txt"
+)
+
+rem The same page on the website (dddsite, served at dontdoubtdusty.com/dotburg/); commit dddsite to put it live.
+if exist "%~dp0..\dddsite\" (
+    if not exist "%~dp0..\dddsite\dotburg\" mkdir "%~dp0..\dddsite\dotburg"
+    copy /y "%APP%\Dotburg Wiki.html" "%~dp0..\dddsite\dotburg\index.html" >nul
+)
+
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$app = (Resolve-Path '%APP%').Path;" ^
   "$exe = Join-Path $app 'Dotburg.exe';" ^

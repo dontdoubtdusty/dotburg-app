@@ -51,6 +51,19 @@ static class Storage
         public double Since { get; set; }
         public string Why { get; set; } = "";
     }
+    // One reign on the roll of leaders (Reigns.cs).
+    class ReignDto
+    {
+        public int Id { get; set; }
+        public int C { get; set; }
+        public string Gov { get; set; } = "";
+        public string Title { get; set; } = "";
+        public double From { get; set; }
+        public double To { get; set; } = -1;
+        public string How { get; set; } = "";
+        public string Line { get; set; } = "";
+    }
+
     class BodyDto
     {
         public int Id { get; set; }
@@ -100,6 +113,7 @@ static class Storage
         public double LastElection { get; set; }
         public int Honoured { get; set; }
         public Dictionary<string, int> Regnal { get; set; } = new();
+        public List<ReignDto>? Reigns { get; set; }   // 0.93: the roll of leaders; null in older saves
         public double Gold { get; set; } = 12;
         public double EvClock { get; set; }
         public double LastFate { get; set; }
@@ -136,6 +150,7 @@ static class Storage
                 Gov = s.GovKey, Mood = s.Mood, LeaderName = s.Leader?.Name ?? "", LeaderGen = s.Leader?.Gen ?? 1, LeaderSince = s.Leader?.Since ?? 0,
                 LeaderTraits = s.Leader?.Traits ?? Array.Empty<string>(),
                 LastElection = s.LastElection, Honoured = s.Honoured, Regnal = s.Regnal,
+                Reigns = s.Reigns.Select(r => new ReignDto { Id = r.Id, C = r.C, Gov = r.Gov, Title = r.Title, From = r.From, To = r.To, How = r.How, Line = r.Line }).ToList(),
                 Gold = s.Gold, EvClock = s.EvClock, LastFate = s.LastFate,
                 Chronicler = s.ChroniclerId, ChroniclerName = s.ChroniclerName, PalLeader = s.PalLeader, PrevLeader = s.PrevLeader,
                 Sisters = s.Sisters.Select(x => new SisterDto { Name = x.Name, Scheme = x.Scheme, Counts = x.Counts, Cap = x.Cap, Gov = x.Gov, Rel = x.Rel, Gold = x.Gold,
@@ -257,7 +272,10 @@ static class Storage
             s.LastElection = d.LastElection;
             s.Honoured = Sim.Clamp(d.Honoured, 0, 6);
             s.Regnal = d.Regnal ?? new();
+            s.Reigns = (d.Reigns ?? new()).Select(r => new Reign { Id = r.Id, C = r.C, Gov = Govs.Exists(r.Gov) ? r.Gov : s.GovKey, Title = r.Title, From = r.From, To = r.To,
+                How = Sim.HowWords.ContainsKey(r.How) ? r.How : "", Line = r.Line }).TakeLast(Sim.ReignsKept).ToList();
             s.RestoreLeader(d.LeaderName, d.LeaderGen, d.LeaderSince, d.LeaderTraits);
+            s.EnsureReign();   // an older save starts the roll with its sitting leader
             // A save from before 0.78 used 40 first names: anyone sharing a name is named anew (not the leader or former leaders).
             if (d.Dots.Any(x => string.IsNullOrEmpty(x.Fn))) s.RenameDuplicates();
             s.Gold = Sim.Clamp(d.Gold, 0, 100);

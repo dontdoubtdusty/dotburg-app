@@ -24,14 +24,19 @@ Uninstall: delete the `Dotburg Town` folder next to `dotburg-app`, the two **Dot
 The town grows only while the window is open and picks up exactly where it was left. Rest the mouse on a building,
 a piece of land or any bar for details. The Messenger on the right shows the chronicle, the town crier (every call it has made) and whoever the leader talks
 to, in the colour scheme the leader picked; the button at the top right starts a new region (the old town is backed up
-first).
+first). View > Leaders lists every leader the town has had and how each came in; with File > Work offline on, the
+town keeps going for a while after you close it and a Today window sums up what happened while you were away.
 
 | Key | Action |
 |---|---|
 | H | Hide or show the panels |
 | M | Mute or unmute the sounds |
-| F11 | Full screen on or off |
-| Esc | Close the new-region question |
+| F | Full screen on or off |
+| F1 | Open Dotburg Help |
+| Esc | Close the help, a menu or the new-region question |
+
+Help > Dotburg Help in the Messenger (or F1) is the game's wiki: what every part of the town and the window means.
+Help > Open the wiki in a browser shows the same pages as a web page, `Dotburg Wiki.html` in the `Dotburg Town` folder.
 
 ## Known limits
 - Windows only, and built from source on this PC; there is no installer or signed exe.

@@ -1,0 +1,1165 @@
+# The Dotburg wiki: every page of Help > Dotburg Help, and of Dotburg Wiki.html (made from this file by the build).
+#
+# Format
+#   == id | Title | Group      starts a page. Groups appear in the contents in the order they are first used.
+#   ## Heading                 a heading inside a page (three or more make a Contents box).
+#   - text                     a bullet.
+#   | a | b |                  a table row; the first row of a table is its header.
+#   > text                     a hatnote: a short italic line at the top ("For X, see Y").
+#   [[id]] or [[id|words]]     a link to another page (the bare form shows that page's title).
+#   [[cat:Name]]               a link to a category's page.
+#   @image shot:name           the infobox picture: resources/wiki-images/name.png (made by make-wiki-images.ps1)
+#   @image sprite:name         ... or a building drawn from its sprite in Content.cs.
+#   @caption text              the line under the infobox picture.
+#   @info Label: value         one infobox row (values may hold links).
+#   @cat A, B                  the page's categories.
+#   @see id, id                the See also list.
+#   @portal Group | image      main page only: a portal tile for a group, with its picture.
+#   @fact text                 main page only: a "Did you know..." line.
+#   a blank line               ends a paragraph. Lines next to each other join into one paragraph.
+#   # at the start of a line   a comment, ignored.
+#
+# Rule for writing pages: words, no numbers. Say what things are and what tends to cause what, never the odds,
+# thresholds or formulas (those live in claude/systems.md). The player sees the town from the leader's seat and
+# learns only what reaches it; the wiki must not hand them more than that. Use dot-men, dot-woman, dotlets.
+# The first page is the main page, the one Help opens on.
+
+== main | Main page | Getting started
+@portal Getting started | sprite:house
+@portal The town | shot:city
+@portal Buildings | sprite:church
+@portal The townsfolk | shot:festival
+@portal Illnesses | shot:plague
+@portal Rule | sprite:hall
+@portal Rules | sprite:tower
+@portal The region | shot:war
+@portal Events | shot:fire
+@portal The Messenger | shot:window
+@fact ...that a feared leader hears less bad news, and a well-wisher may report praise nobody sings? See [[hearsay]].
+@fact ...that an idle mill gets a mention in the steward's morning report? See [[mill]].
+@fact ...that a wedding across a feud ends the feud? See [[feuds]].
+@fact ...that under some rules dot-men can go hungry beside a full mill? See [[food]].
+@fact ...that a comet is an ill omen in a pious town and a wonder elsewhere? See [[comet]].
+@fact ...that a vengeful dot-man never forgets a grudge? See [[traits]].
+@fact ...that the chronicle is slanted by whoever keeps it? See [[chronicle]].
+@fact ...that ducks, birds and fireflies are never harmed by anything that happens in town? See [[land]].
+Welcome to the Dotburg wiki, the guide to the little pixel town that grows by itself while its window is open. It starts as one house in a field and can become a city. You do not build it and you do not rule it: you watch from the leader's seat. See [[witness]].
+
+New here? Read [[window]] first, then [[growth]] and [[dotmen]].
+
+== witness | Watching, not ruling | Getting started
+@info Type: The way Dotburg is played
+@info Levers: None
+@cat Getting started
+@see hearsay, leader
+Dotburg has no levers on purpose. Nothing you click changes what happens in the town. The leader makes choices, the townsfolk make choices, and the weather and the dice do the rest.
+
+What you learn is what reaches the seat. People tell the leader what they know or what they want the leader to hear. Some news arrives late, some never arrives, and some is wrong. A feared leader hears more good news than there is. See [[hearsay]].
+
+The picture of the town is always true: you see every dot-man walk where they walk. What you cannot see is why. The words, the bars and the tips are where the gaps are.
+
+When the leader dies, falls or loses a vote, the seat passes on, and you see the town through the next leader's eyes, with their own friends and their own blind spots.
+
+The aim is a feeling of smallness: one town among many, in a world that barely notices it. Things happen, people pass, and the town goes on.
+
+== window | The window | Getting started
+@image shot:window
+@caption The town window, the ledger and the Messenger
+@info Parts: Town window, ledger, Messenger
+@info Help: F1
+@cat Getting started, Interface
+@see messenger, mood, clock
+The window has three parts.
+
+## The town window
+The big window on the left. Its title is the town's name and size. Under the title is the government band: the town's banner, its [[rules|rule]], the [[leader]] with their traits and health, the treasury, and the Townsfolk bar, which shows how the leader believes the town feels (see [[mood]]). Below that is the picture of the town itself. Short calls from the [[crier|town crier]] rise over the picture and fade.
+
+The circular arrow in the title bar starts a new region (see [[charter]]). Dotburg asks first and backs the old town up.
+
+## The ledger
+Under the town window. Its title gives the day, the season and the weather. It shows the dot-men in town by colour, the buildings and what comes next, [[food]], the [[sisters|sister towns]] and a Troubles row. The button in its title bar rolls it up.
+
+## The Messenger
+On the right, if the window is wide enough. It is the leader's own Messenger account. See [[messenger]].
+
+## Hovering
+Rest the mouse on a building, a piece of [[land]], a bar or a sister to see more. Tips show words, not exact numbers, and they show what the leader knows, not the whole truth.
+
+## Keys
+| Key | Action |
+| H | Hide or show the panels |
+| M | Mute or unmute the sounds |
+| F | Full screen on or off |
+| F1 | Open this help |
+| Esc | Close this help, a menu, or the new-region question |
+| Backspace | Back, in this help |
+
+== clock | Time and saving | Getting started
+@image shot:night
+@caption Night falls on a town
+@info Day and night: A few minutes
+@info Season: Four days
+@info Saves: Every half minute and on closing
+@cat Getting started
+@see offline, daynight
+The town only lives while Dotburg is open. Close it and the town waits, then carries on exactly where it was left. If you would rather it kept going for a while after you close it, see [[offline]].
+
+A day and night takes a few minutes. A season lasts four days, and a year has four seasons. Dot-men age much faster than the seasons turn, so a leader can grow old within a few reigns.
+
+The town saves itself every half minute and when you close the window. Some things in progress, such as a fire or an outbreak, do not survive a restart.
+
+== offline | Work offline | Getting started
+@info Menu: File > Work offline
+@info Choices: Off, one hour, two hours
+@info Default: Off
+@cat Getting started, Interface
+@see clock
+File > Work offline in the Messenger sets what happens while Dotburg is closed.
+- Off (the default): the town waits.
+- Keep going for up to one or two hours: when you open Dotburg again, the town plays through that much of the time you were away, behind the signing-in page, before you see it.
+
+Nothing runs while the window is really closed. The town catches up when it opens. Sounds and pop-up calls from the catch-up are skipped, but the chats, the crier and the chronicle keep everything that happened, and when the catch-up ends a [[today|Today]] window sums it up: every leader in that time and the other news.
+
+== today | Dotburg Today | Getting started
+@info Opens: After a catch-up
+@info Menu: View > Dotburg Today
+@cat Getting started, Interface
+@see offline, roll, chronicle
+When Dotburg has played through time you were away (see [[offline]]), a Today window opens once the catch-up is done, as the old Messenger opened one when you signed in.
+
+It says how long the town kept going, then lists the leaders in that time: the one who led when you left and each who came after, with how they came in and the call that announced them. Under that is what else happened, from the lines the [[chronicle]] thought worth writing down.
+
+All leaders opens the [[roll|roll of leaders]]. View > Dotburg Today shows the last one again.
+
+== growth | Growth and tiers | The town
+@image shot:city
+@caption A city in summer
+@info Tiers: Hamlet, Village, Town, City
+@info Grows: On its own clock
+@info Waits for: Food to spare, free building sites
+@cat The town
+@see buildings, builders, charter
+The town grows on its own clock. Every so often it gains a little more: a newcomer, a new building, an upgrade to an old one.
+
+## Tiers
+| Tier | What it brings |
+| Hamlet | Houses, a well, a shop, a park, a bakery, an inn, a church, a mill. A hamlet [[rules|rule]] once enough grown dot-men live there. |
+| Village | Two-storey houses, the [[fountain]], street lamps, a [[council]] of four, and a real rule chosen by the townsfolk. |
+| Town | The [[market]], the [[hall|town hall]], the [[school]], [[house|row houses]], a fire brigade. |
+| City | The [[cathedral]], the [[hotel]], the [[tower|clock tower]], and in time a [[charter]]. |
+
+Each step up brings more street lamps and usually a [[festivals|festival]].
+
+## When growth waits
+- Newcomers only arrive when there is food to spare (see [[food]]).
+- New buildings and upgrades wait when every building site already has work going on (see [[builders]]).
+
+The ledger says what comes next. When a city is finished, it is chartered as a sister town and a new hamlet is founded.
+
+== builders | Builders | The town
+@image shot:works
+@caption Builders at work on new sites
+@info Who: Free grown-up dot-men
+@info Works: By day, in fair weather
+@info Danger: Falls from the scaffolding
+@cat The town, Townsfolk
+@see growth, buildings
+Every new building, upgrade and rebuilt ruin starts as a building site with scaffolding. A site only advances while builders are at it.
+
+Builders are ordinary grown-up dot-men who are free at the time. They walk to the nearest site that needs hands and work along its front; you can see a hammer glint over them. Able dot-men join more readily, idle ones less. Nobody builds after dark or in a storm, so a site opened in the evening waits for morning. Stone from [[land|rocks]] nearby makes the work quicker.
+
+When too many sites are open at once, new building waits until one is finished. Scaffolding is not perfectly safe, and builders sometimes fall.
+
+Hover a site to see how many builders are at work.
+
+== land | Land | The town
+@info Kinds: Grove, pond, rocks, marsh
+@info Per town: A few patches
+@info Built on: Never
+@cat The town
+@see fires, floods, illness
+Every new town has a few patches of land that nobody builds on. Which kinds a town gets leans by its landscape: pine country tends to groves, snow and desert to rocks, harbours to ponds and marsh. Tiles of one kind sometimes join into a bigger area, with a boardwalk, a forest path or a stony track between them.
+
+| Kind | Good | Bad |
+| Grove | Pleasant walks in spring and summer. Fireflies. | A dry grove feeds a [[fires|fire]], and a big fire can run through it. |
+| Pond | The best bucket line for a burning neighbour. Ducks, sometimes a heron. | Its ice is a danger in winter. Spills in a [[floods|flood]]. |
+| Rocks | Stone close at hand makes building quicker. | Young dot-men climb them, and sometimes fall. |
+| Marsh | The damp ground slows a fire. | [[marshfever|Marsh fever]] starts here; marsh streets flood first. |
+
+Small life is never harmed. Ducks, the cat, birds and fireflies may hide from rain or winter, but no famine, fire, war or illness ever touches them.
+
+Hover a patch of land to see what everyone knows about it. Towns saved before land existed have none until a new region starts.
+
+== daynight | Day, night and seasons | The town
+@image shot:snow
+@caption Winter snow on the roofs
+@info Seasons: Spring, summer, autumn, winter
+@info Season length: Four days
+@cat The town
+@see weather, clock
+Day turns to night every few minutes. At night most dot-men sleep, though night owls stay out at the inn, the park and the fountain, and street lamps light the larger towns. Most lamps go out round midnight; the ones by the inn, the hall and other all-night buildings burn until dawn.
+
+| Season | What it brings |
+| Spring | Sowing and the first greens. Spring floods in wet towns. |
+| Summer | Long dry spells, more fires, walks in the grove, sweating sickness. |
+| Autumn | The crop stands and is reaped. Falls from the hayricks. |
+| Winter | Snow, ice on the ponds, the [[cough|winter cough]], the cold. |
+
+== weather | Weather | The town
+@image shot:storm
+@caption A storm keeps the streets empty
+@info Kinds: Clear, cloudy, rain, storm, fog, snow
+@info Depends on: Landscape and season
+@cat The town
+@see floods, fires, festivals
+Each town's weather depends on its landscape and the season. Skies drift between clear, cloudy, rain, storms, fog and snow.
+
+- Rain puts fires out and makes them less likely. Long dry spells make them likelier and dry the groves.
+- Storms keep dot-men indoors and stop building and market day.
+- Rain or snow puts a [[festivals|festival]] off until it clears, and breaks one up if it turns.
+- Storms on soaked ground can cause a [[floods|flood]].
+- Lightning can strike a building, more often a tall one.
+- A wet sky makes grain in the barn spoil faster and helps some illnesses.
+
+== festivals | Festivals | The town
+@image shot:festival
+@caption Bunting and dancing on the square
+@info Held for: New buildings, a new tier, harvest, victory, crowning, fairs
+@info Put off by: Rain or snow
+@info Called off by: Real sickness or hunger
+@cat The town, Events
+@see market, weather
+Festivals gather the town with bunting and dancing. They come when a public building is finished (round that building), when the town grows a size, after a good harvest (harvest home, in wheat bunting), after a victory, at a crowning and at fairs.
+
+A festival waits for good weather and lapses if it never comes. A real outbreak of illness or real hunger calls a festival off; the crier says why.
+
+Under a harsh [[rules|rule]] the gatherings become rallies instead. A rally is ordered, so it goes on in any weather.
+
+== market | Market day | The town
+@image shot:market
+@caption Stalls above the square
+@info Needs: A shop or market
+@info More often under: A merchant guild
+@info Rarer under: A harsh rule
+@cat The town, Events
+@see shop, food, feuds
+Once the town has a [[shop]] or a [[marketbuilding|market]], market day comes round every few days in good weather. Stalls go up above the square, two traders bring greens for the shelves, and a crowd gathers. The town earns fees and the mood lifts.
+
+A merchant guild holds market day more often; a harsh rule less often, and with a banner over the stalls.
+
+Market day draws pickpockets. The guards may catch one; otherwise the one robbed bears a grudge, and the crier only says that purses went missing. [[feuds|Feuding families]] quarrel more in the crowd.
+
+== buildings | Buildings | Buildings
+@image sprite:house
+@info Lots: A grid round the square
+@info Hover: Who lives and works there
+@cat Buildings
+@see growth, builders
+The town is a grid of lots round the square. Houses fill most of them; public buildings come as the town grows, and many are later upgraded in place. Hover any building to see who lives there, who is inside and anything stored there.
+
+| Building | Comes at | Becomes |
+| [[house|House]] | Hamlet | Two-storey house, then row houses |
+| [[well|Well]] | Hamlet | [[fountain|Fountain]] (village) |
+| [[shop|Shop]] | Hamlet | [[marketbuilding|Market]] (town) |
+| [[park|Park]] | Hamlet | |
+| [[bakery|Bakery]] | Hamlet | |
+| [[inn|Inn]] | Hamlet | [[hotel|Hotel]] (city) |
+| [[church|Church]] | Hamlet | [[cathedral|Cathedral]] (city) |
+| [[mill|Mill]] | Hamlet | |
+| [[hall|Town hall]] | Town | |
+| [[school|School]] | Town | |
+| [[tower|Clock tower]] | City | |
+
+Buildings that burn or wash away leave a [[ruin]], which is rebuilt after a while.
+
+== house | House | Buildings
+@image sprite:house
+@caption A house
+@info Type: Home
+@info Comes at: Hamlet
+@info Upgrades to: Two-storey house (village), row houses (town)
+@info Keeps: A pantry of meals
+@cat Buildings, Homes
+@see food, weddings
+Houses are where dot-men live. Each home keeps a pantry of meals, and its residents sleep there, fall sick there and, when their time comes, walk home to die there.
+
+As the town grows, houses are rebuilt bigger: a two-storey house holds more, and row houses more again. Married couples share a home when there is room.
+
+A home that buys far more than it needs is hoarding; it shows a small sack at its corner. See [[food]].
+
+== shop | Shop | Buildings
+@image sprite:shop
+@caption A shop with its awning
+@info Type: Food counter
+@info Comes at: Hamlet
+@info Upgrades to: [[marketbuilding|Market]] (town)
+@info Sells: Bread and greens
+@cat Buildings, Food
+@see food, market
+A shop sells bread and greens over its counter, one dot-man at a time. Its windows show what is on the shelves: bread on the left, greens on the right, dark when bare. When it runs out, a line forms at the door and waits for a restock.
+
+A shop is also what makes [[market|market day]] possible. In a town it is rebuilt as a market.
+
+== marketbuilding | Market | Buildings
+@image sprite:market
+@caption A market hall
+@info Type: Food counter
+@info Comes at: Town (from a shop)
+@info Sells: Bread and greens
+@cat Buildings, Food
+@see food, market
+The market is a shop grown up: a bigger counter with more room on its shelves, and upper windows that show the stock when it is well filled. It serves one dot-man at a time like a shop, so bread lines still form when it runs bare.
+
+> For the event, see [[market|Market day]].
+
+== bakery | Bakery | Buildings
+@image sprite:bakery
+@caption A bakery
+@info Type: Food
+@info Comes at: Hamlet
+@info Makes: Bread from flour
+@info Fire risk: Higher than most
+@cat Buildings, Food
+@see mill, food, fires
+The bakery bakes flour into bread for the shops and the market. Bread goes stale fast, so bakers only bake a little ahead. Its two windows show how many loaves are on hand. Without a [[mill]], the bakery grinds grain by hand, slowly.
+
+Ovens catch fire more often than most hearths. See [[fires]].
+
+== mill | Mill | Buildings
+@image sprite:mill1
+@caption A windmill
+@info Type: Food
+@info Comes at: Hamlet
+@info Makes: Flour from grain
+@info Fire risk: Higher than most
+@cat Buildings, Food
+@see bakery, food
+The mill grinds grain from the barn into flour for the bakery. Sacks pile up beside it when it has grain to work. An idle mill is a bad sign: the steward mentions it in the morning report.
+
+Under some [[rules]], the mill's granary is opened to the public in hard times; under others it stays shut.
+
+== inn | Inn | Buildings
+@image sprite:inn
+@caption An inn
+@info Type: Public
+@info Comes at: Hamlet
+@info Upgrades to: [[hotel|Hotel]] (city)
+@info Open: All night
+@cat Buildings
+@see fires
+The inn is where night owls go. Its lights burn all night, and so do the street lamps beside it. Kitchens catch fire more often than most hearths.
+
+== hotel | Hotel | Buildings
+@image sprite:hotel
+@caption A hotel
+@info Type: Public
+@info Comes at: City (from an inn)
+@info Open: All night
+@cat Buildings
+@see inn
+In a city the inn is rebuilt as a hotel: taller, busier, and still lit all night.
+
+== church | Church | Buildings
+@image sprite:church
+@caption A stone church
+@info Type: Public
+@info Comes at: Hamlet
+@info Upgrades to: [[cathedral|Cathedral]] (city)
+@info Helps: Care for the sick
+@info Fire: Resists, being stone
+@cat Buildings
+@see illness, cathedral
+The church takes in the sick, which helps them recover from [[illness]]. Being stone, it resists fire.
+
+== cathedral | Cathedral | Buildings
+@image sprite:cathedral
+@caption A cathedral
+@info Type: Public
+@info Comes at: City (from a church)
+@info Helps: Care for the sick
+@info Open: All night
+@cat Buildings
+@see church, illness
+A city rebuilds its church as a cathedral. It cares for the sick as the church did, resists fire, and keeps its lights on all night.
+
+== well | Well | Buildings
+@image sprite:well
+@caption A well
+@info Type: Water
+@info Comes at: Hamlet
+@info Upgrades to: [[fountain|Fountain]] (village)
+@info Helps: Bucket lines, fewer fevers
+@info Burns: Never
+@cat Buildings, Water
+@see fires, marshfever
+A well gives water. A building next to a well is easier to save from a [[fires|fire]], since a bucket line forms. A town with a well suffers less from water-borne [[marshfever|marsh fever]]. Wells never burn.
+
+== fountain | Fountain | Buildings
+@image sprite:fountain
+@caption A fountain
+@info Type: Water
+@info Comes at: Village (from a well)
+@info Helps: Bucket lines, fewer fevers
+@info Burns: Never
+@cat Buildings, Water
+@see well, fires
+A village rebuilds its well as a fountain. It does everything the well did, and night owls gather round it.
+
+== park | Park | Buildings
+@image sprite:park
+@caption A park with its pond
+@info Type: Outdoor
+@info Comes at: Hamlet
+@info Danger: Thin ice in winter
+@cat Buildings
+@see land
+The park is green space with a little pond. Night owls gather there. Its pond can freeze in winter, and the ice is not always safe. A park caught in a fire burns out but stays a park.
+
+== hall | Town hall | Buildings
+@image sprite:hall
+@caption The town hall
+@info Type: Seat of government
+@info Comes at: Town
+@info Home of: The [[leader]]
+@info Open: All night
+@cat Buildings, Government
+@see council, leader
+The town hall is the seat of government: the leader lives there and the [[council]] walks there to meet once a day. Its street lamps burn till dawn.
+
+== school | School | Buildings
+@image sprite:school
+@caption A school with its bell
+@info Type: Public
+@info Comes at: Town
+@cat Buildings
+@see growth
+A town gains a school soon after its hall. It closes early in the day like most public buildings.
+
+== tower | Clock tower | Buildings
+@image sprite:tower
+@caption The clock tower
+@info Type: Seat of government
+@info Comes at: City
+@info Stands on: The square
+@info Fire: Resists, being stone
+@cat Buildings, Government
+@see hall, growth
+When a town becomes a city, the square at its heart gets a clock tower. Being stone, it resists fire, and being tall, it draws lightning. Where there is no hall, the tower serves as the seat of government.
+
+== ruin | Ruin | Buildings
+@image sprite:ruin
+@caption What a fire leaves
+@info Left by: [[fires|Fire]], [[floods|flood]]
+@info Rebuilt: After a day or two
+@cat Buildings
+@see fires, floods
+When a building burns down or washes away, a ruin is left on its lot. Ruins weigh on the mood while they stand. After a day or two the town rebuilds what was there, through scaffolding and [[builders]] like any other work. A merchant guild rebuilds faster; a poor town slower.
+
+== dotmen | Dot-men | The townsfolk
+@info Also called: Dot-women; children are dotlets
+@info Each has: A colour, a name, an age, a home, three traits
+@cat Townsfolk
+@see traits, bonds, ageing
+The townsfolk are dot-men and dot-women; their children are dotlets. Each one has a colour from the town they or their family came from, a [[names|name]], an age, a home and three [[traits]].
+
+Dot-men walk where they act: to work, to the counters, to a friend's house, to a fire with a bucket, to the scaffolding. You can see what they carry. You cannot see what they think.
+
+The leader knows friends, family, foes and councillors well. A stranger is known only by repute, which is sometimes wrong. See [[hearsay]].
+
+== traits | Traits | The townsfolk
+@info Groups: Heart, work, spirit, wildcard
+@info Each dot-man: One of each group, sometimes a wildcard
+@cat Townsfolk
+@see bonds, leader, council
+Every dot-man has one trait of the heart, one of work and one of spirit, and a few have a rare wildcard. Traits lean what a dot-man does; chance decides as often.
+
+## Heart
+| Trait | Nature |
+| Cruel | rules by fear |
+| Merciful | forgives easily and tends the sick |
+| Proud | wants to be remembered |
+| Tolerant | welcomes everyone |
+| Humble | asks nothing for themself |
+| Jealous | cannot bear another's good fortune |
+| Loyal | stands by their friends |
+| Spiteful | never lets a slight go |
+| Generous | gives more than they keep |
+
+## Work
+| Trait | Nature |
+| Able | runs a tidy town |
+| Idle | lets things slide |
+| Honest | keeps clean ledgers |
+| Cunning | always has an angle |
+| Greedy | always wants more |
+| Thrifty | counts every crumb |
+| Reckless | acts first, thinks later |
+| Careful | measures twice |
+| Ambitious | climbs over anyone in the way |
+
+## Spirit
+| Trait | Nature |
+| Brave | stands firm when it matters |
+| Craven | hides when trouble comes |
+| Pious | lives by the old prayers |
+| Cynical | believes nothing they are told |
+| Cheerful | always finds the bright side |
+| Gloomy | expects the worst |
+| Hot-headed | quick to anger |
+| Calm | slow to anger |
+| Curious | wonders what lies past the hills |
+
+## Wildcards
+| Trait | Nature |
+| Firebug | loves to watch things burn |
+| Vengeful | remembers every wrong, forever |
+| Doomsayer | sees the end of the world in every cloud |
+| Light-fingered | takes what is not theirs |
+| Charmer | wins anyone over in a moment |
+
+## What traits do
+The brave run to fires and the craven hide. The greedy hoard and the generous share. Firebugs start fires; doomsayers spread fear; the light-fingered pick pockets on market day. The reckless have more accidents and the careful fewer. Traits shape [[bonds|friendships and grudges]], who becomes [[leader]], who sits on the [[council]], which rule a village chooses, and how someone types in the [[messenger|Messenger]].
+
+== bonds | Friends and grudges | The townsfolk
+@info Made by: Sharing a roof
+@info Friends: Fade unless kept up
+@info Grudges: Fade slowly, deep ones hardly
+@cat Townsfolk
+@see weddings, feuds, traits
+Dot-men who share a roof meet, and meetings make bonds. Warm traits make friends; a charmer makes friends with almost anyone. The cruel bully, the light-fingered pick pockets, the hot-headed fly at people, the jealous envy, two proud dot-men quarrel, and the cunning cheat at dice. The calm and the humble cool old grudges.
+
+Friendships fade over a week or two unless they are kept up; loyal dot-men keep them longer. Grudges fade slowly, deep ones hardly at all, and a vengeful dot-man never forgets. When a grudge runs deep enough, the crier tells how it began.
+
+## What bonds lead to
+- Friends [[weddings|marry]], and the hungry eat at a friend's table (see [[food]]).
+- Grudges across two families can start a [[feuds|feud]].
+- A grudge against the leader can end in an attempt on their life (see [[leaderhealth]]).
+- Friends of anyone arrested turn against the leader.
+
+Hover a building to see who is inside, who they love, their closest friend and their worst grudge.
+
+== weddings | Weddings and dotlets | The townsfolk
+@info Who marries: Friends, or by arrangement under strict rules
+@info Brings: A dotlet
+@info Slowed by: Unhappiness, hunger
+@cat Townsfolk
+@see bonds, names, feuds
+Friends marry. The closer the friendship, the likelier the match; sometimes a neighbour makes a match instead. Under a strict rule many weddings are arranged, and some couples do not look happy about it. A wedding across a [[feuds|feud]] ends the feud.
+
+A married couple share a home and their bond never fades while both live. A widow or widower may marry again.
+
+Each wedding brings a dotlet, who takes a parent's colour and family name and is born at home. Weddings slow when the town is unhappy or short of food. Under a curfew they come more often.
+
+Under a [[junta]] or a [[party|party state]], dotlets march behind the patrolling guards as a youth brigade and are walked home at curfew.
+
+== names | Names | The townsfolk
+@info Traditions: English, Old English, Norse, Celtic, Low Countries
+@info Unique: No two living dot-men share a full name
+@cat Townsfolk
+@see weddings
+Every dot-man has a first name and a family name, given once and kept for life. No two living dot-men in a town share a full name.
+
+Names come from five traditions: English, Old English, Norse, Celtic and the Low Countries. Each town leans toward one, so towns sound different, while newcomers keep the mix varied. A child takes a parent's family name, and dot-men with the same family name are kin.
+
+== ageing | Ageing and death | The townsfolk
+@info Told: In a burial summary every few days
+@info Chronicled: No, unless the chronicler cares
+@cat Townsfolk
+@see leaderhealth, illness
+Everyone ages. The old walk more slowly, and in time everyone dies. Most deaths have an ordinary cause: dying in their sleep, a weak heart, a stroke, a growth, a fever or the cold. A dot-man who is fading walks home to die there.
+
+## Accidents
+| Accident | When |
+| A fall from a hayrick | At harvest |
+| Under a cart's wheels | Carriers |
+| A slip on the ice | In snow, the old |
+| Through the pond ice | In winter, the young |
+| A fall from the scaffolding | [[builders|Builders]] at work |
+| A fall from the rocks | The young, where there are [[land|rocks]] |
+| Kicked by a horse | When a cart is in town |
+| The cold | In winter, the starving and the very old |
+
+Reckless dot-men have more accidents and careful ones fewer.
+
+Every few days the crier names who was buried and why, and the physician writes about it. The [[leader]] and former leaders are followed more closely: see [[leaderhealth]].
+
+== food | Food and hunger | The townsfolk
+@image shot:hungry
+@caption A hungry town: lines at the counters
+@info Chain: Fields, barn, mill, bakery, counters
+@info Kept at home: A pantry of meals
+@info Panic: Follows what dot-men see
+@cat Townsfolk, Food
+@see mill, bakery, shop, famine
+Food is not just a number: it lives in places and has to be carried. Grain grows in the fields, goes to the barn, then to the [[mill]] for flour, then to the [[bakery]] for bread, then to the [[shop|shops]] and the [[marketbuilding|market]]. Greens go from the barn to the sellers. Each home keeps a pantry of meals. Carriers are ordinary dot-men; a coloured pixel shows what they carry.
+
+## The year
+The fields are sown in spring, stand in autumn and are reaped over a few days. What is still standing when winter comes rots. Seed is kept back for next spring. A good harvest brings a festival; a failed one brings fear.
+
+## Hunger
+Hungry dot-men walk to the nearest counter or their pantry. A counter serves one at a time, so lines form, and a bare counter keeps its line until it is restocked: the bread line. Dot-men who go hungry long enough grow weak and can starve. When a dot-man finds no food, a friend may feed them, and in hard times generous dot-men feed the street.
+
+## Panic
+Panic follows what dot-men see: bare shelves, lines and bad news, not the true stores. Panicking families buy extra and hoard, which empties the shelves faster. Panic outlasts the shortage by a few days. A hoarding home shows a sack at its corner.
+
+## The rule decides a lot
+| Rule | Granary in hard times | Hoarding |
+| [[settlers|Settlers]], [[elders|Elders]], [[headman|Headman]] | Open | Ordinary |
+| [[founders|Founding family]] | Open, own first | A little more |
+| [[shrine|Shrine keepers]] | Open, bread at the shrine | Less |
+| [[commune|Commune]] | Open, a bowl each | None |
+| [[rulecouncil|Council]] | Open | Ordinary |
+| [[mayor|Mayoralty]] | Shut | A little more |
+| [[guild|Merchant guild]] | Shut, dearer bread | Much more |
+| [[temple|Theocracy]] | Open, alms bread | Less |
+| [[crown|Monarchy]] | Shut | Ordinary |
+| [[junta|Junta]] | Shut, rationed under guard | None |
+| [[party|Party state]] | Shut, ration cards | None |
+
+Hunger lowers the [[mood]], weakens dot-men against [[illness]], slows weddings and growth, and drives families away.
+
+== feuds | Feuds | The townsfolk
+@info Between: Two families
+@info Started by: A deep grudge, or an attempt on the leader
+@info Ended by: A hearing, a wedding, time
+@cat Townsfolk, Events
+@see bonds, market, guards
+When a deep grudge runs between two families, they may fall into a feud. An attempt on the leader's life always starts one with the assassin's family. Children carry it on.
+
+Feuding families quarrel in the streets, more on market day. How a quarrel ends depends on the [[rules|rule]]:
+- Under guards and a harsh rule, someone is hauled away or both are fined.
+- Under a council, mayoralty, commune, elders or shrine keepers, the quarrel is often heard and the feud settled. A calm or humble party helps.
+- Elsewhere it may come to shouting or fists, and rarely a knife.
+
+Feuding families make no friends with each other. A feud ends with a hearing, a wedding across it, time, or when one family has nobody left in town.
+
+== illness | Illness | Illnesses
+@image shot:plague
+@caption The grey plague: the sick stay home, tinted grey
+@info Kinds: Five
+@info Spreads: Under one roof
+@info Care from: Churches, communes, councils, caring leaders
+@cat Illnesses
+@see marshfever, cough, sweat, dust, plague
+Five illnesses visit the towns. Which comes depends on the landscape and the season. Crowded towns catch more.
+
+| Illness | Where | When |
+| [[marshfever|Marsh fever]] | Harbours, pine country, by the marsh | Summer |
+| [[cough|Winter cough]] | Snow and pine country | Winter |
+| [[sweat|Sweating sickness]] | Deserts | Summer |
+| [[dust|Dust lung]] | Deserts | Summer |
+| [[plague|Grey plague]] | Anywhere, rarely | Any season |
+
+A case hides for a while before it shows, and spreads to anyone under the same roof. The sick go home to bed, tinted by their illness. Each fights it in their own way; most recover and are safe from it for a while, some die.
+
+Care helps: a [[church]] or [[cathedral]], a [[commune]] or [[rulecouncil|council]], and a caring leader. A harsh rule or a cruel leader seals the sick houses, which slows the spread and darkens the mood.
+
+The crier announces the first case the town sees and the town's answer, and the chronicle records how many fell ill and died when it passes. A wandering hermit may bring herbs (see [[wanderers]]). Foul floodwater brings sickness after a [[floods|flood]].
+
+== marshfever | Marsh fever | Illnesses
+@info Type: Water-borne fever
+@info Where: Harbours, pine country, marsh
+@info Season: Summer, rare in winter
+@info Kept down by: A well or fountain
+@cat Illnesses
+@see land, well, floods
+A fever that rises from wet ground. It favours harbour and pine towns, and towns with [[land|marsh]], where it usually starts in a home by the marsh. A [[well]] or [[fountain]] makes it rarer and slower. After a [[floods|flood]] it is far likelier.
+
+== cough | Winter cough | Illnesses
+@info Type: Cough
+@info Where: Snow and pine country
+@info Season: Winter
+@cat Illnesses
+@see daynight
+A cough that goes round in the cold months, worst in snowy and pine towns. It seldom kills where there is care.
+
+== sweat | Sweating sickness | Illnesses
+@info Type: Fever
+@info Where: Deserts, cherry country
+@info Season: Summer
+@cat Illnesses
+A hot-weather sickness, worst in desert towns in summer. One of the more dangerous common illnesses.
+
+== dust | Dust lung | Illnesses
+@info Type: Lung sickness
+@info Where: Deserts, mostly
+@info Season: Summer
+@cat Illnesses
+A sickness of the chest that settles in dry, dusty towns. Rare elsewhere, and slow to spread.
+
+== plague | Grey plague | Illnesses
+@image shot:plague
+@caption The sick tinted grey
+@info Type: Plague
+@info Where: Anywhere, rarely
+@info Season: Any
+@info Danger: The deadliest illness
+@cat Illnesses
+@see famine, illness, wanderers
+The grey plague is rare and deadly. It can arrive on its own or with a plague sweeping the region (see [[famine]]). Its arrival is chronicled, festivals are called off, prophets come preaching, and a harsh rule seals the sick houses. Care from a church and a gentle rule saves many lives.
+
+== rules | Rules | Rule
+@info Hamlet rules: Elders, headman, founding family, shrine keepers
+@info Village rules: Commune, council, mayoralty, guild, theocracy, monarchy, junta, party state
+@cat Rule
+@see leader, council, hearsay
+A new town starts as [[settlers]] with no rule and no leader. Once enough grown dot-men live there, they settle on a hamlet rule that suits who they are. When the hamlet becomes a village, it chooses a real rule: the townsfolk's traits lean the choice, so does the sitting leader's, and old habits carry over from the hamlet rule. The crier says why it went the way it did. A leader the new rule suits often stays on.
+
+## Hamlet rules
+| Rule | Leader | Chosen by |
+| [[elders|Elders]] | Elder | The old |
+| [[headman|Headman]] | Headman | The ambitious, brave and proud |
+| [[founders|Founding family]] | Founder | Friendships among the first settlers |
+| [[shrine|Shrine keepers]] | Keeper | The pious |
+
+## Village rules, gentle to harsh
+| Rule | Leader | Curfew | Guards |
+| [[commune|Commune]] | Speaker | No | No |
+| [[rulecouncil|Council]] | Chair | No | No |
+| [[mayor|Mayoralty]] | Mayor | No | No |
+| [[guild|Merchant guild]] | Guildmaster | No | No |
+| [[temple|Theocracy]] | High priest | Yes | No |
+| [[crown|Monarchy]] | Sovereign | No | No |
+| [[junta|Junta]] | General | Yes | Patrols |
+| [[party|Party state]] | Protector | Yes | More patrols |
+
+## Harsh and gentle
+Harsher rules bring guards, curfews, arrests and rallies, keep the granary shut, and make the leader feared, which changes what reaches the seat (see [[hearsay]]). Gentle rules care more for the sick and the hungry.
+
+## Rules change
+Coups, revolutions, army takeovers, strongmen and collapses can change the rule, usually in a crisis: sickness, hunger, a lost war, ruins or empty coffers. The crier names the cause.
+
+== settlers | Settlers | Rules
+@info Type: No rule yet
+@info Leader: None
+@info Motto: Room for more
+@cat Rule, Hamlet rules
+@see rules
+A new town has no rule and no leader. The settlers share what they have. Once enough grown dot-men live there, they settle on a hamlet rule chosen by who they are: many old dot-men lean to the [[elders]], the ambitious and brave to a [[headman]], the pious to [[shrine|shrine keepers]], and friendships among the first families to a [[founders|founding family]].
+
+== elders | Elders | Rules
+@image sprite:house2
+@info Type: Hamlet rule
+@info Leader title: Elder
+@info Council: Two elders
+@info Granary: Open
+@info Motto: Slow and steady
+@cat Rule, Hamlet rules
+@see rules, rulecouncil, temple
+The old lead. Elders are a gentle rule that opens the old granary to the queues. Councillors are the eldest, and they sit for life. When the hamlet becomes a village, old habits lean it toward a [[rulecouncil|council]] or a [[temple|theocracy]].
+
+== headman | Headman | Rules
+@info Type: Hamlet rule
+@info Leader title: Headman
+@info Granary: Open, by the measure
+@info Motto: My word is law
+@cat Rule, Hamlet rules
+@see rules, crown, junta
+One strong dot-man leads and hands out grain by the measure. The harshest hamlet rule. When the hamlet grows, old habits lean it toward a [[crown|monarchy]], a [[junta]] or a [[mayor|mayoralty]].
+
+== founders | Founding family | Rules
+@info Type: Hamlet rule
+@info Leader title: Founder
+@info Granary: Open, own first
+@info Motto: Family first
+@cat Rule, Hamlet rules
+@see rules, crown, guild
+The first family leads and feeds its own first. Kin are favoured for the council, and councillors sit for life. When the hamlet grows, old habits lean it toward a [[crown|monarchy]] or a [[guild|merchant guild]].
+
+== shrine | Shrine keepers | Rules
+@info Type: Hamlet rule
+@info Leader title: Keeper
+@info Granary: Open, bread at the shrine
+@info Motto: Light a candle
+@cat Rule, Hamlet rules
+@see rules, temple
+The pious lead and set out bread at the shrine. The pious are favoured for the council, which sits for life. Festivals come readily.
+
+== commune | Commune | Rules
+@info Type: Village rule, the gentlest
+@info Leader title: Speaker
+@info Chosen: A new speaker often
+@info Council: Voted in by friendship
+@info Granary: Open, a bowl each
+@info Motto: All for all
+@cat Rule, Village rules
+@see rules, rulecouncil
+Everyone shares. The commune cares for the sick, shares out food a bowl each with no hoarding, hears quarrels and settles feuds, and holds a collection after a fire or flood. A new speaker is chosen often, and councillors are voted in by friendship. Revolutions against harsh rule usually end in a commune or a council.
+
+== rulecouncil | Council | Rules
+@info Type: Village rule, gentle
+@info Leader title: Chair
+@info Chosen: By election
+@info Council: Voted in by friendship
+@info Granary: Open
+@info Motto: Minutes of the last meeting attached
+@cat Rule, Village rules
+@see rules, commune
+> For the leader's four advisers, see [[council|The council]].
+
+An elected chair. The council rule is gentle and careful: it cares for the sick, asks everyone to buy only what they need, hears quarrels, and holds collections after disasters. Elections come round regularly, and an unpopular one can bring a strongman.
+
+== mayor | Mayoralty | Rules
+@info Type: Village rule
+@info Leader title: Mayor
+@info Chosen: By election
+@info Granary: Shut
+@info Motto: Vote for me
+@cat Rule, Village rules
+@see rules
+A mayor, elected for a term. Fair and tidy, but the granary stays shut, so in a bad year dot-men can go hungry while grain sits in the mill. Quarrels are heard and feuds settled.
+
+== guild | Merchant guild | Rules
+@info Type: Village rule
+@info Leader title: Guildmaster
+@info Chosen: By election
+@info Granary: Shut, dearer bread
+@info Motto: Everything has a price
+@cat Rule, Village rules
+@see rules, market
+Trade first. The guild holds [[market|market day]] more often and earns more from it, rebuilds ruins faster and keeps little grain in reserve, selling the rest. In a famine it raises the price of bread. Guild sister towns keep their grain when the region is pressed. The greedy and thrifty are favoured for the council.
+
+== temple | Theocracy | Rules
+@info Type: Village rule
+@info Leader title: High priest
+@info Curfew: Yes
+@info Granary: Open, alms bread
+@info Motto: Bless you
+@cat Rule, Village rules
+@see rules, shrine, wanderers
+A high priest rules with a curfew. The temple hands out alms bread, the physician is a sister, the pious sit on the council for life, and a wandering prophet is welcomed. Curfew brings more weddings.
+
+== crown | Monarchy | Rules
+@info Type: Village rule
+@info Leader title: Sovereign
+@info Succession: An heir
+@info Granary: Shut
+@info Motto: Long live me
+@cat Rule, Village rules
+@see rules, leader
+A sovereign and heirs. An heir often shares a parent's trait. The court favours friends and kin for the council. The royal granary stays shut, and the court still dines. A founder may be crowned when the village chooses this rule.
+
+== junta | Junta | Rules
+@info Type: Village rule, harsh
+@info Leader title: General
+@info Curfew: Yes
+@info Guards: Patrols
+@info Granary: Shut, rationed under guard
+@info Motto: Order.
+@cat Rule, Village rules
+@see rules, guards, party
+A general rules with curfew and patrols. Guards stand at every counter in a shortage, one loaf a head. Dotlets march behind the patrols as a youth brigade. Street tables may be broken up. Quarrels end with someone hauled away. A junta can harden into a [[party|party state]].
+
+== party | Party state | Rules
+@info Type: Village rule, the harshest
+@info Leader title: Protector
+@info Curfew: Yes
+@info Guards: More patrols
+@info Granary: Shut, ration cards
+@info Motto: The Party thanks you
+@cat Rule, Village rules
+@see rules, guards, hearsay
+A protector rules through curfew, patrols, informers and rallies. Ration cards are issued, one meal a head. Arrests are common, and a feared protector hears little bad news. A party state can collapse, and the town usually turns to a [[commune]] or [[rulecouncil|council]].
+
+== leader | The leader | Rule
+@info Chosen: By the rule's own way
+@info Keeps: Their name and traits
+@info Epithet: After a day in office
+@cat Rule
+@see leaderhealth, council, pals, roll
+The leader is one of the townsfolk, chosen in the rule's own way: elected, inherited, appointed, or simply the one who rose. They keep their own name and traits, and after a day in office they earn an epithet from their nature, such as "the Honest". A proud leader always gets a statue.
+
+The leader's traits shape the town: how happy it is, how often they arrest, how they care for the sick, how the treasury fares, how likely a plot, a revolt or a scandal is. They also shape what the leader hears (see [[hearsay]]) and the colour of their [[messenger|Messenger]].
+
+A reign ends with death, an assassination, a coup, a lost election, a rule change or stepping down. The seat passes, and so does your view: the new leader has their own friends, enemies and blind spots. A former leader who stays in town keeps their title as "former". Every reign is kept on the [[roll|roll of leaders]].
+
+The government band shows the leader's traits, age and health. Hover it for more.
+
+== roll | Roll of leaders | Rule
+@info Menu: View > Leaders
+@info Shows: Every leader of this town
+@cat Rule, Interface
+@see leader, today, rules
+View > Leaders in the Messenger lists every [[leader]] the town has had, newest first: their picture and title, the days they held the seat, how they came in, and the call that announced it. Under each one who has left is how their reign ended.
+
+A new leader also gets their own pop-up over the town picture, with a gold edge and the sign-in sound. Click it to open the roll.
+
+The roll belongs to the town: a new region starts a new one. A town saved before the roll existed starts it with the leader in office at the time, with no story behind them.
+
+== leaderhealth | Leader health | Rule
+@info Followed for: The leader and former leaders
+@info Weapons: Knife, crossbow, club, poison
+@cat Rule
+@see leader, ageing
+The leader and every former leader still in town have a body that is followed closely, so every death has a clear cause.
+
+They age, and age brings complaints: a weak heart, a growth the physician may cut out, a stroke, frailty, falls, a bad back, failing eyes. Wounds sit on a body part, bleed until tended, may fester, and can leave a scar, a limp or a lost hand.
+
+## Attempts on the leader's life
+An assassination is an attempt, and it can fail. It may be a knife, a crossbow, a club or poison, and the weapon leans by the rule. A dot-man with a deep grudge against the leader may be the one who tries; the line says where the grudge began. The assassin is usually caught, or flees to a sister town. A survived attempt shakes things loose: for a while afterwards people speak plainly to the leader (see [[hearsay]]). Under a harsh rule a crackdown follows.
+
+The government band shows a word for the leader's health. Hover it for the full chart.
+
+== mood | Mood | Rule
+@info Shown: The Townsfolk bar
+@info Words: Angry, uneasy, content, joyful
+@info Is: The leader's belief
+@cat Rule, Interface
+@see hearsay, rules
+The Townsfolk bar in the government band shows how the leader believes the town feels, from angry through uneasy and content to joyful. It is the leader's belief, not the truth (see [[hearsay]]).
+
+Every rule has its own usual level. On top of that, many things lift or weigh on the mood: hunger, illness, sealed houses, fires and ruins, war, a festival, market day, walks in the grove, an omen in the sky, the leader's own nature. Hover the bar to see the reasons as they were told, who told them and when.
+
+Mood matters. An unhappy town has fewer weddings and more emigrants, and is more likely to see plots, coups and revolutions. A liked leader sways the town more when it chooses its rule.
+
+== council | The council | Rule
+@info Seats: Steward, captain, physician, spymaster
+@info In a hamlet: Two elders
+@info Meets: Once a day at the seat
+@cat Rule
+@see hearsay, rules, hall
+> For the gentle village rule, see [[rulecouncil|Council (rule)]].
+
+From the village on, the leader rules with four councillors, each a real dot-man with a seat and a job.
+
+| Seat | Job |
+| Steward | The stores, the fields and the coffers. Gives the morning report. |
+| Captain | The guards, war and fires. |
+| Physician | The sick. A sister under a theocracy. |
+| Spymaster | What the streets say. A gossip under a gentle rule, an informer under a harsh one. |
+
+A hamlet has two elders who share the jobs. Settlers have no council.
+
+## Who sits
+The [[rules|rule]] decides how seats are filled. A monarchy favours friends and kin, a theocracy the pious, a guild the greedy and thrifty, a junta and party state the hard, and elders the eldest. Communes and councils vote their councillors in by friendship. Some rules seat councillors for life; under others each new leader reshuffles, keeping those they like. A dot-man passed over or put out of the council may bear a grudge.
+
+## Why it matters
+Councillors are where most of the leader's news comes from. A skilled councillor on good terms with the leader reports truly; a poor one, or one who resents the leader, misses or bends bad news. New councillors take a few days to find their feet. See [[hearsay]].
+
+Each councillor has their own chat in the Council group of the [[messenger|Messenger]]. Once a day the council walks to the seat to meet.
+
+== hearsay | Hearsay | Rule
+@info Shows: What reached the leader
+@info Tellers: Councillors, friends, the chronicler, market talk, letters
+@info Worse under: A feared leader
+@cat Rule, Interface
+@see witness, council, mood
+What the tips show is what reached the leader, not the truth. The Townsfolk bar, the mood tip, the sister tips and what you know about strangers are all hearsay.
+
+## Who tells the leader what
+| News | Told by | Arrives |
+| Weather, fires, war, floods, the comet, the rule | Anyone can see it | At once, and true |
+| Hunger, panic, crowding, the coffers | The steward | A few hours late |
+| The sick | The physician | A few hours late |
+| How the town feels about the leader | The spymaster, a friend, the chronicler, market talk | Hours to a day or more |
+| The sister towns | Letters and travellers | Late and patchy |
+
+Each reason in a tip shows how much it weighs in words, who told it and how long ago.
+
+## Dread
+The more the leader is feared, the less bad news reaches them. A harsh rule, or a cruel, proud or vengeful leader, makes people stay silent or soften what they say, and a well-wisher may report praise nobody sings. Good news grows in the telling. A humble, tolerant or merciful leader hears more. Friends tell it straight. A survived attempt on the leader's life makes people speak plainly for a while.
+
+## When the seat passes
+A new leader starts knowing nothing and hears everything afresh, with their own blind spots.
+
+== guards | Guards and arrests | Rule
+@info Kept by: Harsher rules
+@info Patrols: Junta, party state
+@cat Rule
+@see junta, party, feuds
+Harsher rules keep guards. Every guard on the picture is a real dot-man walking.
+- Patrols walk the streets under a junta or a party state.
+- An arrest stops the dot-man where they are; a guard walks over and leads them out of the west gate. Friends of the one taken turn against the leader.
+- When the counters are rationed, guards stand at their doors.
+- Curfews send everyone home after dark.
+- Under the harshest rules, guards break up street tables as unlawful gatherings.
+- Guards on market day may catch a pickpocket.
+
+When a rule change makes patrols unwanted, they walk out of the gate.
+
+== sisters | Sister towns | The region
+@info Each has: People, colours, a rule, a ruler, a treasury, feelings toward us
+@info Shown: Icons in the ledger, chats in the Messenger
+@cat The region
+@see charter, war, famine
+The town is one of several in a region. Each sister town has its own people, colours, rule, ruler and treasury, and its own feelings toward this town. The ledger shows them as a strip of icons; hover one to see her regard for us and why, as the leader heard it.
+
+## Between towns
+- Dot-men move both ways: newcomers arrive, emigrants and exiles leave for a named sister.
+- Envoys, letters, fairs and caravans come and go. Caravans can bring grain when the town is short.
+- Friendly sisters send aid in a disaster, and we send aid to them.
+- Towns make pacts and quarrels. Similar rules get on; a gentle town and a harsh one do not.
+- Sister towns change rule, revolt, absorb one another or collapse.
+- Spies come, and the guards may catch one.
+
+When a disaster or a war strikes a sister, her people may arrive here as refugees. Each sister has a chat in the [[messenger|Messenger]]. For war, see [[war]].
+
+== charter | Mother town and charter | The region
+@image shot:hamlet
+@caption A new hamlet, days old
+@info Mother town: The city our settlers came from
+@info Charter: When this town is a finished city
+@cat The region
+@see sisters, growth
+A new region begins with the city our settlers came from: the mother town, which is warm toward us from the start.
+
+When this town becomes a finished city, it is chartered: it becomes a sister town itself and a new hamlet is founded in a new landscape. The old city becomes the new hamlet's mother. You follow the new hamlet from its first house.
+
+The circular arrow in the town window's title bar starts a whole new region instead. Dotburg asks first, backs up the old town and puts the old chronicle aside.
+
+== war | War | The region
+@image shot:war
+@caption Soldiers march out of the west gate
+@info Likelier: Between harsh towns
+@info Never: Against a hamlet
+@info Lasts: A few days
+@cat The region, Events
+@see sisters, fires, wanderers
+Wars come more often when this town or its neighbours are harsh. Hamlets are never attacked.
+
+Soldiers march out of the west gate. News comes from the front, a soldier may be lost, and raiders may set fire to the town. While the war lasts, the coffers drain, the mood darkens under a gentle rule, and envoys, fairs and caravans stop.
+
+| Outcome | What follows |
+| Victory | Plunder, a festival, sometimes a new rule for the foe |
+| Defeat | Lost gold and mood; a revolution under a harsh rule, an army takeover under a gentle one |
+
+Survivors walk back in. A wandering hero may march after the soldiers (see [[wanderers]]). Sisters also war with each other; the loser's people may arrive here as refugees.
+
+== famine | Plague and famine | The region
+@info Spreads: Town to town across the region
+@info Plague likelier: Winter, wet skies
+@info Famine likelier: After a dry spell, in winter
+@cat The region, Events
+@see plague, food, sisters
+Now and then a plague or a famine starts somewhere in the region and spreads from town to town for some days.
+
+In this town a plague brings the [[plague|grey plague]]. A famine makes everything dearer, spoils the stores and the standing crop, darkens the mood, and some dot-men die of hunger or leave.
+
+Towns struck by a blight lose people and gold. Caravans come only from towns outside it, and less often. Friendly towns send aid.
+
+== fires | Fires | Events
+@image shot:fire
+@caption A house on fire, with a bucket line
+@info Starts from: Kitchens, ovens, lightning, firebugs, raiders
+@info Fought by: Rain, wells, ponds, bucket lines, a brigade
+@info Leaves: A [[ruin]]
+@cat Events
+@see land, ruin, weather
+A fire can start from a kitchen or an oven (likelier in summer, in dry spells, and at bakeries, inns and mills; never in rain), from lightning, from a firebug, or from a saboteur or raider.
+
+A fire grows on what it burns and can jump to nearby buildings when it is fierce, and through a dry grove. Free dot-men run to help; at night the alarm wakes some sleepers. The brave come from further away; the craven stay home.
+
+| Helps | Hinders |
+| Rain and snow | A dry spell |
+| A [[well]] or [[fountain]] next door | A dry [[land|grove]] nearby |
+| A [[land|pond]] or damp marsh nearby | Wooden buildings |
+| Floodwater at the door | |
+| A fire brigade, from town size | |
+| Every dot-man with a bucket | |
+
+Stone buildings resist fire, and wells and fountains never burn. A building that burns down becomes a ruin and is rebuilt after a while. The stores inside are lost, the treasury pays, and the mood dips. Under a harsh rule a saboteur is blamed and someone is arrested; under a commune or council there is a collection.
+
+== floods | Floods | Events
+@image shot:flood
+@caption Floodwater in the low streets
+@info Caused by: Storms on soaked ground, spring rain
+@info Worse with: Ponds and marsh
+@info Leaves: Ruins, sickness
+@cat Events
+@see weather, land, marshfever
+When storms fall on soaked ground, water rises in the low streets and round the ponds and marshes, then slowly drains. Spring rain can flood towns with wet land. Ponds and marsh make floods come quicker; marsh makes them drain slower.
+
+A flood slows fires whose doors are under water. At its height, a building or two in the water may wash away, and anyone asleep or sick inside may drown. The treasury and the mood suffer, and a poor town asks its sisters for aid.
+
+For a few days after a flood, illness comes more often, especially from foul water.
+
+== wanderers | Wanderers | Events
+@image shot:hero
+@caption A hero arrives
+@info Kinds: Hero, hermit, prophet
+@info At a time: One
+@cat Events
+@see fires, illness, comet
+Now and then a stranger passes through, one at a time, and likelier when they are needed.
+
+| Wanderer | Comes in | Does |
+| Hero | A fire or a war | Beats a fire back, marches after the soldiers, or is cheered |
+| Hermit | Times of sickness | Brings herbs that help the sick recover |
+| Prophet | Plague, famine, under a [[comet]] | Preaches and feeds fear; a listener may follow them away |
+
+A harsh rule drives a prophet out and a theocracy welcomes one. Doomsayers and the pious listen hardest; the cynical never go.
+
+== comet | The comet | Events
+@image shot:comet
+@caption A comet over the town at night
+@info Seen: At night, for two nights
+@info Omen or wonder: By who lives in town
+@cat Events
+@see wanderers, mood
+Every so often a comet hangs over the region for two nights, drifting across the sky at night when the sky is clear.
+
+Whether it is an omen or a wonder depends on who lives in town. Where many are pious, gloomy or doomsayers, it is an ill omen and the mood dips; elsewhere it is a wonder and lifts it. Doomsayers cry doom far more often under it, and prophets come (see [[wanderers]]).
+
+== messenger | The Messenger | The Messenger
+@image shot:window
+@caption The Messenger, on the right
+@info Whose: The leader's own account
+@info Replies: None, on purpose
+@info Colours: Picked by each leader
+@cat Interface, The Messenger
+@see chronicle, crier, pals, council
+The Messenger on the right is the leader's own account. It shows who the leader talks to and what they say. You can read every conversation, but you cannot reply: the typing box and the buttons do nothing, on purpose (see [[witness]]).
+
+## Contacts
+| Group | Who |
+| The town | The [[chronicle|Chronicle]], the [[crier|Town crier]], the baker, the grocer and others who speak for the town |
+| Council | The leader's [[council|councillors]] |
+| Friends, Blocked | The leader's own [[pals|friends and enemies]] |
+| Sisters | Each [[sisters|sister town]]'s ruler, and group chats between sisters |
+| Offline | Those who have gone quiet |
+
+Click a contact to read their conversation. The contact with the newest message moves to the top of its group. Pop-up messages rise over the town picture; click one to open its chat. Urgent news shakes the window.
+
+## How people write
+Everyone types in their own hand, shaped by their traits: some neatly, some in lowercase with no stops, some with text speak or SHOUTING. Grave news reads plainer. Each leader picks the Messenger's colours to suit them, so the window changes colour when the seat passes.
+
+## Menus
+- File > Work offline: see [[offline]].
+- File > Exit.
+- View > Leaders: see [[roll]].
+- View > Dotburg Today: see [[today]].
+- Help > Dotburg Help: this wiki.
+- Help > Open the wiki in a browser: the same pages as a web page.
+- Help > About Dotburg: the version.
+
+== chronicle | The chronicle | The Messenger
+@info Kept by: A dot-man, the chronicler
+@info File: chronicle.txt in the save folder
+@info Slant: The chronicler's own
+@cat The Messenger
+@see crier, hearsay
+The chronicle is the town's history: changes of size and rule, elections, leaders' deaths and coups, wars, harvests, famines and plagues, great fires, the first of each kind of public building, and dealings with the sister towns. Everyday deaths and small news stay out.
+
+It is kept by a dot-man, the chronicler, in their own voice. A gloomy chronicler notes burials, a cheerful one weddings, a curious one strangers. A chronicler who likes the leader praises them and leaves out some arrests; one with a grudge sneers. When the chronicler dies, leaves or rises to lead, the pen passes on.
+
+The Chronicle contact in the Messenger shows it, and it is kept as a plain text file, chronicle.txt, in the save folder. Starting a new region puts the old chronicle aside.
+
+== crier | The town crier | The Messenger
+@info Calls: Everything that happens
+@info Kept: Every call, in the Messenger
+@cat The Messenger
+@see chronicle
+The town crier calls out everything that happens: arrivals and departures, weddings and burials, fires, arrests, the weather turning. Each call rises briefly over the town picture.
+
+The Town crier contact in the Messenger keeps every call with its time, so you can read back what you missed. It makes no sound and keeps no unread count, since it calls all day.
+
+== pals | Friends and enemies | The Messenger
+@info Friends: Close friends of the leader
+@info Blocked: Those who hate the leader, or whom the leader hates
+@cat The Messenger
+@see bonds, leader
+The leader's own friends appear under Friends in the Messenger, and those who hate the leader, or whom the leader hates, under Blocked. The former leader appears too, while they live in town.
+
+Friends write now and then about their own troubles, the leader's, the town's, or nothing much. An enemy says one last word and is blocked. The list changes as friendships fade and grudges grow.
+
+When the seat passes, the old leader's personal chats go and the new leader signs in to their own list. How the old leader fell becomes a real bond: a coup leaves a grudge, a handover a friendship.

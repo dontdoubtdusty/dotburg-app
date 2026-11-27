@@ -148,12 +148,7 @@ public partial class Program
                     Art(dl, at + new Vector2(px * 4, px * 4), px, Buddy, c => c == 'h' ? 0x7ad35a : 0x3fae29);
                     return;
                 }
-                int dot = Content.DotColors[lw.C];
-                uint h = PicHash(lw.Id * 31 + 7);
-                if (IconPic(dl, at, px * 12, h)) return;
-                // A crown for a monarch; anyone else wears the chain of office.
-                var prop = sim.GovKey == "crown" ? new[] { "....y.y.y...", "....yyyyy..." } : new[] { "", "", "", "", "", "", "...y....y...", "....yyyy...." };
-                Portrait(dl, at, px, h, Lighten(sim.G.Banner & 0xffffff, 0.6f), -1, prop, 0xf2c14e, dot);
+                LeaderFace(dl, at, px, lw.Id, lw.C, sim.GovKey);   // the same face as on the roll of leaders (TodayUi.cs)
                 return;
             }
             if (key == "bot")
@@ -719,16 +714,18 @@ public partial class Program
 
         // ---------- toasts ----------
         // New toasts rise from the bottom-right of the town picture, stay six seconds and sink away. At most three
-        // at once; clicking one opens its conversation.
+        // at once; clicking one opens its conversation. A new leader's toast (0.93) has a gold frame, stays twelve seconds
+        // and opens View > Leaders.
         void DrawToasts(ImDrawListPtr dl)
         {
             double now = Raylib.GetTime();
             if (catchLeft > 0) sim.Toasts.Clear();   // the time away is read in the chats, not as a pile of toasts
             foreach (var t in sim.Toasts) toasts.Add(new Shown { T = t, Born = now });
             sim.Toasts.Clear();
-            foreach (var s in toasts.Where(s => s.Dying < 0 && now - s.Born > 6)) s.Dying = now;
+            foreach (var s in toasts.Where(s => s.Dying < 0 && now - s.Born > (s.T.Leader ? 12 : 6))) s.Dying = now;   // a new leader stays up longer
             int live = toasts.Count(s => s.Dying < 0);
-            foreach (var s in toasts.Where(s => s.Dying < 0).Take(Math.Max(0, live - 3))) s.Dying = now;
+            // Too many at once: the oldest go first, a new leader's last.
+            foreach (var s in toasts.Where(s => s.Dying < 0).OrderBy(s => s.T.Leader).Take(Math.Max(0, live - 3)).ToList()) s.Dying = now;
             toasts.RemoveAll(s => s.Dying >= 0 && now - s.Dying > 0.3);
             if (toasts.Count == 0) return;
 
@@ -760,14 +757,16 @@ public partial class Program
                 Grad(dl, new Vector2(tA.X, tB.Y), b - new Vector2(Bd, Bd), Paper, Lighten(skin.Base, 0.82f));
                 var p = new Vector2(tA.X + 8, tB.Y + 6);
                 if (pic > 0) { DisplayPic(dl, Px(p.X, p.Y), pic, s.T.Key); p.X += pic + 8; }
-                if (s.T.Title.Length > 0) BoldText(dl, Px(p.X, p.Y), s.T.Urgent ? 0xa00000 : Navy, s.T.Title);
+                if (s.T.Title.Length > 0) BoldText(dl, Px(p.X, p.Y), s.T.Urgent ? 0xa00000 : s.T.Leader ? 0x8a6200 : Navy, s.T.Title);
+                if (s.T.Leader) { dl.AddRect(a - new Vector2(1, 1), b + new Vector2(1, 1), U(0xd4a017), Corner, ImDrawFlags.RoundCornersTop, 3); }   // a new leader: a gold frame
                 Rich(dl, new Vector2(p.X, p.Y + head), textW, s.T.Text, Ink);
                 if (s.Dying < 0 && ImGui.IsMouseHoveringRect(a, b) && !ImGui.IsAnyItemHovered())
                 {
                     dl.AddRect(a, b, U(0xffcc33), Corner, ImDrawFlags.RoundCornersTop, 2);
                     if (ImGui.IsMouseClicked(ImGuiMouseButton.Left))
                     {
-                        if (s.T.Key.Length > 0) Open(s.T.Key);
+                        if (s.T.Leader) OpenLeaders();   // a new leader opens the roll of leaders
+                        else if (s.T.Key.Length > 0) Open(s.T.Key);
                         s.Dying = now;
                     }
                 }

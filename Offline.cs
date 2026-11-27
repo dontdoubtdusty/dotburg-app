@@ -45,10 +45,12 @@ public partial class Program
         }
 
         // One frame's share of the catch-up: whole ticks, with growth, for up to budgetMs of real time.
-        // Toasts and the nudge shake from the time away are dropped when it ends; the chats and chronicle keep it all.
+        // Toasts and the nudge shake from the time away are dropped when it ends; the chats and chronicle keep it all,
+        // and the Dotburg Today window opens with the leaders and major lines of that time.
         void StepCatchUp(double budgetMs = 40)
         {
             if (catchLeft <= 0) return;
+            if (catchLeft == catchTotal && sim.AwayLog == null) TodayStart();   // the Dotburg Today window gathers what happens (TodayUi.cs)
             var sw = Stopwatch.StartNew();
             while (catchLeft > 0 && sw.Elapsed.TotalMilliseconds < budgetMs)
             {
@@ -57,7 +59,7 @@ public partial class Program
                 unitAcc += power.Earned(Sim.TickMs);
                 if (unitAcc >= 1) { sim.Earn(Math.Floor(unitAcc)); unitAcc -= Math.Floor(unitAcc); sim.Grow(); }
             }
-            if (catchLeft == 0) { sim.Toasts.Clear(); lastNudge = sim.NudgeTick; }
+            if (catchLeft == 0) { sim.Toasts.Clear(); lastNudge = sim.NudgeTick; TodayEnd(); }
         }
 
         // The line under "Signing in..." while catching up.

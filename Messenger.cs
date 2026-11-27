@@ -23,7 +23,7 @@ class Convo
 }
 
 // A pop-up in the corner of the town picture: the crier, or someone saying something.
-class Toast { public string Title = ""; public string Text = ""; public string Key = ""; public long Tick; public bool Urgent; public bool Crier; }
+class Toast { public string Title = ""; public string Text = ""; public string Key = ""; public long Tick; public bool Urgent; public bool Crier; public bool Leader; }
 
 enum Presence { Online, Busy, Away, Offline, Blocked }
 
@@ -111,7 +111,7 @@ partial class Sim
     }
 
     // Queue a toast. A chat line replaces the crier line of the same tick (they are the same news).
-    void Pop(string title, string text, string key, bool urgent, bool crier = false)
+    void Pop(string title, string text, string key, bool urgent, bool crier = false, bool leader = false)
     {
         if (Quiet) return;
         var last = Toasts.Count > 0 ? Toasts[^1] : null;
@@ -120,7 +120,7 @@ partial class Sim
             if (crier && !last.Crier) return;
             if (!crier && last.Crier) Toasts.RemoveAt(Toasts.Count - 1);
         }
-        Toasts.Add(new Toast { Title = title, Text = text, Key = key, Tick = TickNo, Urgent = urgent, Crier = crier });
+        Toasts.Add(new Toast { Title = title, Text = text, Key = key, Tick = TickNo, Urgent = urgent, Crier = crier, Leader = leader });
         if (Toasts.Count > 8) Toasts.RemoveAt(0);
         if (urgent) NudgeTick = TickNo;
     }

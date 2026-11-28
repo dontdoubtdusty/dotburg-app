@@ -464,6 +464,7 @@ public partial class Program
             HoverTip();
             RestartDialog();
             MenuLayer();
+            UpdateDialog();
         }
 
         // The town picture, and an outline on the building under the mouse.

@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.93.1";
+    const string Version = "Dotburg 0.94.0";
 
     [STAThread]
     static void Main(string[] args)
@@ -148,6 +148,7 @@ public partial class Program
             if (soak > 0) { Soak(soak, preUnits); SoakTraits(); if (args.Contains("--ill")) SoakIllness(preUnits > 0 ? preUnits : 150); if (args.Contains("--fires")) SoakFires(preUnits > 0 ? preUnits : 150); if (args.Contains("--wars")) SoakWars(preUnits > 0 ? preUnits : 1500, soak); if (args.Contains("--health")) SoakHealth(preUnits > 0 ? preUnits : 1500, soak); if (args.Contains("--food")) SoakFood(soak); if (args.Contains("--rules")) SoakRules(150); if (args.Contains("--events")) SoakEvents(preUnits > 0 ? preUnits : 400, soak); return; }
             bool testing = shot != null;   // screenshot runs never touch the saved town
             signInOn = !testing || args.Contains("--signin");
+            StartUpdates(args, testing);   // the update check (Updates.cs)
 
             // Start from the save, exactly where it was left (the town does not grow while the app is closed), else a new region.
             TimeSpan? away = (fresh || testing) ? null : Storage.Load(sim);
@@ -260,6 +261,7 @@ public partial class Program
                     UploadFrame();
                 }
 
+                if (UpdateWantsRestart) quit = true;   // an update is installed: save and restart (Updates.cs)
                 if (Raylib.IsKeyPressed(KeyboardKey.H)) panelsOn = !panelsOn;
                 FrameOnMaximize();
                 if (Raylib.IsKeyPressed(KeyboardKey.M)) ToggleMute();
@@ -306,6 +308,7 @@ public partial class Program
             if (avatarTex.Id != 0) Raylib.UnloadTexture(avatarTex);
             CloseSounds();
             Raylib.CloseWindow();
+            if (UpdateWantsRestart) Raykit.Updater.Relaunch();
         }
 
         // Headless long run for checking: no window, no files. Prints what the town became.

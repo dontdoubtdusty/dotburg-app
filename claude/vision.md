@@ -110,3 +110,29 @@ A quaint top-down pixel town of dot-men that grows on its own while the app is o
 - **Tooltips become hearsay (designed 0.85.1, the owner's choice).** Words instead of numbers, reasons listed without amounts and only those the leader has heard (crier, friends, spies, the chronicler), some late or missing and a few wrong. Rejected: words with true reasons (the leader still knows too much) and rounded numbers (too small a change).
 - **No more scope creep (2026-11-14, the owner's call).** The next sessions build the major features already planned (`next-session-plan.md`), in order, before any new idea is taken up. New ideas go to the mechanics page as ideas, not into the current work.
 - **A bug found on the way (0.84):** `Is()` read only two of a dot-man's three or four traits, so spirit traits and wildcards had never acted between townsfolk (no firebug fires, no doomsayers, the calm never cooled a quarrel). Fixed, which makes the town a little livelier and slightly more quarrelsome than before.
+
+## Beyond mechanics (game kit, section 6)
+Statuses: not started, rough, good, done, deliberately minimal. Dotburg is something to watch, not to play (The player),
+so several areas are deliberately minimal for the player while the town itself carries them. First filled by Claude on
+2026-11-29 from this file, `systems.md`, the plan and the session log, not from watching: the owner corrects any row. A
+build or hone that moves an area updates its row.
+
+| Area | Status | Notes |
+|---|---|---|
+| Core loop | good | Glance at the town, read the Messenger, come back later to Dotburg Today. Clear, and the owner watches it in use. |
+| Game feel | good | Watching rather than input: dot-men walk where things really happen, MSN sounds and toasts mark news. |
+| Player agency | deliberately minimal | No steering, ever. The leader's own levers are an undecided idea, and the player still only watches them. |
+| Progression | good | Hamlet to City, charters, a region of sisters, the roll of leaders. The realm above the region is planned. |
+| Challenge and balance | deliberately minimal | Nothing for the player to fail. The sim's pacing (wars, festivals, leader churn every 2 to 3 town days) is tuned by soaks; leader churn is on the hone list. |
+| Reward systems | rough | The reward is story: festivals, gold leader toasts, the Today window. Whether the gold toast is noticed is an open hone item. |
+| Worldbuilding | good | Nine rules, traits, sisters with relations, the chronicler's slant. The realm is the next step (agreed order in "A larger world"). |
+| Level and environment design | good | The 7x7 town with schemes, seasons, weather, floods and ruins. One town layout per tier; no varied ground. |
+| Story and narrative | good | Hearsay, the council, the chronicle, Voices. Voices is partly built (`voices-vision.md`). |
+| Art direction | good | Windows XP Luna, the MSN 7 skin, a pixel town, deliberately uneven 2005 photos. |
+| Sound and music | rough | Messenger sounds only (the sign-in sound has no file yet). No ambient town sound and no music. Undecided whether it wants either. |
+| UX and interface | good | Hearsay tooltips, the in-app Help and wiki, a window that fits its panels. Open hone items: gold toast strength, loud commune speaker toasts. |
+| Technical quality | rough | Saves every 30 s, frame rate by attention, auto-updates built. The bug and health session is overdue (4 builds since the last); no release published yet. |
+| Originality and identity | good | A witness, not a ruler, with the news arriving as MSN chats from people who flatter, lie or arrive late. |
+
+Weakest that matter now: technical quality (the overdue bug and health session, already step 2 of the plan); then ask
+the owner whether ambient sound belongs in a glance-at app.

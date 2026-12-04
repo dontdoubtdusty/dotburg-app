@@ -447,7 +447,7 @@ partial class Sim
         "npc.steward.report" => "9 days of food in store; the ovens baked 40 loaves and the counters sold 52 meals.",
         "npc.steward.death" => "A dotlet",
         "npc.steward.low" => "2",
-        "npc.steward.hungry" => "7",
+        "npc.steward.hungry" => "7 dot-men",
         "npc.steward.caravan" => "Oakford",
         "npc.warden.death" => "Bram Holt",
         "npc.ringleader.won" => "junta",

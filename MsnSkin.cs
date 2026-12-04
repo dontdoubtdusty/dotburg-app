@@ -141,7 +141,7 @@ public partial class Program
         static readonly string[] ToolNames = { "Invite", "Send Files", "Video", "Voice", "Activities", "Games" };
 
         // One of the big toolbar pictures, s pixels square with its top-left at at.
-        void ToolIcon(ImDrawListPtr dl, Vector2 at, float s, int i, MsnScheme sk)
+        void ToolIcon(ImDrawListPtr dl, Vector2 at, float s, int i)
         {
             var c = at + new Vector2(s / 2, s / 2);
             switch (i)
@@ -238,7 +238,7 @@ public partial class Program
                     dl.AddRectFilled(ca, cb, U(sk.Soft), 4);
                     dl.AddRect(ca, cb, U(sk.Edge), 4);
                 }
-                ToolIcon(dl, Px(x + (cw - s) / 2, a.Y + 5), s, i, sk);
+                ToolIcon(dl, Px(x + (cw - s) / 2, a.Y + 5), s, i);
                 if (labels)
                 {
                     float tw = ImGui.CalcTextSize(ToolNames[i]).X;

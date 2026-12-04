@@ -13,12 +13,22 @@
 - **Hone:** the feature just built, after the owner has watched it run in the real app for a while. Work only from a hone list written at the start of the session (the noticed list plus what the owner saw). Patch bumps. Anything that adds a mechanic goes to the mechanics page.
 - **Bug and health:** after every third build. Long soaks with the stress flags, an old save loaded, `crash.txt` and the chronicle read for oddities, frame rate checked, the known stand-ins cleared. Nothing new is added.
 - Rule: a bug fix never carries a new mechanic. If a fix needs a design change, that change becomes a planned step here.
-- Rough split: 40% build, 35% hone, 25% bugs. Builds since the last bug session: 4 (hearsay 0.87.0, council 0.88.0, mother town 0.90.0, leaders on show 0.93.0; count resets after each bug session).
+- Rough split: 40% build, 35% hone, 25% bugs. Builds since the last bug session: 0 (bug and health session done 2026-12-04, 0.94.2 to 0.94.3; count resets after each bug session).
 
-1. **Hone: council** (built 0.88.0, `systems.md` Council). Done in 0.90.2: the grove rumour names a real pair (`GrovePair`). Dismissal: owner accepted it as near impossible (2026-11-23); code stays, no change. Left: is the accuracy range (0.8 to 1.5 seen) visible in the tips at all; the meeting walk on the picture (does anyone notice it); reshuffle lines when a new leader comes in the same tick as a rule change; old saves' hashed notables going Offline on load.
-2. **Bug and health session** (overdue: 4 builds since the last).
-3. **Hone: leaders on show** (built 0.93.0, `systems.md` Leaders on show), after the owner has used it. Hone list so far: is the gold toast frame strong enough to notice; is a gold toast for every commune speaker turn (about every 2 town days) too loud; elected rules change leader every 2 to 3 town days by design, owner to say if that should slow down (that would be a design change, so its own step); Today with many lines (40 kept).
-4. Design the larger world with the owner (research done 2026-11-23; agreed direction and order in `vision.md`, A larger world; ideas on the mechanics page under "The realm"). Start with step 1, the near-static realm, and settle its numbers with the owner before building.
+**Refocus (owner, 2026-11-29; see `vision.md`, The player).** Finish and hone, no new systems; the depth goes to the picture, inspection and overview panels, not to the Messenger. No more tooling sessions (wiki, updater, bench) until step 5, unless a step needs one.
+
+1. **Inspect a dot-man** (read-only, shows the truth): traits, bonds, health, home, history. Design with the owner first (hover or click, where it sits).
+2. **Overview panels**: the town's people, food, health and relations over time, true numbers.
+3. **Rethink the Messenger**: mock up two or three news frames (plain feed plus chronicle; news on the picture; a much smaller MSN) for the owner to choose; then build the choice. The leaders-on-show and council hone items (gold toast, commune speaker toasts, Today length, council accuracy in the tips) are settled by this step, not honed separately. Also settled here: toasts stacking over the picture (six covered a third of the town in a 0.94.3 shot).
+4. **Bigger town and the picture pass**: settle the size, scale and window fit with the owner, then build; the picture shows more of the depth. The picture pass (owner asked for graphics that keep the dot look, 2026-12-04; first item, readable dot-men, done in 0.94.4) goes with it, since a bigger map changes the tiles these draw on. In order of value for the cost, all display only (they draw what the sim already knows, no new mechanic):
+   - **House signs** (ideas on the mechanics page, to Dot-men): herbs on the door of a house with someone sick, a black ribbon after a death, a washing line for a new dotlet, no chimney smoke from an empty pantry. Today an outbreak is invisible: the sick stay home.
+   - **Every house its own**: a fixed variation per lot from `Hash` (door side, window layout, flower box, fence corner) instead of one sprite with a roof colour.
+   - **Worn paths** (idea on the mechanics page, Dot-men to Land): roads and grass darken where dot-men walk most, built up over days from real footsteps, cached like the scenery (`baseKey`).
+   - **Readable fires**: more flame colours, a smoke column, a glow on neighbouring lots at night; a burning market was hard to find in a 0.94.3 `--fire` shot.
+   - Compare each before and after with `--shot --seed N` (same town every run, 0.94.4), by day, at night and in snow, at true size.
+5. **First release to friends** (`Release Dotburg.bat`, publish only when the owner says).
+
+Parked: the realm (`vision.md`, A larger world; ideas on the mechanics page).
 
 ## 2. Patterns to follow
 

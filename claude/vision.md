@@ -5,13 +5,15 @@ Status tags: [Built] [In progress] [Planned] [Undecided]. This doc describes the
 ## The player
 The player is a witness, not a ruler. They see the intimate side of a town or city's leadership from the leader's own seat: messages from friends and enemies, reports from notables, letters from sister towns, the slow turns of power. The player holds the seat, not a person: when a leader dies, falls or loses a vote, the view passes to whoever leads next, with that leader's own contacts and blind spots. The town goes on without the player, and so does the world.
 
+**Refocus (owner, 2026-11-29).** Dotburg is a deep sim to soak in, shared with a few friends. The depth should show on the picture, in a read-only look at any dot-man and in overview panels, not in more chat. No levers still holds; hearsay is relaxed so that inspecting shows the truth (hearsay stays in the news). The Messenger is to be rethought, the town is to grow bigger, and the realm is parked. Why: recent work went into words (Messenger, Today, toasts) and tooling while the 72x60 picture stood still, and the depth stayed out of sight. Order in `next-session-plan.md`.
+
 The game is an exercise in having no control and incomplete information. The player gains some insight into the wider world, but should feel like one person in a much larger town, which is in a much larger world. The feeling to aim for is smallness and quiet acceptance: things happen, people pass, the town is one of many and the world barely notices it.
 
 Rules that follow from this:
 - **No steering, ever.** No input changes what happens in the town. Window, panel, sound and display controls are fine; choices that alter the sim are not. Rejected for this reason: reply buttons in the Messenger (an idea until 0.77).
 - **The picture is the view from the seat.** The town is in plain sight, but only its outside: the player sees people walk, not why. The picture stays a full live view of the town; the gaps are in the words and numbers, not the image.
-- **What the player learns is what reaches the seat.** The Messenger, the crier, the chronicle and the ledger are all the leader's knowledge, not the truth: people tell what they know or want to say, they flatter, lie, stay silent or arrive late; the chronicle is slanted by its keeper; the ledger's figures are the steward's estimates. [Built] Hearsay tooltips (0.87): the mood bar, mood and sister tips and people's hover show words and reasons as the leader was told them, with who told it and when; some late, missing or wrong, more so under a feared leader; friends tell it straight; strangers are known by repute. Spies are not a teller yet (no spy of our own exists); the council will make the tellers real townsfolk. Rejected: saving the store (after a load the leader already knows what they knew), exact counts for strangers.
-- **A larger world beyond the region.** [Planned] A distant realm with its own events that press on the region (taxes, levies, a far-off war), known only as it reaches the seat. The region is not the whole world. **Research done (2026-11-23):** read the installed Dwarf Fortress raws (`data/vanilla`: civilisation definitions, announcements, text sets) and RimWorld's defs (factions, goodwill, world incidents, world generation, storytellers; Royalty not installed), for reference only: no code or text copied, as with CK3, Songs of Syx and RimWorld before. Main finding: the region already is a RimWorld-style world (sisters drift toward labelled reasons like RimWorld's natural goodwill; caravans, aid, refugees, war and wanderers are its visitor incidents). What is missing is height (a power above the region) and distance (causes from far away). Both games agree: the outside reaches you as visitors and requests, relations are a number with labelled reasons, and pressure is paced. RimWorld's world barely moves and still feels alive; DF simulates its world deeply and the player hardly sees it. **Agreed direction (owner, 2026-11-23), in order:**
+- **What the player learns is what reaches the seat.** The Messenger, the crier, the chronicle and the ledger are all the leader's knowledge, not the truth: people tell what they know or want to say, they flatter, lie, stay silent or arrive late; the chronicle is slanted by its keeper; the ledger's figures are the steward's estimates. [Built] Hearsay tooltips (0.87): the mood bar, mood and sister tips and people's hover show words and reasons as the leader was told them, with who told it and when; some late, missing or wrong, more so under a feared leader; friends tell it straight; strangers are known by repute. Spies are not a teller yet (no spy of our own exists); the council will make the tellers real townsfolk. Rejected: saving the store (after a load the leader already knows what they knew), exact counts for strangers. [Planned] **Truth on inspect (owner, 2026-11-29):** inspecting a dot-man or the town shows the real numbers and reasons; the news (crier, chronicle, contacts) stays hearsay. Rejected: a truth toggle and dropping hearsay altogether.
+- **A larger world beyond the region.** [Parked 2026-11-29: until inspection, the news rethink and the bigger town are done] A distant realm with its own events that press on the region (taxes, levies, a far-off war), known only as it reaches the seat. The region is not the whole world. **Research done (2026-11-23):** read the installed Dwarf Fortress raws (`data/vanilla`: civilisation definitions, announcements, text sets) and RimWorld's defs (factions, goodwill, world incidents, world generation, storytellers; Royalty not installed), for reference only: no code or text copied, as with CK3, Songs of Syx and RimWorld before. Main finding: the region already is a RimWorld-style world (sisters drift toward labelled reasons like RimWorld's natural goodwill; caravans, aid, refugees, war and wanderers are its visitor incidents). What is missing is height (a power above the region) and distance (causes from far away). Both games agree: the outside reaches you as visitors and requests, relations are a number with labelled reasons, and pressure is paced. RimWorld's world barely moves and still feels alive; DF simulates its world deeply and the player hardly sees it. **Agreed direction (owner, 2026-11-23), in order:**
   1. A near-static realm above the region: a crown with a ruler's name and a stance toward us built from the existing relation reasons (`RelParts`, `Bump`); no simulation of its insides.
   2. Visitors sent on a paced cycle: each comes in its season (DF gives each power an active season) and escalates with our tier (DF's progress triggers), with quiet stretches between (RimWorld's on/off storyteller cycles with minimum spacing): a tax collector after harvest, a levy officer in spring while the realm is at war, a noble once we are a City. Each is a real dot-man at the gate.
   3. Far conditions with late causes (RimWorld's volcanic winter, "some distant volcano"): an ash-dimmed summer, dear grain from a war two realms over; the cause arrives late or wrong as hearsay.
@@ -21,7 +23,7 @@ Rules that follow from this:
 - **Every new feature passes two questions.** Could the person in the seat know this, and how? Does it give the player a lever? A feature that gives a lever is out; one the leader could not know about must arrive as hearsay, a rumour or a late report, or not at all.
 
 ## The concept
-A quaint top-down pixel town of dot-men that grows on its own while the app is open, with a day and night, seasons, weather, governments and a region of sister towns. Something to glance at, not to play: no buttons that steer the town (see The player). It began as the `/town` mod for Claude Code (`../dotburg`, frozen at v0.6.0), which is the spec for the port.
+A quaint top-down pixel town of dot-men that grows on its own while the app is open, with a day and night, seasons, weather, governments and a region of sister towns. A deep sim to soak in and watch, not to play: no buttons that steer the town (see The player). (Until 2026-11-29 this read "something to glance at"; the owner reframed it.) It began as the `/town` mod for Claude Code (`../dotburg`, frozen at v0.6.0), which is the spec for the port.
 
 ## Tone
 - Towns range from egalitarian to harsh, even fascist; not all friendly utopias. Harsh rule is shown, not dwelt on: curfews, guards, rallies, people fleeing, "someone is taken away". No purges or crackdowns that empty the streets.
@@ -31,6 +33,8 @@ A quaint top-down pixel town of dot-men that grows on its own while the app is o
 
 ## The town
 - [Built] 7x7 lots, roads, buildings filling from the middle; tiers Hamlet, Village, Town, City with upgrades in place.
+- [Planned] **A bigger town (owner, 2026-11-29).** More lots or a larger map so a City feels like a city; the picture carries more of the depth (who is sick, hungry, feuding, building, shown by how dot-men act). Size, scale and window fit still to settle with the owner. Rejected for now: only bigger sprites at the same size. The picture pass goes with it (owner, 2026-12-04; list in the plan, step 4): house signs, every house its own, worn paths, readable fires; readable dot-men done in 0.94.4.
+- [Planned] **Inspect a dot-man and overview panels (owner, 2026-11-29).** Read-only: follow one dot-man's traits, bonds, health and history, and see the town's state (people, food, health, relations) over time. They show the truth (see The player). No levers.
 - [Built] Day and night (6 minutes), four seasons of four days, weather by scheme and season.
 - [Built] Dot-men with homes, visits, night owls, festivals; each has a stable id and habits from it.
 - [Built] Scaffolding and builders; crier line; chronicle file of major events.
@@ -89,6 +93,7 @@ A quaint top-down pixel town of dot-men that grows on its own while the app is o
 - [Built] Everyone types in their own 2006 hand in the Messenger (0.76): traits lean, chance decides, grave news reads plainer; the chronicle stays plain.
 - [Built] The Messenger skin (0.83): MSN 7's glossy, airy look with its colour schemes; each leader picks the colour that suits them (traits and rule lean, chance decides, some never change the default blue), so the window changes colour when the seat passes.
 - [Partly built 0.79-0.80: engine, sister aid, notables, friends and enemies] Voices, the dialogue generator: every Messenger line, the leader's included, built from tagged hand-written parts chosen by who speaks, their bond with the leader and the moment. Full design in `voices-vision.md`.
+- [Undecided] **Rethink the Messenger (owner, 2026-11-29).** The MSN frame has grown into the main surface and crowds out the town. What carries the news instead is open: a plain event feed with the chronicle, news shown on the picture where it happens, or a much smaller MSN with a few voices. Mock up two or three options for the owner before deciding. Until then, nothing new goes into the Messenger, and its open hone items (gold toast strength, commune speaker toasts) wait for the decision.
 - [Undecided] Any link back to Claude Code (the `IPowerSource` interface allows another growth source).
 
 ## Decisions and why
@@ -112,27 +117,9 @@ A quaint top-down pixel town of dot-men that grows on its own while the app is o
 - **A bug found on the way (0.84):** `Is()` read only two of a dot-man's three or four traits, so spirit traits and wildcards had never acted between townsfolk (no firebug fires, no doomsayers, the calm never cooled a quarrel). Fixed, which makes the town a little livelier and slightly more quarrelsome than before.
 
 ## Beyond mechanics (game kit, section 6)
-Statuses: not started, rough, good, done, deliberately minimal. Dotburg is something to watch, not to play (The player),
-so several areas are deliberately minimal for the player while the town itself carries them. First filled by Claude on
-2026-11-29 from this file, `systems.md`, the plan and the session log, not from watching: the owner corrects any row. A
-build or hone that moves an area updates its row.
-
-| Area | Status | Notes |
-|---|---|---|
-| Core loop | good | Glance at the town, read the Messenger, come back later to Dotburg Today. Clear, and the owner watches it in use. |
-| Game feel | good | Watching rather than input: dot-men walk where things really happen, MSN sounds and toasts mark news. |
-| Player agency | deliberately minimal | No steering, ever. The leader's own levers are an undecided idea, and the player still only watches them. |
-| Progression | good | Hamlet to City, charters, a region of sisters, the roll of leaders. The realm above the region is planned. |
-| Challenge and balance | deliberately minimal | Nothing for the player to fail. The sim's pacing (wars, festivals, leader churn every 2 to 3 town days) is tuned by soaks; leader churn is on the hone list. |
-| Reward systems | rough | The reward is story: festivals, gold leader toasts, the Today window. Whether the gold toast is noticed is an open hone item. |
-| Worldbuilding | good | Nine rules, traits, sisters with relations, the chronicler's slant. The realm is the next step (agreed order in "A larger world"). |
-| Level and environment design | good | The 7x7 town with schemes, seasons, weather, floods and ruins. One town layout per tier; no varied ground. |
-| Story and narrative | good | Hearsay, the council, the chronicle, Voices. Voices is partly built (`voices-vision.md`). |
-| Art direction | good | Windows XP Luna, the MSN 7 skin, a pixel town, deliberately uneven 2005 photos. |
-| Sound and music | rough | Messenger sounds only (the sign-in sound has no file yet). No ambient town sound and no music. Undecided whether it wants either. |
-| UX and interface | good | Hearsay tooltips, the in-app Help and wiki, a window that fits its panels. Open hone items: gold toast strength, loud commune speaker toasts. |
-| Technical quality | rough | Saves every 30 s, frame rate by attention, auto-updates built. The bug and health session is overdue (4 builds since the last); no release published yet. |
-| Originality and identity | good | A witness, not a ruler, with the news arriving as MSN chats from people who flatter, lie or arrive late. |
-
-Weakest that matter now: technical quality (the overdue bug and health session, already step 2 of the plan); then ask
-the owner whether ambient sound belongs in a glance-at app.
+The status of each area (not started, rough, good, done, deliberately minimal), its notes and which areas matter now
+live on the Areas tab of `claude/mechanics-page.html` (data block, `areas`), moved there on 2026-11-29. Dotburg is
+something to watch, not to play (The player), so several areas are deliberately minimal for the player while the town
+itself carries them. A build
+that moves an area updates its entry there. Statuses marked "from docs" were Claude's reading, not play: the owner
+corrects any of them.

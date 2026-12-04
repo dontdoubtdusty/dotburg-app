@@ -229,7 +229,7 @@ partial class Sim
         {
             if (Ill.Told)
             {
-                string toll = Ill.Deaths == 0 ? "no lives were lost" : Ill.Deaths == 1 ? "a life was lost" : $"{Ill.Deaths} lives are lost";
+                string toll = Ill.Deaths == 0 ? "no lives were lost" : Ill.Deaths == 1 ? "a life was lost" : $"{Ill.Deaths} lives were lost";
                 string line = $"The {dz.Name} has passed: {Ill.Cases} fell ill and {toll}.";
                 Say(line);
                 Note(line);

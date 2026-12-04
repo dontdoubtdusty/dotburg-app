@@ -527,7 +527,7 @@ partial class Sim
         ["steward.low"] = new[] { "(!) Our stores will last about {a}. We should stop selling grain.", ":S {a} of food left, if nobody hoards." },
         ["steward.queue"] = new[] { ":S Queues at every counter. People are buying for the week.", "(!) The shelves are empty by noon. Everyone is hoarding." },
         ["steward.ration"] = new[] { "(cop) Rationing is in force. One meal a head.", ":| Ration cards are out. Grumbling, but no queues." },
-        ["steward.hungry"] = new[] { ":( {a} of our people have nothing to eat today.", "(meal) Empty bowls in {a} houses." },
+        ["steward.hungry"] = new[] { ":( {a} went without food today.", "(meal) Empty bowls: {a} went hungry today." },
         ["steward.death"] = new[] { ":'( {a} starved last night.", "(!) {a} died of hunger. We have to do something." },
         ["steward.sold"] = new[] { "(case) Sold {a} sacks of surplus grain. The treasury thanks us.", "{a} sacks sold to the region (Y)" },
         ["steward.caravan"] = new[] { "(horse) Wagons of grain from {a}. Bless them.", "(food) {a} sent grain. We eat tonight :)" },

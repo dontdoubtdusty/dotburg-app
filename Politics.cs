@@ -256,7 +256,8 @@ partial class Sim
         if (Govs.IsHamlet(GovKey) && Tier >= 2) { GovKey = ChooseGov(); StaticDirty = true; }
     }
 
-    // For screenshot tests: switch to a rule at once.
+    // For screenshot tests and soaks: switch to a rule at once. A young town has no leader yet (settlers), so one is
+    // seated; without that the soak's assassination test ran on nobody and read 100% survived (fixed 0.94.3).
     public void ForceGov(string key)
     {
         if (!Govs.Exists(key)) return;
@@ -264,6 +265,7 @@ partial class Sim
         Mood = G.Mood;
         Honoured = 2;
         StaticDirty = true;
+        if (key != "none" && LeaderWalker == null) Appoint(null);
     }
 
     // A village outgrows its hamlet rule and chooses how it will be ruled (0.84). The sitting leader stays on under
@@ -289,7 +291,7 @@ partial class Sim
             : keep && k == "crown" ? $"{old} is crowned: {LeaderTitle}"
             : keep ? $"{old} stays on as {G.Title.ToLowerInvariant()}"
             : $"{old} {(G.Harsh >= 0.8 ? "is pushed aside" : "steps aside")}; {nu} {Govs.Succeed[k]}";
-        Say($"{Name} chooses {An(Govs.Get(k).Lower)}: {why}. {rest}.");
+        Say($"{Name} chooses {RuleNoun(Govs.Get(k))}: {why}. {rest}.");
     }
 
     // What has the town on edge, for the line when a crisis turns its rule (0.84): plague, hunger, a lost war,
@@ -481,7 +483,7 @@ partial class Sim
         StaticDirty = true;
         nextHow = "founding";
         string t = Appoint(null);
-        Say($"With {adults.Count} grown dot-men, {Name} settles on {An(G.Lower)}: {why[GovKey].reason}. {t} leads.");
+        Say($"With {adults.Count} grown dot-men, {Name} settles on {RuleNoun(G)}: {why[GovKey].reason}. {t} leads.");
     }
 
     // Roll the dice of politics, once every PolStepMs: at most one big event.

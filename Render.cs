@@ -71,13 +71,15 @@ partial class Sim
         Out[i] = Mix(Out[i], c, a);
     }
 
-    // Draw a dot-man: a body pixel with a shadow below and an optional cap pixel above.
+    // Draw a dot-man: a body pixel with a shadow below and an optional cap pixel above. The shadow is half black (0.94.4;
+    // it was 0.28) so a dot reads as a little standing figure on sand, grass or a dot-coloured road. Compared on fixed
+    // seeds against a side or drop shadow, which smudged the dot into a 2-pixel blob.
     void Dot(int px, int py, int c, int cap)
     {
         int x = Ox + px, y = Oy + py;
         if (x < 0 || x >= W || y < 0 || y + 1 >= H) return;
         int s = (y + 1) * W + x;
-        Out[s] = Mix(Out[s], 0x000000, 0.28);
+        Out[s] = Mix(Out[s], 0x000000, 0.5);
         Out[y * W + x] = c;
         if (cap >= 0 && y > 0) Out[(y - 1) * W + x] = cap;
     }

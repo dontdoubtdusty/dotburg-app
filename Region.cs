@@ -596,8 +596,9 @@ partial class Sim
             double struck = Struck(s);
             StepRuler(s);
             Purse(s, RulerTraits(s).Sum(t => t.Gold) + 0.6 - 0.3 - s.Total * 0.012 - struck - Math.Max(0, GoldOf(s) - 40) * 0.04 + (Rnd() - 0.5) * 0.9 + (OncePer(12) ? RandInt(-12, 12) : 0));
-            // This town helps a friendly sister in trouble.
-            if (struck > 0 && RelOf(s) >= 0.25 && Gold >= 15 && Odds(1))
+            // This town helps a friendly sister in trouble, but never the one it is at war with (0.94.3: our own war
+            // counts as her trouble in Struck, so the foe was being sent aid).
+            if (struck > 0 && WarOn?.Foe != s.Name && RelOf(s) >= 0.25 && Gold >= 15 && Odds(1))
             {
                 Pay(-8); Purse(s, 8); Bump(s, 0.12, "we sent aid in their trouble");
                 Say($"{Name} sends aid to {s.Name}.");

@@ -1,6 +1,6 @@
-<title>Mechanic Intersectionality Tool</title>
+<title>Design page</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="mechanics-kit" content="1.0.0">
+<meta name="mechanics-kit" content="1.1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 
@@ -8,11 +8,11 @@
 <script type="application/json" id="mechanics-data">
 {
   "project": "Dotburg",
-  "eyebrow": "Dotburg design tool",
+  "eyebrow": "Dotburg design page",
   "accent": { "light": "#3a63b8", "dark": "#8fb0f0" },
   "about": "Mechanic Intersectionality Tool data for Dotburg. Hand-kept: add a mechanic, link or idea here, then reopen the local page (claude/mechanics-page.html; not published). A link means the player can SEE mechanic 'from' change mechanic 'to' (code links with no visible effect do not count). Direct effects only. Levels: 1 flavor (a cosmetic touch), 2 nudge (changes odds or choices), 3 drives (B depends on A). Ideas are proposed links, not built. Summaries checked against claude/systems.md on Nov 13 (0.77): stale trait and age wording fixed. Links are hand-kept per feature and not yet verified line by line against the code. Every idea must pass the two questions in vision.md (The player): could the leader know it, and does it give the player a lever?",
-  "updated": "2026-11-23",
-  "version": "0.93.0",
+  "updated": "2026-12-04",
+  "version": "0.94.4",
   "levels": [
     { "level": 0, "name": "None", "percent": 0 },
     { "level": 1, "name": "Flavor", "percent": 33 },
@@ -286,7 +286,7 @@
     { "from": "weather", "to": "market", "level": 1, "why": "0.85: no market day in a storm or at night." },
     { "from": "comet", "to": "mood", "level": 2, "why": "0.85: a town of the pious, gloomy and doomsayers takes the comet as an ill omen; anyone else as a wonder." },
     { "from": "comet", "to": "bonds", "level": 1, "why": "0.85: doomsayers cry out three times as often while it hangs in the sky." },
-    { "from": "gov", "to": "council", "level": 3, "why": "0.88: the rule decides who may sit and how seats change hands (appointed, elected, for life, the eldest in a hamlet) and favours its own kind of person." },
+    { "from": "gov", "to": "council", "level": 3, "why": "0.88: the rule decides who may sit and how seats change hands (appointed, elected, for life, the eldest in a hamlet) and favours its own kind of person; a new rule that brings a new leader (revolution, coup) sends the old council home (0.94.2)." },
     { "from": "leader", "to": "council", "level": 3, "why": "0.88: the leader appoints friends, spouse and kin and shuns enemies; a new leader keeps those they like; a loyal leader puts up with more, a cruel, jealous, spiteful or vengeful one puts councillors out over smaller grudges." },
     { "from": "bonds", "to": "council", "level": 2, "why": "0.88: friendships win votes in a commune or council; a deep grudge with the leader costs a seat." },
     { "from": "council", "to": "bonds", "level": 2, "why": "0.88: a dropped or dismissed councillor, and a proud or ambitious dot-man passed over, bears the leader a grudge (which can feed an attempt)." },
@@ -295,6 +295,11 @@
     { "from": "council", "to": "walkers", "level": 1, "why": "0.88: once a day the leader and the councillors walk to the town hall (or clock tower, or the leader's house) to meet." }
   ],
   "ideas": [
+    { "from": "illness", "to": "walkers", "level": 1, "fits": "Picture pass (owner, 2026-12-04), with the bigger town (plan step 5)", "idea": "House signs, display only: herbs hung on the door of a house with someone sick (the crier already says \"windows hung with herbs\"). Today the sick stay home and an outbreak is invisible on the picture." },
+    { "from": "health", "to": "walkers", "level": 1, "fits": "Picture pass (owner, 2026-12-04), with the bigger town (plan step 5)", "idea": "House signs, display only: a black ribbon on the door of a house that lost someone, for a day or two." },
+    { "from": "births", "to": "walkers", "level": 1, "fits": "Picture pass (owner, 2026-12-04), with the bigger town (plan step 5)", "idea": "House signs, display only: a washing line by a house with a new dotlet." },
+    { "from": "food", "to": "walkers", "level": 1, "fits": "Picture pass (owner, 2026-12-04), with the bigger town (plan step 5)", "idea": "House signs, display only: no chimney smoke from a house whose pantry is empty (joins the hoarder's sack pixel, 0.87.3)." },
+    { "from": "walkers", "to": "land", "level": 1, "fits": "Picture pass (owner, 2026-12-04), with the bigger town (plan step 5)", "idea": "Worn paths: roads and grass darken where dot-men walk most, built up over days from real footsteps (cached, like the scenery)." },
     { "from": "leader", "to": "walkers", "level": 1, "fits": "Owner idea (2026-11-23), parked; came with the roll of leaders and Dotburg Today (built 0.93)", "idea": "An installation on the picture: when a leader comes in, townsfolk gather at the hall or seat and the new leader walks out to them (a crowning procession under a crown, a short speech after an election, soldiers lining the street after a coup); real dot-men only, called off by plague or war. Passes The player: the leader is there; no lever. Missed while away, which Dotburg Today covers." },
     { "from": "realm", "to": "visitors", "level": 3, "fits": "Larger world, step 2 (DF and RimWorld reading, 2026-11-23)", "idea": "The realm's visitors on a paced cycle: each in its season (a tax collector after harvest, a levy officer in spring while the realm is at war), with quiet stretches between, every one a real dot-man walking in at the gate. Passes The player: the leader meets them; no lever." },
     { "from": "growth", "to": "realm", "level": 2, "fits": "Larger world, step 2 (DF progress triggers)", "idea": "The realm notices us as we grow: a hamlet is ignored, a town gets a tax collector, a city a noble and levies; the letter raising our standing is the sign." },
@@ -347,6 +352,24 @@
     { "id": "wildlife", "why": "Small life stays cosmetic by design: it makes the town look alive and changes nothing. It is never harmed (owner rule, 2026-11-14): no famine, fire, war or illness kills, eats or drives off a duck, cat or bird. It may hide from weather or join in, never suffer." },
     { "id": "crier", "why": "The crier is a mirror of what happened, not a mechanic that acts." },
     { "id": "messenger", "why": "Read only for good (0.77, vision: The player): the player witnesses and never steers, so no reply buttons. It reads the town and never changes it (its own random generator)." }
+  ],
+  "areasUpdated": "2026-12-04",
+  "areasNote": "Weakest that matter now: the picture carrying the depth (house signs and the rest of the picture pass, with the bigger town); then ask the owner whether ambient sound belongs in a glance-at app.",
+  "areas": [
+    { "area": "core-loop", "status": "good", "source": "docs", "notes": "Glance at the town, read the Messenger, come back later to Dotburg Today. Clear, and the owner watches it in use." },
+    { "area": "game-feel", "status": "good", "source": "docs", "notes": "Watching rather than input: dot-men walk where things really happen, MSN sounds and toasts mark news." },
+    { "area": "agency", "status": "deliberately minimal", "source": "docs", "notes": "No steering, ever. The leader's own levers are an undecided idea, and the player still only watches them." },
+    { "area": "progression", "status": "good", "source": "docs", "notes": "Hamlet to City, charters, a region of sisters, the roll of leaders. The realm above the region is planned." },
+    { "area": "balance", "status": "deliberately minimal", "source": "docs", "notes": "Nothing for the player to fail. The sim's pacing (wars, festivals, leader churn every 2 to 3 town days) is tuned by soaks; leader churn is on the hone list." },
+    { "area": "rewards", "status": "rough", "source": "docs", "notes": "The reward is story: festivals, gold leader toasts, the Today window. Whether the gold toast is noticed is an open hone item." },
+    { "area": "world", "status": "good", "source": "docs", "notes": "Nine rules, traits, sisters with relations, the chronicler's slant. The realm is the next step (agreed order in \"A larger world\")." },
+    { "area": "levels", "status": "good", "source": "docs", "notes": "The 7x7 town with schemes, seasons, weather, floods and ruins. One town layout per tier; no varied ground." },
+    { "area": "story", "status": "good", "source": "docs", "notes": "Hearsay, the council, the chronicle, Voices. Voices is partly built (`voices-vision.md`)." },
+    { "area": "art", "status": "good", "source": "docs", "notes": "Windows XP Luna, the MSN 7 skin, a pixel town, deliberately uneven 2005 photos. 0.94.4: dot-men read better (half-black shadow under each dot). The picture shows little of the depth yet (sickness, deaths, births, hunger are invisible; every house alike); the picture pass is in the plan, step 5." },
+    { "area": "sound", "status": "rough", "source": "docs", "notes": "Messenger sounds only (the sign-in sound has no file yet). No ambient town sound and no music. Undecided whether it wants either." },
+    { "area": "ux", "status": "good", "source": "docs", "notes": "Hearsay tooltips, the in-app Help and wiki, a window that fits its panels. Open hone items: gold toast strength, loud commune speaker toasts." },
+    { "area": "tech", "status": "good", "source": "docs", "notes": "Saves every 30 s, frame rate by attention, auto-updates built. Bug and health session done 2026-12-04 (0.94.3): no crashes in stress soaks or old saves, 0 warnings, bench unchanged; the start-up tick spike is first-call JIT. No release published yet." },
+    { "area": "identity", "status": "good", "source": "docs", "notes": "A witness, not a ruler, with the news arriving as MSN chats from people who flatter, lie or arrive late." }
   ]
 }
 </script>
@@ -470,16 +493,57 @@ aside { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
 .ideas .lk { align-content: start; }
 .err { color: var(--err); }
 .linkbtn { background: none; border: none; padding: 0; color: var(--holo); font: inherit; cursor: pointer; text-decoration: underline; }
-@media (prefers-reduced-motion: no-preference) { .rrow, td.c, .gchip { transition: background-color 0.12s, opacity 0.12s; } }
+@media (prefers-reduced-motion: no-preference) { .rrow, td.c, .gchip, .tab { transition: background-color 0.12s, opacity 0.12s; } }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: 10px; }
+.tab { font: inherit; font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: 0.02em; padding: 8px 16px 9px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; background: none; color: var(--muted); cursor: pointer; margin-bottom: -1px; display: inline-flex; gap: 8px; align-items: center; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); background: var(--panel); border-color: var(--line); border-bottom: 1px solid var(--panel); }
+.tab .pct { font-family: var(--font-body); font-weight: 500; }
+.panel { display: grid; gap: 20px; }
+.panel[hidden] { display: none; }
+.intro { display: grid; gap: 4px; }
+
+/* areas: status colours run weakest (alarm) to strongest (accent) */
+.arow { grid-template-columns: 26px minmax(120px, 220px) 92px minmax(0, 1fr); }
+@media (max-width: 560px) { .arow { grid-template-columns: 22px minmax(0, 1fr) 70px; } .arow .tc { display: none; } }
+.meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.meter i { height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--line) 60%, transparent); }
+.meter.s1 i:nth-child(-n+1) { background: var(--idea); }
+.meter.s2 i:nth-child(-n+2) { background: var(--l2); }
+.meter.s3 i { background: var(--l3); }
+.meter.s0 { outline: 1px dashed var(--err); outline-offset: 2px; border-radius: 3px; }
+.meter.apart i { background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 5px); }
+.achips { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; min-width: 0; }
+.achips .meter { width: 92px; margin-right: 4px; }
+.chip.st0 { border-color: var(--err); color: var(--err); }
+.chip.st1 { border-color: var(--idea); color: var(--idea); }
+.chip.st2 { border-color: var(--l2); color: var(--ink); }
+.chip.st3 { background: var(--l3); border-color: var(--l3); color: var(--panel); }
+.chip.focus { border-color: var(--brass); color: var(--brass); }
+.chip.docs { border-style: dashed; }
+.stats .tally { display: flex; height: 12px; max-width: 640px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.tally i { display: block; min-width: 4px; }
+.kv { display: grid; gap: 2px; }
+.kv .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 </style>
 
 <div class="wrap">
   <header>
-    <div class="eyebrow" id="eyebrow">Design tool</div>
-    <h1>Mechanic Intersectionality Tool</h1>
+    <div class="eyebrow" id="eyebrow">Design page</div>
+    <h1 id="pageTitle">Design page</h1>
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button class="tab" type="button" role="tab" id="tab-mechanics" aria-controls="panel-mechanics" data-tab="mechanics">Mechanics</button>
+      <button class="tab" type="button" role="tab" id="tab-areas" aria-controls="panel-areas" data-tab="areas">Areas <span class="pct" id="areasCount"></span></button>
+    </div>
+  </header>
+
+  <div class="panel" id="panel-mechanics" role="tabpanel" aria-labelledby="tab-mechanics">
+  <div class="intro">
     <p class="sub">How strongly each mechanic visibly changes the others. A link counts only when the player can see A change B; code links with no visible effect don't. Percent is the average strength across every other mechanic, so 100% would mean it drives everything.</p>
     <div class="stats" id="stats"></div>
-  </header>
+  </div>
 
   <div class="controls">
     <div class="crow">
@@ -523,12 +587,34 @@ aside { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
       <section class="box readout" id="readout"></section>
     </aside>
   </div>
+  </div>
+
+  <div class="panel" id="panel-areas" role="tabpanel" aria-labelledby="tab-areas" hidden>
+    <div class="intro">
+      <p class="sub">Working mechanics are a small part of a finished game. Each area below is judged on its own: not started, rough, good or done, or kept minimal on purpose. A status from docs is Claude's reading of the docs and code; only the owner's play makes it certain.</p>
+      <div class="stats" id="areaStats"></div>
+    </div>
+    <div class="main">
+      <div class="col">
+        <section class="box">
+          <div>
+            <h2>Focus first, then weakest</h2>
+            <p class="hint">Areas marked focus matter for the next exit test. Areas kept minimal on purpose or frozen sit at the bottom, dimmed. Pick a row for its notes.</p>
+          </div>
+          <div class="rank" id="areaRank"></div>
+        </section>
+      </div>
+      <aside>
+        <section class="box readout" id="areaReadout"></section>
+      </aside>
+    </div>
+  </div>
 </div>
 
 <script>
 // Reads the data block at the top of this file, scores every mechanic and draws the ranked list, matrix, readout and ideas.
 (function () {
-  const state = { data: null, sel: null, cell: null, offGroups: new Set(), withIdeas: false, key: "mit" };
+  const state = { data: null, sel: null, cell: null, area: null, offGroups: new Set(), withIdeas: false, key: "mit" };
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const CHECK = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -551,8 +637,9 @@ aside { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
   // Applies the project's name and accent color from the data.
   function brand(d) {
     const name = d.project || "Project";
-    $("eyebrow").textContent = d.eyebrow || name + " design tool";
-    document.title = name + " mechanics";
+    $("eyebrow").textContent = d.eyebrow || name + " design page";
+    $("pageTitle").textContent = name;
+    document.title = name + " design page";
     const a = d.accent;
     const light = typeof a === "string" ? a : a && a.light, dark = typeof a === "string" ? a : a && (a.dark || a.light);
     if (light) document.documentElement.style.setProperty("--accent-light", light);
@@ -718,11 +805,131 @@ aside { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
     render();
   }
 
+  // ---- Areas tab: the game kit's section 6 areas, one status each. ----
+
+  // The fourteen areas and their questions, in the game kit's order (claude/kit/game/README.md, section 6).
+  const AREAS = [
+    ["core-loop", "Core loop", "What does the player repeat every half minute, and what pulls them into the next round?"],
+    ["game-feel", "Game feel", "Does every action answer at once with sound, motion and impact?"],
+    ["agency", "Player agency", "Do the player's choices change what happens, or only the order it happens in?"],
+    ["progression", "Progression", "What grows over an hour, and over ten hours?"],
+    ["balance", "Challenge and balance", "Is the difficulty curve right, is there no single best strategy, does losing feel fair?"],
+    ["rewards", "Reward systems", "What does the player get, how often, and why do they want it?"],
+    ["world", "Worldbuilding", "Where is this, and what rules hold it together?"],
+    ["levels", "Level and environment design", "Do the spaces teach, set the pace and surprise?"],
+    ["story", "Story and narrative", "What is told, and how much of it through play rather than text?"],
+    ["art", "Art direction", "Is there one consistent look, readable at a glance?"],
+    ["sound", "Sound and music", "Does every action have a sound; does the music set and follow the mood?"],
+    ["ux", "UX and interface", "Can a new player learn it without being told; is every screen clear?"],
+    ["tech", "Technical quality", "Steady frame rate, quick loads, no crashes, saves that never break?"],
+    ["identity", "Originality and identity", "What would someone remember and tell a friend?"]
+  ].map(([id, name, question], order) => ({ id, name, question, order }));
+
+  // Status words: rank 0-3 for real statuses, "apart" for areas kept small on purpose.
+  const STATUS = {
+    "not started": { rank: 0, label: "Not started" }, "rough": { rank: 1, label: "Rough" },
+    "good": { rank: 2, label: "Good" }, "done": { rank: 3, label: "Done" },
+    "deliberately minimal": { apart: true, label: "Minimal on purpose" }, "frozen": { apart: true, label: "Frozen" }
+  };
+  const SOURCE = { docs: "From docs", owner: "Owner played" };
+
+  // Joins the kit's area list with the project's entries; areas missing from the data come back as "not filled in".
+  function areaRows() {
+    const given = Object.fromEntries((state.data.areas || []).map(a => [a.area, a]));
+    return AREAS.map(def => {
+      const a = given[def.id];
+      const st = a ? STATUS[String(a.status).toLowerCase()] || { rank: 0, label: String(a.status), unknown: true } : { rank: -1, label: "Not filled in", missing: true };
+      return { def, a: a || {}, st };
+    });
+  }
+
+  // Sort key: focus areas first, then weakest status, then kit order; apart areas last.
+  function areaSorted() {
+    return areaRows().sort((x, y) =>
+      (x.st.apart ? 1 : 0) - (y.st.apart ? 1 : 0) || (y.a.focus ? 1 : 0) - (x.a.focus ? 1 : 0) ||
+      (x.st.rank ?? 9) - (y.st.rank ?? 9) || x.def.order - y.def.order);
+  }
+
+  const meter = st => `<span class="meter ${st.apart ? "apart" : "s" + Math.max(0, st.rank)}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+  const statusChip = st => `<span class="chip ${st.apart ? "" : "st" + Math.max(0, st.rank)}">${esc(st.label)}</span>`;
+  const sourceChip = a => a.source ? `<span class="chip${a.source === "docs" ? " docs" : ""}" title="${a.source === "docs" ? "Claude's reading of the docs and code, not checked by play" : "The owner played it and judged it"}">${esc(SOURCE[a.source] || a.source)}</span>` : "";
+
+  // Header numbers and a bar of how many areas sit at each status.
+  function drawAreaStats(rows) {
+    const count = f => rows.filter(f).length;
+    const nums = [
+      [count(r => r.st.missing), "not filled in", "var(--err)"], [count(r => r.st.rank === 0 && !r.st.missing), "not started", "var(--err)"],
+      [count(r => r.st.rank === 1), "rough", "var(--idea)"], [count(r => r.st.rank === 2), "good", "var(--l2)"],
+      [count(r => r.st.rank === 3), "done", "var(--l3)"], [count(r => r.st.apart), "minimal or frozen", "var(--line)"]
+    ];
+    const docs = count(r => r.a.source === "docs");
+    $("areaStats").innerHTML = nums.filter(([n], i) => n || i > 1).map(([n, s]) => `<div><b>${n}</b><span>${s}</span></div>`).join("") +
+      `<div><b>${docs}</b><span>from docs, not play</span></div>` +
+      (state.data.areasUpdated ? `<div><b>${esc(state.data.areasUpdated)}</b><span>last checked</span></div>` : "") +
+      `<div style="flex-basis:100%"><div class="tally" role="img" aria-label="${esc(nums.filter(([n]) => n).map(([n, s]) => n + " " + s).join(", "))}">${nums.filter(([n]) => n).map(([n, , c]) => `<i style="flex:${n};background:${c}"></i>`).join("")}</div></div>`;
+    $("areasCount").textContent = rows.filter(r => r.st.rank >= 2 || r.st.apart).length + "/" + rows.length;
+  }
+
+  // The ranked list of areas.
+  function drawAreaRank(rows) {
+    $("areaRank").innerHTML = `<div class="rrow arow head"><span></span><span>Area</span><span>Status</span><span class="tc">Marks</span></div>` +
+      rows.map((r, i) => `<button class="rrow arow${state.area === r.def.id ? " sel" : ""}${r.st.apart ? " dim" : ""}" data-area="${r.def.id}" type="button">
+        <span class="num">${i + 1}</span><span class="nm" title="${esc(r.def.question)}">${esc(r.def.name)}</span>${meter(r.st)}
+        <span class="achips tc">${statusChip(r.st)}${r.a.focus ? `<span class="chip focus">Focus</span>` : ""}${sourceChip(r.a)}</span></button>`).join("");
+    $("areaRank").querySelectorAll("[data-area]").forEach(b => b.onclick = () => { state.area = state.area === b.dataset.area ? null : b.dataset.area; renderAreas(); });
+  }
+
+  // Right-hand readout for areas: the picked area, or the focus note and the key.
+  function drawAreaReadout(rows) {
+    const box = $("areaReadout"), d = state.data;
+    const bad = (d.areas || []).filter(a => !AREAS.some(x => x.id === a.area)).map(a => a.area);
+    const warn = bad.length ? `<p class="err">Unknown area ids in the data block: ${esc(bad.join(", "))}. Use the ids listed in the kit README.</p>` : "";
+    const r = rows.find(x => x.def.id === state.area);
+    if (r) {
+      box.innerHTML = `<div class="eyebrow">Area</div><h2>${esc(r.def.name)}</h2>
+        <p class="hint">${esc(r.def.question)}</p>
+        <div class="achips">${meter(r.st)} ${statusChip(r.st)}${r.a.focus ? `<span class="chip focus">Focus</span>` : ""}${sourceChip(r.a)}</div>
+        ${r.st.missing ? `<p class="note">Not in the data block yet. The kit asks for a line per area: the plan, or "deliberately minimal" and why.</p>` : ""}
+        ${r.st.unknown ? `<p class="err">Unknown status "${esc(r.a.status)}". Use not started, rough, good, done, deliberately minimal or frozen.</p>` : ""}
+        ${r.a.notes ? `<div class="kv"><span class="k">Where it stands</span><p>${esc(r.a.notes)}</p></div>` : ""}
+        ${r.a.next ? `<div class="kv"><span class="k">Next</span><p>${esc(r.a.next)}</p></div>` : ""}
+        ${r.a.source === "docs" ? `<p class="note">Read from the docs and code, not from play. Worth checking by playing before trusting it.</p>` : ""}
+        ${warn}`;
+    } else {
+      box.innerHTML = `<div class="eyebrow">Readout</div><h2>${d.areas && d.areas.length ? "Pick an area" : "No areas yet"}</h2>
+        ${d.areasNote ? `<div class="kv"><span class="k">Matters now</span><p>${esc(d.areasNote)}</p></div>` : ""}
+        ${d.areas && d.areas.length ? "" : `<p class="hint">Add an "areas" list to the data block (see the kit README).</p>`}
+        <div class="kv"><span class="k">Status</span><p class="hint">Not started, rough, good, done. Minimal on purpose and frozen are kept small by choice and do not count against the game.</p></div>
+        <div class="kv"><span class="k">Source</span><p class="hint">From docs: Claude's reading, dashed outline. Owner played: judged by playing.</p></div>
+        <p class="note">Progress is reported against this list, not against working mechanics. When asking "what next?", start at the top.</p>
+        ${warn}`;
+    }
+  }
+
+  function renderAreas() { const sorted = areaSorted(); drawAreaStats(sorted); drawAreaRank(sorted); drawAreaReadout(sorted); }
+
+  // Shows one tab and remembers it; the address bar hash (#areas, #mechanics) also picks a tab.
+  function showTab(name) {
+    if (name !== "areas") name = "mechanics";
+    document.querySelectorAll(".tab").forEach(t => { const on = t.dataset.tab === name; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
+    $("panel-mechanics").hidden = name !== "mechanics";
+    $("panel-areas").hidden = name !== "areas";
+    remember(state.key + "-tab", name);
+    try { if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name); } catch (e) {}
+  }
+  document.querySelectorAll(".tab").forEach(t => {
+    t.onclick = () => showTab(t.dataset.tab);
+    t.onkeydown = e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const other = t.dataset.tab === "areas" ? "mechanics" : "areas"; showTab(other); $("tab-" + other).focus(); } };
+  });
+  window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+
   // Parses the data block, restores this project's toggles and draws the page.
   try {
     const d = JSON.parse($("mechanics-data").textContent);
     state.data = d; index(d); brand(d);
     state.key = "mit-" + String(d.project || "project").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    showTab(location.hash.slice(1) || recall(state.key + "-tab", "mechanics"));
+    renderAreas();
     const ids = new Set(d.groups.map(g => g.id));
     state.offGroups = new Set(recall(state.key + "-off", "").split(",").filter(g => ids.has(g)));
     state.withIdeas = recall(state.key + "-ideas", "0") === "1";
@@ -730,7 +937,8 @@ aside { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
     $("optIdeas").onchange = e => { state.withIdeas = e.target.checked; remember(state.key + "-ideas", state.withIdeas ? "1" : "0"); render(); };
     render();
   } catch (e) {
-    $("readout").innerHTML = `<p class="err">The data block at the top of this file could not be read (${esc(e.message)}). Check it is valid JSON: no trailing commas, every string in double quotes.</p>`;
+    const msg = `<p class="err">The data block at the top of this file could not be read (${esc(e.message)}). Check it is valid JSON: no trailing commas, every string in double quotes.</p>`;
+    $("readout").innerHTML = msg; $("areaReadout").innerHTML = msg;
   }
 })();
 </script>

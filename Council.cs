@@ -26,7 +26,8 @@ partial class Sim
     string councilGov = "";          // the rule when last checked
     int councilDay;                  // the day dismissals were last weighed
     readonly Dictionary<int, int> metDay = new();   // dot-man id -> the day they last walked to the council; not saved
-    public int CouncilFilled, CouncilDropped, CouncilSnubbed, CouncilKept, CouncilDismissed;   // soak counters
+    public int CouncilFilled, CouncilDropped, CouncilSnubbed, CouncilKept, CouncilDismissed, CouncilReseated;   // soak counters
+    readonly HashSet<int> droppedNow = new();   // dot-men dropped or put out in this council step; not saved
     double councilGrudgeMax, councilGrudgeAt;   // soak: deepest councillor-leader grudge weighed, and the bar it faced
 
     static readonly string[] JobSeats = { "steward", "captain", "physician", "spymaster" };
@@ -109,11 +110,15 @@ partial class Sim
     // ---------- the step ----------
     void StepCouncil()
     {
+        droppedNow.Clear();
         if (GovKey == "none") { if (Council.Count > 0) ClearCouncil(); return; }   // settlers have no council
         var lw = LeaderWalker;
         if (lw == null) return;
-        // A rule that crosses between hamlet and village remakes the council.
-        if (councilGov != "" && Govs.IsHamlet(councilGov) != Govs.IsHamlet(GovKey))
+        // A rule that crosses between hamlet and village remakes the council, and so does a new rule that brings a new
+        // leader (revolution, coup, the army taking over: owner, 2026-11-29). A leader who stays on under a new title
+        // keeps their council.
+        bool newRegime = councilGov != "" && councilGov != GovKey && councilLeader >= 0 && councilLeader != lw.Id;
+        if (councilGov != "" && (Govs.IsHamlet(councilGov) != Govs.IsHamlet(GovKey) || newRegime))
         {
             if (Council.Count > 0) Say($"The old council of {Name} stands down under the new rule.");
             ClearCouncil();
@@ -217,6 +222,7 @@ partial class Sim
     {
         Vacate(s);
         CouncilDropped++;
+        droppedNow.Add(w.Id);
         AddBond(w, lw, "grudge", dismissed ? 0.5 : 0.4, $"{Leader?.Name ?? "the leader"} put them out of the council");
         if (!Quiet) Post(SeatConvo(s, w), SeatTitle(s, w), Fill(CPick(NpcSay[dismissed ? "council.dismissed" : "council.dropped"]), null), false, TickNo);
     }
@@ -229,7 +235,8 @@ partial class Sim
         bool vote = Turnover == "vote";
         bool eldest = GovKey == "elders" || role is "elder" or "elder2";
         var pool = Walkers.Where(w => !w.Gone && w.Kind == "" && w.Kid == 0 && !w.Lead && w.Goal is not (Goal.Leave or Goal.Taken)
-            && !Council.Any(s => s.Id == w.Id) && not?.Contains(w.Id) != true).ToList();
+            && !Council.Any(s => s.Id == w.Id) && not?.Contains(w.Id) != true
+            && !droppedNow.Contains(w.Id)).ToList();   // nobody put out is named again in the same step
         if (pool.Count == 0) return null;
         var liked = vote ? Walkers.Where(w => !w.Gone).SelectMany(w => w.Bonds.Where(b => b.Kind == "friend").Select(b => b.Who)).GroupBy(x => x).ToDictionary(g => g.Key, g => g.Count()) : null;
         double Weight(Walker w)
@@ -257,6 +264,7 @@ partial class Sim
         var seat = new Seat { Role = role, Id = chosen.Id, Since = Age, How = vote ? "elected" : Turnover == "life" ? "for life" : "appointed" };
         Council.Add(seat);
         CouncilFilled++;
+        if (droppedNow.Contains(chosen.Id)) CouncilReseated++;   // check: stays 0 (it was 1 in 2 of 30 soaks before 0.94.2)
         // A proud or ambitious dot-man who would have suited better takes it personally (appointed seats only).
         if (!vote && !eldest)
         {
@@ -339,7 +347,7 @@ partial class Sim
 
     // Soak summary: who sits now and how the seats changed hands.
     public string CouncilLine() =>
-        $"seats filled {CouncilFilled}, kept by a new leader {CouncilKept}, dropped or put out {CouncilDropped}, passed over {CouncilSnubbed}, dismissed {CouncilDismissed}, deepest grudge weighed {councilGrudgeMax:F2} (bar {councilGrudgeAt:F2})\n" +
+        $"seats filled {CouncilFilled}, kept by a new leader {CouncilKept}, dropped or put out {CouncilDropped}, passed over {CouncilSnubbed}, dismissed {CouncilDismissed}, re-seated the moment they were dropped {CouncilReseated}, deepest grudge weighed {councilGrudgeMax:F2} (bar {councilGrudgeAt:F2})\n" +
         string.Join("\n", Council.Select(s => ById(s.Id) is { } w
             ? $"{s.Role}: {SeatTitle(s, w)} ({string.Join(", ", CitizenTraits(w))}), {s.How}, {(Age - s.Since) / DayMs:F1} days, skill {Skill(w, s.Role):F2}, tells x{CouncilFactor(s.Role):F2}"
             : $"{s.Role}: gone"));

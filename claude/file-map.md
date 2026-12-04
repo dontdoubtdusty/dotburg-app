@@ -10,7 +10,8 @@ Line counts are rough (refreshed Nov 14, 2026, version 0.86.0; Hearsay.cs added 
 
 | File | Lines | What it does |
 |---|---|---|
-| `Program.cs` | 612* | Window (starts hidden, fitted to the panels after frame 1, then snapped on resize), main loop (fixed 110 ms ticks, pacing by attention), texture upload, test flags (each described in `CLAUDE.md` under its system), `Version`. |
+| `Program.cs` | 649* | Window (starts hidden, fitted to the panels after frame 1, then snapped on resize), main loop (fixed 110 ms ticks, pacing by attention), texture upload, test flags (each described in `CLAUDE.md` under its system), `Version`. |
+| `Bench.cs` | 66 | `--bench N`: the fixed checkup speed run (frame work, frame interval, sim tick, start-up, memory, GCs) into `bench.txt`. |
 | `Panels.cs` | 1059* | The Windows XP (Luna) UI: window, field, button, progress-bar and bold-text helpers, window fitting (`ChromeSizes`, `FittedSize`, `FitWindow`, `ScaleRange`, `SnapWindow`, `RefitHeight`), the frameless maximised window and its own buttons (`FrameOnMaximize`, `WindowButtons`), `DrawUi` layout filling the whole window (town window with government band and the picture, ledger, Messenger), town picture and hover outline, hover tips (building, `MoodTip` and `SisterTip` from hearsay with `HeardRow`, `MoodTipTrue` and `SisterTipTrue` for `--truth`, `FoodTip`, `ReasonRow`), font and theme. |
 | `Sim.cs` | 340 | `Walker` and `Works` classes; sim tuning, state, helpers (`Round`, `Hash`, `Mix`, `Tint`), day and night, seasons, crier (`Say`, `Chatter`) and chronicle queue (`Note`, `Major`), `Tick`, `FreshRegion`. |
 | `Layout.cs` | 195 | Roads and lots, `Build`, `LayLots` (land left out), `DoorOf`, `Entrance`, `PaintStatic` (buildings, banners, statues, street lamps by tier into the static picture). |
@@ -69,7 +70,7 @@ Line counts are rough (refreshed Nov 14, 2026, version 0.86.0; Hearsay.cs added 
 | File | What it is |
 |---|---|
 | `CLAUDE.md` | Rules, run and test, gotchas. Loaded every session; kept short. |
-| `claude/` | This folder: file map, session log, vision (plus `voices-vision.md`, the planned dialogue generator), systems (`systems.md`, how each system works, read by section), next-session plan, versioning rules (a copy of the GitHub root's), instructions slot, and the mechanics tool (`mechanics-page.html`, data block inside; update it with every feature, see CLAUDE.md). |
+| `claude/` | This folder: file map, session log, vision (plus `voices-vision.md`, the planned dialogue generator), systems (`systems.md`, how each system works, read by section), next-session plan, versioning rules (a copy of the GitHub root's), instructions slot, checkup results (`checkup.md`: baseline numbers, open list, log), and the mechanics tool (`mechanics-page.html`, data block inside; update it with every feature, see CLAUDE.md). |
 | `Build Dotburg.bat` | Publishes Release to `..\Dotburg Town` and makes the Desktop and Start menu shortcuts. Run after meaningful changes (close the app first). |
 | `DotburgApp.csproj` | .NET 10, Raylib-cs 8, ImGui.NET, rlImgui-cs; copies `resources/`. |
 | `resources/voices.txt` | The Voices phrase file: tagged hand-written parts (format at its top). Check it with `--voices`. |

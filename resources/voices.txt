@@ -446,8 +446,8 @@ About {a} in the stores. All in hand, of course.
 :| Ration cards are out. Grumbling, but no queues.
 
 [npc.steward.hungry news | !fearful]
-:( {a} of our people have nothing to eat today.
-(meal) Empty bowls in {a} houses.
+:( {a} went without food today.
+(meal) Empty bowls: {a} went hungry today.
 [npc.steward.hungry news | fearful]
 {a} went without today. It will pass.
 

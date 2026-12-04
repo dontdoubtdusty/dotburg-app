@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.94.0";
+    const string Version = "Dotburg 0.94.4";
 
     [STAThread]
     static void Main(string[] args)
@@ -108,6 +108,7 @@ public partial class Program
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "--soak" && i + 1 < args.Length) soak = int.Parse(args[++i]);
+                if (args[i] == "--bench" && i + 1 < args.Length) bench = int.Parse(args[++i]);   // checkup speed run (Bench.cs)
                 if (args[i] == "--shot" && i + 1 < args.Length) shot = args[++i];
                 else if (args[i] == "--ticks" && i + 1 < args.Length) preTicks = int.Parse(args[++i]);
                 else if (args[i] == "--units" && i + 1 < args.Length) preUnits = double.Parse(args[++i]);
@@ -145,8 +146,13 @@ public partial class Program
                 else if (args[i] == "--truth") Sim.Truth = true;   // tips show the real numbers, not hearsay (Hearsay.cs)
                 else if (args[i] == "--dread") Sim.ForceDread = 0.8;   // every leader feared (Hearsay.cs), to measure the feared band
             }
+            soakFromSave = args.Contains("--from-save");
             if (soak > 0) { Soak(soak, preUnits); SoakTraits(); if (args.Contains("--ill")) SoakIllness(preUnits > 0 ? preUnits : 150); if (args.Contains("--fires")) SoakFires(preUnits > 0 ? preUnits : 150); if (args.Contains("--wars")) SoakWars(preUnits > 0 ? preUnits : 1500, soak); if (args.Contains("--health")) SoakHealth(preUnits > 0 ? preUnits : 1500, soak); if (args.Contains("--food")) SoakFood(soak); if (args.Contains("--rules")) SoakRules(150); if (args.Contains("--events")) SoakEvents(preUnits > 0 ? preUnits : 400, soak); return; }
-            bool testing = shot != null;   // screenshot runs never touch the saved town
+            bool testing = shot != null || bench > 0;   // screenshot and bench runs never touch the saved town
+            if (bench > 0) { sim = new Sim(1); if (preUnits == 0) preUnits = 400; }   // the same town every bench
+            // --seed N with --shot: the same town every time, so picture changes can be compared before and after (0.94.4).
+            int seedAt = Array.IndexOf(args, "--seed");
+            if (shot != null && seedAt >= 0 && seedAt + 1 < args.Length) sim = new Sim(int.Parse(args[seedAt + 1]));
             signInOn = !testing || args.Contains("--signin");
             StartUpdates(args, testing);   // the update check (Updates.cs)
 
@@ -232,6 +238,7 @@ public partial class Program
             while (!Raylib.WindowShouldClose() && !quit)
             {
                 frameNo++;
+                if (bench > 0) BenchFrameStart(frameNo);
                 // Pace the window by attention: full speed with the mouse over it (hover tips, scrolling), slower in the
                 // background (still above the sim's 9 ticks a second, so nothing is skipped), very slow minimised.
                 int want = testing ? 60 : Raylib.IsWindowMinimized() ? 2 : Raylib.IsCursorOnScreen() ? 60 : Raylib.IsWindowFocused() ? 30 : 15;
@@ -245,7 +252,9 @@ public partial class Program
                 {
                     ticked = true;
                     acc -= Sim.TickMs;
+                    long tickStart = bench > 0 ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
                     sim.Tick(Sim.TickMs);
+                    BenchTick(frameNo, tickStart);
                     unitAcc += power.Earned(Sim.TickMs);
                     if (unitAcc >= 1) { sim.Earn(Math.Floor(unitAcc)); unitAcc -= Math.Floor(unitAcc); sim.Grow(); }
                 }
@@ -272,7 +281,9 @@ public partial class Program
                 rlImGui.Begin();
                 DrawUi();
                 rlImGui.End();
+                if (bench > 0) BenchWorkDone(frameNo);
                 Raylib.EndDrawing();
+                if (bench > 0 && BenchDone(frameNo)) break;
                 if (frameNo == 1)
                 {
                     if (forceSize != null) Raylib.SetWindowSize(forceSize.Value.w, forceSize.Value.h); else FitWindow();
@@ -313,10 +324,14 @@ public partial class Program
 
         // Headless long run for checking: no window, no files. Prints what the town became.
         string[] Regions = { "Envoys", "letter", "Refugees", "team", "spy", "caravan", "aid", "tribute", "agreement", "settlement", "moves in", "slips", "revolution", "absorbs", "collapses", "quarrel", "Guards turn", "baby", "welcomes a dotlet", "Wedding bells", "neighbours marry", "Fire!", "burns down", "puts out", "spreads to", "Lightning", "great fire", "perishes", "saboteur", "is rebuilt", "collection", "war", "front", "Victory", "Defeat", "soldier", "Raiders", "Plague", "plague", "Famine", "famine", "hunger", "overrun", "sends aid" };
-        string[] EventWords = { "hero", "prophet", "hermit", "feud", "Market day", "market", "flood", "low roads", "pond spills", "marsh creeps", "comet", "chooses", "strongman", "coup", "Revolution", "never forgive", "crying that", "running from", "was near the" };
+        bool soakFromSave;   // --from-save: the soak carries on the save in DOTBURG_DIR instead of a fresh region
+        string[] EventWords ={ "hero", "prophet", "hermit", "feud", "Market day", "market", "flood", "low roads", "pond spills", "marsh creeps", "comet", "chooses", "strongman", "coup", "Revolution", "never forgive", "crying that", "running from", "was near the" };
         void Soak(int ticks, double preUnits)
         {
-            sim.FreshRegion();
+            // --from-save: carry on the save in DOTBURG_DIR (never written back), noting the notables right after loading.
+            if (soakFromSave && Storage.Load(sim) != null)
+                File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "soak-load.txt"), $"loaded {sim.Name}, rule {sim.G.Name}, {sim.Walkers.Count} dot-men\n--- notables on load ---\n{sim.KeepersLine()}\n--- council on load ---\n{sim.CouncilLine()}\n");
+            else sim.FreshRegion();
             sim.SayLog = new();
             if (preUnits > 0) { sim.Quiet = true; sim.Earn(preUnits); sim.Grow(); sim.Quiet = false; sim.FreshFood(); }
             double acc2 = 0;
@@ -471,7 +486,7 @@ public partial class Program
             var lines = new List<string> { "--- assassination attempts, 300 each ---" };
             foreach (var (label, gov, church) in new[] { ("mayor, no church", "mayor", false), ("council, church", "council", true), ("party, no church", "party", false) })
             {
-                int now = 0, later = 0, runs = 300;
+                int now = 0, later = 0, runs = 300, noLeader = 0;
                 var samples = new List<string>();
                 for (int r = 0; r < runs; r++)
                 {
@@ -480,12 +495,15 @@ public partial class Program
                     s.SayLog = new();
                     s.Quiet = true; s.Earn(church ? 150 : 40); s.Grow(); s.Quiet = false; s.FreshFood();
                     s.ForceGov(gov);
+                    if (s.LeaderWalker == null) { noLeader++; continue; }   // no attempt possible: not a survival
                     var o = s.TestAttempt();
                     if (o.now) now++;
                     if (o.later) later++;
                     if (samples.Count < 4 && (o.now || o.later)) samples.Add("    " + o.line);
                 }
-                lines.Add($"{label,-18} killed at once {100.0 * now / runs,3:F0}%  died later {100.0 * later / runs,3:F0}%  survived {100.0 * (runs - now - later) / runs,3:F0}%");
+                int tried = runs - noLeader;
+                lines.Add(tried == 0 ? $"{label,-18} NO LEADER in any of {runs} runs: test did not run"
+                    : $"{label,-18} killed at once {100.0 * now / tried,3:F0}%  died later {100.0 * later / tried,3:F0}%  survived {100.0 * (tried - now - later) / tried,3:F0}%  ({tried} tried{(noLeader > 0 ? $", {noLeader} had no leader" : "")})");
                 lines.AddRange(samples);
             }
             lines.Add("--- lifespan from age alone (days until death, 200 each; mayor town with a church) ---");

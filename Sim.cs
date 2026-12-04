@@ -214,6 +214,8 @@ partial class Sim
     }
 
     static string An(string word) => (Regex.IsMatch(word, "^[aeiou]") ? "an " : "a ") + word;
+    // A rule as the object of "chooses" or "settles on": "a commune", "an oligarchy", but plain "shrine keepers".
+    static string RuleNoun(Gov g) => g.Lower.EndsWith("s") ? g.Lower : An(g.Lower);
 
     // An idle line from what the town has and the hour.
     string Chatter()

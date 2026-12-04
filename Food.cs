@@ -253,7 +253,7 @@ partial class Sim
         Mourn(w, "of hunger");
         Nudge(-0.03, "a death from hunger");
         var bl = BodyCause(w, "hunger");
-        string who = w.Kid != 0 ? "A dotlet" : $"A {Content.DotNames[w.C]} dot-man";
+        string col = Content.DotNames[w.C], who = w.Kid != 0 ? "A dotlet" : $"{("aeiou".Contains(col[0]) ? "An" : "A")} {col} dot-man";   // "An orange dot-man"
         Say(bl ?? $"{who} dies of hunger in {Name}.", false);   // crier only: one starvation each is too many for the chronicle; famines are chronicled
         Npc("steward", "death", false, w.Kid != 0 ? "A dotlet" : "Another of us");
     }
@@ -856,7 +856,7 @@ partial class Sim
             }
         }
         // Many hungry: the steward says so (once until it eases).
-        if (hungry > 0.3 && OncePer(2)) Npc("steward", "hungry", false, HungryCount.ToString());
+        if (hungry > 0.3 && OncePer(2)) Npc("steward", "hungry", false, HungryCount == 1 ? "1 dot-man" : $"{HungryCount} dot-men");   // the phrase says "{a} went without"
         // Hard times: a generous dot-man with food at home feeds the hungry of the street (0.78).
         if (HungryCount >= 2 && (Famine || Panic > 0.3 || FoodDays < 2) && Odds(StreetTablesPerDay)) StreetTable();
     }
@@ -936,8 +936,8 @@ partial class Sim
         Nudge(0.004 * fed, "neighbours feeding the hungry");
         if (TickNo - tableSaid < DayMs / TickMs / 2) return;
         tableSaid = TickNo;
-        string n = fed == 1 ? "one hungry neighbour" : $"{fed} hungry neighbours";
-        Say(Pick(new[] { $"{hn} opens their pantry to the street: {n} eat.", $"{hn} lays a table outside for the hungry; {n} eat.", $"{hn} feeds {n} from their own stores." }));
+        string n = fed == 1 ? "one hungry neighbour" : $"{fed} hungry neighbours", eat = fed == 1 ? "eats" : "eat";
+        Say(Pick(new[] { $"{hn} opens their pantry to the street: {n} {eat}.", $"{hn} lays a table outside for the hungry; {n} {eat}.", $"{hn} feeds {n} from their own stores." }));
     }
 
     // Days until the next harvest is mostly in (reaping takes about two days of autumn).

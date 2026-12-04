@@ -115,6 +115,10 @@ partial class Sim
     static string KindOf(string t)
     {
         if (Regex.IsMatch(t, @"\b(dies|died|buried|perishes|starved|lives? (is|are) lost|life (is|was) lost)\b", RegexOptions.IgnoreCase)) return "death";
+        // A festival called off is a setback, not a triumph ("Bells and bunting!" on one, 0.94.3); a leader re-elected
+        // is no change of power ("Fresh faces, fresh hopes!" on one).
+        if (Regex.IsMatch(t, @"\b(called off|put off|breaks up)\b", RegexOptions.IgnoreCase)) return "disaster";
+        if (Regex.IsMatch(t, @"\bre-elected\b", RegexOptions.IgnoreCase)) return "other";
         if (Regex.IsMatch(t, @"\b(overthr\w*|revolution|coup|assassin\w*|election|elected|steps down|takes power|crowned|throne|chooses|speaker|army takes|deposes|council|party state)\b", RegexOptions.IgnoreCase)) return "power";
         if (Regex.IsMatch(t, @"\b(fire|burns|plague|famine|fails|defeat|outbreak|raid\w*|saboteur|collapses|war|taken away)\b", RegexOptions.IgnoreCase)) return "disaster";
         if (Regex.IsMatch(t, @"\b(victory|bumper|is now an?|first|trade agreement|harvest is in|founded|chartered|sends aid|wins|festival)\b", RegexOptions.IgnoreCase)) return "triumph";

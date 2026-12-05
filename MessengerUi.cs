@@ -48,9 +48,40 @@ public partial class Program
             float Width(string s) => own ? font.CalcTextSizeA(fs, float.MaxValue, 0, s).X : ImGui.CalcTextSize(s).X;
             float line = ImGui.GetTextLineHeight(), space = Width(" "), emo = line + 2;
             float x = 0, y = 0;
+            if (text.Contains("[[d:")) text = GlueLinks(text);
             foreach (var word in text.Split(' '))
             {
                 if (word.Length == 0) { x += space; continue; }
+                if (word.Contains("[[d:"))
+                {
+                    // A word holding a dot-man link (0.96.2): its parts side by side, the link coloured and clickable.
+                    var parts = Wiki.Runs(word).Select(r => (t: r.Text.Replace(' ', ' '), link: r.Link)).ToList();
+                    float pw = parts.Sum(r => bold ? BoldW(r.t) : Width(r.t));
+                    if (wrapW > 0 && x > 0 && x + pw > wrapW) { x = 0; y += line + 2; }
+                    float px = x;
+                    foreach (var (t, link) in parts)
+                    {
+                        float tw = bold ? BoldW(t) : Width(t);
+                        var p = Px(at.X + px, at.Y + y);
+                        int id = link != null && link.StartsWith("d:") && int.TryParse(link[2..], out int got) ? got : 0;
+                        bool isLink = id != 0 && id != inspectId;   // a page never links its own name
+                        bool hot = draw && isLink && ImGui.IsMouseHoveringRect(p, p + new Vector2(tw, line), false) && ImGui.IsWindowHovered();
+                        int c = isLink ? (hot ? DotLinkHot : DotLink) : col;
+                        if (draw)
+                        {
+                            if (bold) BoldText(dl, p, c, t, alpha); else if (own) dl.AddText(font, fs, p, U(c, alpha), t); else dl.AddText(p, U(c, alpha), t);
+                            if (hot)
+                            {
+                                dl.AddLine(p + new Vector2(0, line - 1), p + new Vector2(tw, line - 1), U(c));
+                                ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                                if (ImGui.IsMouseClicked(ImGuiMouseButton.Left)) linkGo = id;
+                            }
+                        }
+                        px += tw;
+                    }
+                    x += pw + space;
+                    continue;
+                }
                 bool isEmo = emoTex.Id != 0 && Emo.ContainsKey(word);
                 float w = isEmo ? emo : bold ? BoldW(word) : Width(word);
                 if (wrapW > 0 && x > 0 && x + w > wrapW) { x = 0; y += line + 2; }
@@ -70,6 +101,25 @@ public partial class Program
                 x += w + space;
             }
             return y + line + 2;
+        }
+
+        // Dot-man links ([[d:<id>|Name]], 0.96.2) on a dot-man's page: blue, underlined when hovered; a click sets
+        // linkGo, which the page reads to turn to them.
+        const int DotLink = 0x0b46c4, DotLinkHot = 0xd9531e;
+        int linkGo;
+
+        // Spaces inside a link become no-break spaces, so Rich keeps a name and the comma after it as one word.
+        static string GlueLinks(string t)
+        {
+            var sb = new System.Text.StringBuilder(t.Length);
+            bool inside = false;
+            for (int i = 0; i < t.Length; i++)
+            {
+                if (t[i] == '[' && i + 1 < t.Length && t[i + 1] == '[') inside = true;
+                else if (t[i] == ']' && i + 1 < t.Length && t[i + 1] == ']') inside = false;
+                sb.Append(inside && t[i] == ' ' ? ' ' : t[i]);
+            }
+            return sb.ToString();
         }
 
         // Rich text as an ImGui item in the current window, wrapped to the space left on the line.

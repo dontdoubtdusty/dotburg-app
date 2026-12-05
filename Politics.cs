@@ -386,7 +386,7 @@ partial class Sim
     {
         if (!gone) Retire(w);
         w.Lead = false;
-        if (gone) w.Gone = true;
+        if (gone) { w.Gone = true; if (w.End == "") w.End = $"Went while {LeaderTitle}"; }
         Leader = null;
     }
 

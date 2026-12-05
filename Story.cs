@@ -7,6 +7,19 @@ class StoryLine
     public string S { get; set; } = "";      // the line, written without pronouns ("Married Colin Styles.")
 }
 
+// A townsman who is gone, remembered so a link to them still opens a short page (0.96.2). Saved, newest RememberKept.
+class Memory
+{
+    public int I { get; set; }                // their id
+    public string N { get; set; } = "";       // their name
+    public int C { get; set; }                // their colour
+    public bool K { get; set; }               // a dotlet when they went
+    public double? B { get; set; }            // born, on the town clock (null: unknown)
+    public double T { get; set; }             // when they went
+    public string H { get; set; } = "";       // how ("Died of the plague", "Left for Pebbleford")
+    public int P { get; set; }                // their spouse's id, 0 if none
+}
+
 // Life stories (0.95): the things that happen to each townsman, kept so their page (Inspect.cs) can tell them.
 // Milestones (arriving or being born, growing up, weddings, a dotlet born, illness, moving house, a seat or the
 // leadership, arrest, going without food) and each new friendship or grudge. Writing a line never draws from Rng and
@@ -34,6 +47,56 @@ partial class Sim
         }
     }
 
+    // ---------- linked pages (0.96.2) ----------
+    // Names on a dot-man's page are links, [[d:<id>|Name]], drawn by the Messenger's Rich text; a click turns the page
+    // to that dot-man. The gone are remembered (Memory) so their links still lead somewhere.
+    public const int RememberKept = 400;
+    public List<Memory> Dead = new();
+
+    public string Link(Walker x) => $"[[d:{x.Id}|{DotName(x)}]]";
+    public string LinkFirst(Walker x) => $"[[d:{x.Id}|{CitizenFirst(x)}]]";
+
+    // A link to anyone by id: the living by their name now, the remembered by theirs, else plain words.
+    public string LinkOfId(int id)
+    {
+        if (ById(id) is { } w) return Link(w);
+        return MemoryOf(id) is { } m ? $"[[d:{id}|{m.N}]]" : "someone long gone";
+    }
+
+    public Memory? MemoryOf(int id) => id == 0 ? null : Dead.FindLast(m => m.I == id);
+
+    // A townsman just gone from the list (Tick): keep a short record of them.
+    void Remember(Walker w)
+    {
+        if (w.Kind != "" || w.Id == 0 || MemoryOf(w.Id) != null) return;
+        Dead.Add(new Memory { I = w.Id, N = CitizenName(w), C = w.C, K = w.Kid != 0, B = double.IsNaN(w.Born) ? null : w.Born, T = Age,
+            H = w.End != "" ? w.End : $"Left {Name}", P = w.Spouse });
+        if (Dead.Count > RememberKept) Dead.RemoveAt(0);
+    }
+
+    // How a death reads on the record: "of the plague" becomes "Died of the plague", "drowned in the flood" "Drowned in the flood".
+    static string EndOfDeath(string how) => how.StartsWith("of ") || how.StartsWith("in ") ? $"Died {how}" : Cap(how);
+
+    // Their living children, as links.
+    public List<string> ChildLinks(Walker w) =>
+        Walkers.Where(x => !x.Gone && x.Kind == "" && (x.Pa == w.Id || x.Pb == w.Id)).Select(Link).ToList();
+
+    // The short page of someone gone: labelled rows.
+    public List<(string k, string v)> MemoryRows(Memory m)
+    {
+        string colour = Content.DotNames[Math.Clamp(m.C, 0, Content.DotNames.Length - 1)];
+        var rows = new List<(string, string)> { ("Was", m.K ? $"{An(colour)} dotlet of {Name}" : $"{An(colour)} dot-man of {Name}") };
+        if (m.B is double b) rows.Add(m.K ? ("Born", WhenWords(b)) : ("Age", $"{Math.Max(0, (int)Math.Floor((m.T - b) / YearMs))} when they went"));
+        rows.Add(("Went", $"{m.H}, {WhenWords(m.T).ToLowerInvariant()}"));
+        if (m.P != 0) rows.Add(("Married to", LinkOfId(m.P)));
+        var kin = Walkers.Where(x => !x.Gone && x.Kind == "" && (x.Pa == m.I || x.Pb == m.I)).Select(Link).ToList();
+        if (kin.Count > 0) rows.Add(("Dotlets", Listed(kin)));
+        return rows;
+    }
+
+    // The text with its links reduced to names (soak output).
+    static string Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s, @"\[\[d:\d+\|([^\]]*)\]\]", "$1");
+
     // "Day 3, morning" for a time on the town clock.
     public static string WhenWords(double t)
     {
@@ -52,13 +115,13 @@ partial class Sim
     {
         var folk = Walkers.Where(w => !w.Gone && w.Kind == "").ToList();
         if (folk.Count == 0) return "nobody";
-        var kinds = folk.SelectMany(w => w.Story).GroupBy(l => string.Join(" ", l.S.Split(' ').Take(2))).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}");
+        var kinds = folk.SelectMany(w => w.Story).GroupBy(l => string.Join(" ", Plain(l.S).Split(' ').Take(2))).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}");
         var longest = folk.OrderByDescending(w => w.Story.Count).First();
         int all = Math.Max(1, folk.Sum(w => w.Story.Count)), bondLines = folk.Sum(w => w.Story.Count(l => IsBondLine(l.S)));
         return $"{folk.Count} townsfolk, {folk.Average(w => w.Story.Count):F1} lines each (most {longest.Story.Count}, none {folk.Count(w => w.Story.Count == 0)})\n"
             + $"bond lines {100 * bondLines / all}% (most in one story {folk.Max(w => w.Story.Count(l => IsBondLine(l.S)))}, cap {BondKept})\n"
             + $"kinds: {string.Join(", ", kinds.Take(20))}\n"
-            + $"{CitizenName(longest)}:\n" + string.Join("\n", longest.Story.Select(l => $"  {WhenWords(l.T)}: {l.S}"));
+            + $"{CitizenName(longest)}:\n" + string.Join("\n", longest.Story.Select(l => $"  {WhenWords(l.T)}: {Plain(l.S)}")) + $"\nremembered {Dead.Count}, parents known {folk.Count(w => w.Pa != 0)}";
     }
 
     // A new bond's first line: friendships and grudges with how they began (a spouse's bond is the wedding's line).
@@ -67,7 +130,7 @@ partial class Sim
     void StoryOfBond(Walker w, Walker other, Bond b)
     {
         if (w.Spouse == other.Id) return;
-        string who = NameOfId(other.Id), why = WhyOnPage(w, b), doer = CitizenName(other) + " ";
+        string who = LinkOfId(other.Id), why = WhyOnPage(w, b), doer = CitizenName(other) + " ";
         string told = why.StartsWith(doer) ? $"{who}, who {why[doer.Length..]}" : $"{who}: {why}";
         Lived(w, (b.Kind == "friend" ? FriendLine : FoeLine) + told + ".");
     }

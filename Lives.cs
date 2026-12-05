@@ -108,6 +108,7 @@ partial class Sim
     void Mourn(Walker w, string how)
     {
         string who = w.Kid != 0 ? "a dotlet" : $"{CitizenName(w)}, {YearsOfDot(w)},";
+        w.End = EndOfDeath(how);   // for the remembered (Story.cs)
         burials.Add((who, how));
         if (burials.Count > 60) burials.RemoveAt(0);
     }

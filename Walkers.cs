@@ -203,6 +203,7 @@ partial class Sim
         {
             // Out of the west gate: an emigrant joins a sister town; the taken are simply gone.
             w.Gone = true;
+            if (w.End == "") w.End = w.Goal == Goal.Taken ? "Led away by the guards" : w.To != "" ? $"Left for {w.To}" : $"Left {Name} for good";
             var sis = SisterNamed(w.To);
             if (w.Goal == Goal.Leave && sis != null) sis.Counts[w.C]++;
         }

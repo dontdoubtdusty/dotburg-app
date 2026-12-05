@@ -1,6 +1,7 @@
 namespace Dotburg;
 
-// Inspecting a dot-man (0.95): the truth about one townsman, as words for the Properties window (InspectUi.cs).
+// Inspecting a dot-man (0.95): the truth about one townsman, as words for their page (InspectUi.cs); names are links
+// (0.96.2, Story.cs).
 // Unlike the hover tips this is not hearsay: what the window says is what is so. Reads only; never draws from Rng.
 partial class Sim
 {
@@ -71,7 +72,7 @@ partial class Sim
     {
         var rows = new List<(string, string)>();
         int h = HomeOf(w);
-        var mates = Walkers.Where(x => x != w && !x.Gone && x.Kind == "" && HomeOf(x) == h).Select(DotName).ToList();
+        var mates = Walkers.Where(x => x != w && !x.Gone && x.Kind == "" && HomeOf(x) == h).Select(Link).ToList();
         rows.Add(("Home", Cap(HomeWords(h)) + (mates.Count == 0 ? ", alone" : $", with {Listed(mates)}")));
         rows.Add(("Now", DoingWords(w)));
         var jobs = new List<string>();
@@ -82,8 +83,12 @@ partial class Sim
         if (w.Kid != 0) jobs.Add("too young to work");
         rows.Add(("Work", jobs.Count == 0 ? "Carries, builds and fights fires like anyone" : Cap(Listed(jobs))));
         var sp = SpouseOf(w);
-        var kin = w.Last == "" ? new List<string>() : Walkers.Where(x => x != w && x != sp && !x.Gone && x.Kind == "" && x.Last == w.Last).Select(DotName).ToList();
-        string fam = (sp != null ? $"married to {DotName(sp)}" : "unmarried") + (kin.Count == 0 ? "" : $"; {Fam(w.Last)} in town: {Listed(kin.Take(5).ToList())}{(kin.Count > 5 ? $" and {kin.Count - 5} more" : "")}");
+        var kin = w.Last == "" ? new List<string>() : Walkers.Where(x => x != w && x != sp && !x.Gone && x.Kind == "" && x.Last == w.Last && x.Id != w.Pa && x.Id != w.Pb && x.Pa != w.Id && x.Pb != w.Id).Select(Link).ToList();
+        var parents = new[] { w.Pa, w.Pb }.Where(id => id != 0).Select(LinkOfId).ToList();
+        var kids = ChildLinks(w);
+        string fam = (sp != null ? $"married to {Link(sp)}" : "unmarried")
+            + (parents.Count == 0 ? "" : $"; child of {Listed(parents)}")
+            + (kids.Count == 0 ? "" : $"; parent of {Listed(kids)}") + (kin.Count == 0 ? "" : $"; {Fam(w.Last)} in town: {Listed(kin.Take(5).ToList())}{(kin.Count > 5 ? $" and {kin.Count - 5} more" : "")}");
         rows.Add(("Family", Cap(fam)));
         rows.Add(("Came", w.Story.Count > 0 ? $"{w.Story[0].S} ({WhenWords(w.Story[0].T)})" : "Before the town kept life stories"));
         return rows;
@@ -108,14 +113,14 @@ partial class Sim
         var rows = new List<(string, string)>();
         var sp = SpouseOf(w);
         var wed = sp == null ? null : BondOf(w, sp.Id, "friend");
-        rows.Add(("Spouse", sp == null ? "None." : $"{DotName(sp)}{(wed != null ? $", married on day {wed.Day}" : "")}."));
+        rows.Add(("Spouse", sp == null ? "None." : $"{Link(sp)}{(wed != null ? $", married on day {wed.Day}" : "")}."));
         foreach (var b in w.Bonds.OrderByDescending(b => b.Str))
         {
             if (sp != null && b.Who == sp.Id && b.Kind == "friend") continue;
             var o = ById(b.Who);
             string strength = b.Kind == "friend" ? (b.Str >= 0.6 ? "close friend" : b.Str >= 0.3 ? "friend" : "fond of") : (b.Str >= GrudgeAt ? "will never forgive" : b.Str >= 0.3 ? "a deep grudge against" : "has words with");
             string extra = o != null && HomeOf(o) == HomeOf(w) ? " They share a home." : o == null ? " They are gone now." : "";
-            rows.Add(($"{(b.Kind == "friend" ? "Friend" : "Grudge")}: {NameOfId(b.Who)} ({strength})", $"{Cap(WhyOnPage(w, b))}, day {b.Day}.{extra}"));
+            rows.Add(($"{(b.Kind == "friend" ? "Friend" : "Grudge")}: {LinkOfId(b.Who)} ({strength})", $"{Cap(WhyOnPage(w, b))}, day {b.Day}.{extra}"));
         }
         if (w.Bonds.Count(b => !(sp != null && b.Who == sp.Id && b.Kind == "friend")) == 0) rows.Add(("Friends and grudges", "None just now."));
         var feuds = w.Last == "" ? new List<Feud>() : Feuds.Where(f => f.A == w.Last || f.B == w.Last).ToList();

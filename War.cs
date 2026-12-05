@@ -103,6 +103,7 @@ partial class Sim
         foreach (var s in war.Away)
         {
             s.W.Gone = true;
+            s.W.End = "Went to the war";
             SettleColour(s.C, "Came home from the war.");
         }
         war.Away.Clear();
@@ -124,6 +125,7 @@ partial class Sim
                     var s = Pick(war.Away);
                     war.Away.Remove(s);
                     s.W.Gone = true;
+                    s.W.End = "Fell in the war";
                     war.Lost++;
                     Say(Pick(new[] { "News from the front: a soldier will not come home.", "A letter arrives with black edges." }));
                     Npc("captain", "loss");

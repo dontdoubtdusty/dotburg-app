@@ -499,6 +499,8 @@ Their age, their body, how full they are and how long the pantry at home will la
 Under the tabs, written like a chat with the newest at the bottom: how they came, growing up, a wedding, a dotlet born, falling ill and getting over it, moving house, a seat on the [[council]] or the leader's seat, an arrest, a whole day without food, and every new friend or grudge. The town keeps only the latest lines, but never forgets how they came. Dot-men who came before the town kept life stories start with an empty one.
 
 ## The ring
+Names on the page are links: click one and the page turns to that dot-man. Their own name is never a link. Someone who has died or left still has a short page, with their colour, their age and how they went, but their life story went with them. Dotlets born now remember their parents, so a page names who they are the child of and who their dotlets are.
+
 The dot-man you look at is ringed on the picture, or their building is outlined while they are indoors. Leave "Keep them ringed on the picture" ticked to keep following them after going back to the contacts; then click an empty spot on the picture to let them go.
 
 == traits | Traits | The townsfolk

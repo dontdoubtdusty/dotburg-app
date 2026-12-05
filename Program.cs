@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.96.1";
+    const string Version = "Dotburg 0.96.2";
 
     [STAThread]
     static void Main(string[] args)
@@ -53,6 +53,7 @@ public partial class Program
         Vector2? testMouse;            // --hover: pretend the mouse is here (screenshot tests)
         int testHover = -1;
         int testInspect = -1, testTab, testPick = -1;   // --inspect, --inspect-tab, --pick (InspectUi.cs)
+        bool testGone;                                  // --inspect-gone: the newest remembered page (InspectUi.cs)
         bool showHealthTip;          // --hurt: show the leader's health chart in the screenshot
         bool showFoodTip;            // --food-tip: show the ledger's food tooltip in the screenshot
         bool showMoodTip;            // --mood-tip: show the mood tooltip in the screenshot
@@ -146,6 +147,7 @@ public partial class Program
                 else if (args[i] == "--leaders") leadersOpen = true;   // screenshot View > Leaders (TodayUi.cs)
                 else if (args[i] == "--inspect" && i + 1 < args.Length) testInspect = int.Parse(args[++i]);   // screenshot the Nth townsman's page (InspectUi.cs)
                 else if (args[i] == "--inspect-tab" && i + 1 < args.Length) testTab = int.Parse(args[++i]);   // ...on this tab (0 General to 2 Health; -1 closed, ring kept)
+                else if (args[i] == "--inspect-gone") testGone = true;   // screenshot the short page of the last townsman to go
                 else if (args[i] == "--pick" && i + 1 < args.Length) testPick = int.Parse(args[++i]);   // screenshot the who-is-here list for lot N (0-based)
                 else if (args[i] == "--truth") Sim.Truth = true;   // tips show the real numbers, not hearsay (Hearsay.cs)
                 else if (args[i] == "--dread") Sim.ForceDread = 0.8;   // every leader feared (Hearsay.cs), to measure the feared band

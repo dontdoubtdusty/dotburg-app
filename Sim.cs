@@ -55,6 +55,8 @@ class Walker
     public bool Held;             // arrested: stands still until a guard reaches them (Politics.cs); not saved
     public Walker? Prisoner;      // guards: the arrested dot-man they are walking to fetch; not saved
     public List<StoryLine> Story = new();   // what happened to them, oldest first (Story.cs, 0.95); saved
+    public int Pa, Pb;            // ids of the parents (0.96.2; Pb only for a married couple); 0 if unknown; saved
+    public string End = "";       // how they went, once gone ("Died of the plague"), for the remembered (Story.cs); not saved
 }
 
 // Scaffolding over a lot while something is built or upgraded. Up is the old type for an upgrade.
@@ -282,7 +284,7 @@ partial class Sim
         }
         double d = Daylight();
         foreach (var w in Walkers) StepWalker(w, d);
-        if (Walkers.Any(w => w.Gone)) Walkers.RemoveAll(w => w.Gone);
+        if (Walkers.Any(w => w.Gone)) { foreach (var w in Walkers) if (w.Gone) Remember(w); Walkers.RemoveAll(w => w.Gone); }
         StepWorks();
         StepLife(d, dtMs);
         StepFires(dtMs);

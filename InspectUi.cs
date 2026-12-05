@@ -36,6 +36,18 @@ public partial class Program
             listTop = storyToEnd = true;
         }
 
+        // A link on a page (0.96.2): turn the page to that dot-man, or to the short page of someone gone.
+        void OpenInspectId(int id)
+        {
+            if (sim.DotById(id) is { } w) { OpenInspect(w); return; }
+            if (sim.MemoryOf(id) is not { } m) return;
+            inspectId = id;
+            inspectName = m.N;
+            inspectOpen = true;
+            inspectTab = 0;
+            listTop = storyToEnd = true;
+        }
+
         // Back to the contacts: the ring stays if "Keep them ringed" is ticked and they are still here.
         void CloseInspect()
         {
@@ -48,6 +60,7 @@ public partial class Program
         void TestInspect()
         {
             if (testPick >= 0 && testPick < sim.Built.Count) { pickRank = testPick; testPick = -1; }
+            if (testGone && sim.Dead.Count > 0) { OpenInspectId(sim.Dead[^1].I); testGone = false; return; }
             if (testInspect < 0) return;
             var cs = sim.Walkers.Where(x => !x.Gone && x.Kind == "").ToList();
             if (cs.Count > 0) { OpenInspect(cs[testInspect % cs.Count]); inspectTab = Math.Clamp(testTab, 0, InspectTabs.Length - 1); inspectOpen = testTab >= 0; }   // tab -1: closed, ring kept
@@ -160,12 +173,13 @@ public partial class Program
         }
 
         // A dot-man's colour as a little swatch with the half-black shadow the picture gives them.
-        void DotSwatch(ImDrawListPtr dl, Vector2 at, float s, Walker w)
+        void DotSwatch(ImDrawListPtr dl, Vector2 at, float s, Walker w) => DotSwatch(dl, at, s, w.C, w.Lead);
+        void DotSwatch(ImDrawListPtr dl, Vector2 at, float s, int colour, bool lead)
         {
-            int c = Content.DotColors[Math.Clamp(w.C, 0, Content.DotColors.Length - 1)];
+            int c = Content.DotColors[Math.Clamp(colour, 0, Content.DotColors.Length - 1)];
             dl.AddRectFilled(at, at + new Vector2(s, s), U(c));
             dl.AddRectFilled(at + new Vector2(0, s), at + new Vector2(s, s + MathF.Max(2, s / 4)), U(0x000000, 0.5f));
-            if (w.Lead) dl.AddRect(at - new Vector2(1, 1), at + new Vector2(s + 1, s + 1), U(0xf2d050), 0, ImDrawFlags.None, 2);
+            if (lead) dl.AddRect(at - new Vector2(1, 1), at + new Vector2(s + 1, s + 1), U(0xf2d050), 0, ImDrawFlags.None, 2);
         }
 
         // The fallback when the window is too narrow for the Messenger: the same page in a modal window.
@@ -190,6 +204,7 @@ public partial class Program
         {
             float line = ImGui.GetTextLineHeight();
             var w = sim.DotById(inspectId);
+            var mem = w == null ? sim.MemoryOf(inspectId) : null;   // someone gone, remembered (0.96.2)
             string name = w != null ? sim.DotName(w) : inspectName;
             int unread = Contacts().Sum(r => r.Unread);
             bool back = live && Raylib.IsKeyPressed(KeyboardKey.Escape);
@@ -197,7 +212,9 @@ public partial class Program
             // Who they are, where the leader sits: their colour, name and doing, age and colour; Contacts on the right.
             float pic = MathF.Max(48, line * 2 + 12);
             Pane(dl, new Vector2(x0, y), new Vector2(x0 + pic, y + pic), sk, Paper, 4);
-            if (w != null) { float s = MathF.Floor((pic - 12) / 1.25f); DotSwatch(dl, Px(x0 + (pic - s) / 2, y + 6), s, w); }
+            float sq = MathF.Floor((pic - 12) / 1.25f);
+            if (w != null) DotSwatch(dl, Px(x0 + (pic - sq) / 2, y + 6), sq, w);
+            else if (mem != null) DotSwatch(dl, Px(x0 + (pic - sq) / 2, y + 6), sq, mem.C, false);
             string cl = "Contacts", n = unread.ToString();
             float bh = line + 10, badge = unread > 0 ? ImGui.CalcTextSize(n).X + 10 : 0;
             float bw = 20 + ImGui.CalcTextSize(cl).X + (unread > 0 ? 6 + badge : 0) + 10;
@@ -219,7 +236,7 @@ public partial class Program
             dl.PushClipRect(new Vector2(tx, y), new Vector2(ba.X - 6, y + pic), true);
             BoldText(dl, Px(tx, y + 2), sk.Text, name);
             if (w != null) dl.AddText(Px(tx + BoldW(name) + 6, y + 2), U(sk.Dim), $"({sim.DoingWords(w)})");
-            Rich(dl, new Vector2(tx, y + line + 6), 0, w != null ? sim.DotSubtitle(w) : $"No longer in {sim.Name}", sk.Motto);
+            Rich(dl, new Vector2(tx, y + line + 6), 0, w != null ? sim.DotSubtitle(w) : mem != null ? mem.H : $"No longer in {sim.Name}", sk.Motto);
             dl.PopClipRect();
             y += pic + Gap;
 
@@ -250,7 +267,9 @@ public partial class Program
             var pb = Px(x1, y + factsH);
             Pane(dl, pa, pb, sk, Paper, 3);
             if (!boxed) Area("dotFacts", pa, pb);
-            if (w == null)
+            if (w == null && mem != null)
+                ScrollField(dl, "dotFactsC", pa, pb, (cdl, o, W) => Rows(cdl, o, W, 0, sim.MemoryRows(mem)), false);
+            else if (w == null)
                 ScrollField(dl, "dotFactsC", pa, pb, (cdl, o, W) => Rich(cdl, o, W, $"{inspectName} is no longer in {sim.Name}.", Ink), false);
             else
                 ScrollField(dl, "dotFactsC", pa, pb, (cdl, o, W) => inspectTab switch
@@ -307,6 +326,7 @@ public partial class Program
             if (GlossButton(dl, bA, bA + new Vector2(bbw, bh), bl, sk, live)) back = true;
             if (TickBox(dl, Px(kA.X + 10, kA.Y + (boxH - 13) / 2), "Keep them ringed on the picture", keepRing, live, bA.X - 8)) keepRing = !keepRing;
 
+            if (linkGo != 0) { int go = linkGo; linkGo = 0; OpenInspectId(go); return $"Looking at {inspectName}."; }
             if (back) CloseInspect();
             if (w == null) return $"{inspectName} is no longer in {sim.Name}.";
             return $"Looking at {name}." + (unread > 0 ? $" {unread} new message{(unread == 1 ? "" : "s")} in Contacts." : "");

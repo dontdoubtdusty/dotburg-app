@@ -14,13 +14,12 @@
 - **Bug and health:** after every third build. Long soaks with the stress flags, an old save loaded, `crash.txt` and the chronicle read for oddities, frame rate checked, the known stand-ins cleared. Nothing new is added.
 - Rule: a bug fix never carries a new mechanic. If a fix needs a design change, that change becomes a planned step here.
 - Rough split: 40% build, 35% hone, 25% bugs. Builds since the last bug session: 2 (0.95.0, inspect a dot-man; 0.96.0, the page in the Messenger; bug and health session done 2026-12-04, 0.94.2 to 0.94.3; count resets after each bug session).
-- **Version match (owner, 2026-12-05; procedure in `../dotburg/claude/version-match.md`):** every 5 app versions, patches included, compare the app with the dotburg mod and port the easy sim and picture features. Add 1 here with every version bump; at 5, say so at session start and list it at wrap-up. App versions since the last version match: 1 (first run 2026-12-05 at app 0.95.0, mod to 0.8.0; then 0.96.0).
+- **Version match (owner, 2026-12-05; procedure in `../dotburg/claude/version-match.md`):** every 5 app versions, patches included, compare the app with the dotburg mod and port the easy sim and picture features. Add 1 here with every version bump; at 5, say so at session start and list it at wrap-up. App versions since the last version match: 2 (first run 2026-12-05 at app 0.95.0, mod to 0.8.0; then 0.96.0, 0.96.1).
 
 **Refocus (owner, 2026-11-29; see `vision.md`, The player).** Finish and hone, no new systems; the depth goes to the picture, inspection and overview panels, not to the Messenger. No more tooling sessions (wiki, updater, bench) until step 5, unless a step needs one.
 
 1. **Inspect a dot-man**: built (0.95.0 the data and the ring, 0.96.0 the page in the Messenger, mock-up D; picks in `decisions.md`, how it works in `systems.md`). Next: the owner uses it in the real app, then a hone session from this list plus what the owner sees:
-   - **Bonds crowd the life story** (owner: fixable): friendships and grudges are two thirds of the lines and push milestones out. Options to weigh: keep milestones and bonds in separate quotas, only log bonds that last or turn strong, or fold repeats ("Made three friends on day 2").
-   - Bond reasons read oddly out of context ("got the praise they wanted at the well").
+   - Done in 0.96.1: bonds crowding the story (owner picked separate quotas: newest 5 bond lines, the oldest bond goes before any milestone) and odd bond reasons (told from the holder side, own house is "home", praise clause reworded). Soak check: `bond lines N% (most in one story M, cap 5)`.
    - Check first, may be a bug: four `--shot` runs with the same flags (`--seed 3 --units 200 --ticks 20000 --inspect 12`) outlined a different building in one of them (2026-12-05). Five more runs on 0.96.0 all outlined the same house, so it did not reproduce.
    - The modal dim does not show in `--shot` pictures; now only the narrow-window fallback and the pick list are modal.
    - No parent links, so family is by family name only.

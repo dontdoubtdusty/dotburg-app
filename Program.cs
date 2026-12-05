@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.96.0";
+    const string Version = "Dotburg 0.96.1";
 
     [STAThread]
     static void Main(string[] args)

@@ -96,6 +96,10 @@ partial class Sim
         return b.Why.Replace(" them ", $" {n} ").Replace(" their ", $" {n}'s ");
     }
 
+    // The origin clause on the holder's own page, where "them" already means the holder: only their own house
+    // becomes "home" ("Odo mocked them at home", not "Odo mocked Edda van Dijk at Edda's house").
+    string WhyOnPage(Walker holder, Bond b) => b.Why.Replace($"at {CitizenFirst(holder)}'s house", "at home");
+
     // Once a food step, with the same slicing as Lives: a dot-man in company may do something to someone, and the
     // rare wildcards do their own mischief.
     void StepBonds(double dt)
@@ -203,7 +207,7 @@ partial class Sim
         }
         if (Is(a, "jealous") && Chance() < 0.3)
         {
-            AddBond(a, b, "grudge", 0.15 * ga, young ? $"{bn} was always the favourite{when}" : $"{bn} got the praise they wanted at {place}");
+            AddBond(a, b, "grudge", 0.15 * ga, young ? $"{bn} was always the favourite{when}" : $"{bn} got the praise meant for them at {place}");
             return;
         }
         if (Is(a, "proud") && Is(b, "proud") && Chance() < 0.5)

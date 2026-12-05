@@ -115,7 +115,7 @@ partial class Sim
             var o = ById(b.Who);
             string strength = b.Kind == "friend" ? (b.Str >= 0.6 ? "close friend" : b.Str >= 0.3 ? "friend" : "fond of") : (b.Str >= GrudgeAt ? "will never forgive" : b.Str >= 0.3 ? "a deep grudge against" : "has words with");
             string extra = o != null && HomeOf(o) == HomeOf(w) ? " They share a home." : o == null ? " They are gone now." : "";
-            rows.Add(($"{(b.Kind == "friend" ? "Friend" : "Grudge")}: {NameOfId(b.Who)} ({strength})", $"{Cap(WhyFor(w, b))}, day {b.Day}.{extra}"));
+            rows.Add(($"{(b.Kind == "friend" ? "Friend" : "Grudge")}: {NameOfId(b.Who)} ({strength})", $"{Cap(WhyOnPage(w, b))}, day {b.Day}.{extra}"));
         }
         if (w.Bonds.Count(b => !(sp != null && b.Who == sp.Id && b.Kind == "friend")) == 0) rows.Add(("Friends and grudges", "None just now."));
         var feuds = w.Last == "" ? new List<Feud>() : Feuds.Where(f => f.A == w.Last || f.B == w.Last).ToList();

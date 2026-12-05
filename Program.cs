@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.95.0";
+    const string Version = "Dotburg 0.96.0";
 
     [STAThread]
     static void Main(string[] args)
@@ -144,8 +144,8 @@ public partial class Program
                 else if (args[i] == "--help" && i + 1 < args.Length) OpenHelp(args[++i]);   // screenshot a help page (HelpUi.cs)
                 else if (args[i] == "--menu" && i + 1 < args.Length) { string m = args[++i]; menuOpen = m == "help" ? 3 : m == "view" ? 2 : m == "about" ? 0 : 1; subOpen = m == "offline"; aboutOpen = m == "about"; }   // screenshot an open menu (Menus.cs)
                 else if (args[i] == "--leaders") leadersOpen = true;   // screenshot View > Leaders (TodayUi.cs)
-                else if (args[i] == "--inspect" && i + 1 < args.Length) testInspect = int.Parse(args[++i]);   // screenshot the Nth townsman's Properties (InspectUi.cs)
-                else if (args[i] == "--inspect-tab" && i + 1 < args.Length) testTab = int.Parse(args[++i]);   // ...on this tab (0 General to 3 Life story)
+                else if (args[i] == "--inspect" && i + 1 < args.Length) testInspect = int.Parse(args[++i]);   // screenshot the Nth townsman's page (InspectUi.cs)
+                else if (args[i] == "--inspect-tab" && i + 1 < args.Length) testTab = int.Parse(args[++i]);   // ...on this tab (0 General to 2 Health; -1 closed, ring kept)
                 else if (args[i] == "--pick" && i + 1 < args.Length) testPick = int.Parse(args[++i]);   // screenshot the who-is-here list for lot N (0-based)
                 else if (args[i] == "--truth") Sim.Truth = true;   // tips show the real numbers, not hearsay (Hearsay.cs)
                 else if (args[i] == "--dread") Sim.ForceDread = 0.8;   // every leader feared (Hearsay.cs), to measure the feared band
@@ -158,6 +158,7 @@ public partial class Program
             int seedAt = Array.IndexOf(args, "--seed");
             if (shot != null && seedAt >= 0 && seedAt + 1 < args.Length) sim = new Sim(int.Parse(args[seedAt + 1]));
             signInOn = !testing || args.Contains("--signin");
+            if (shot != null && testHover < 0) testMouse = new Vector2(-1, -1);   // shots ignore the real mouse over the picture, so no stray hover tip (0.96)
             StartUpdates(args, testing);   // the update check (Updates.cs)
 
             // Start from the save, exactly where it was left (the town does not grow while the app is closed), else a new region.

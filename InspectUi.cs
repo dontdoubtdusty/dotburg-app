@@ -4,23 +4,27 @@ using Raylib_cs;
 
 namespace Dotburg;
 
-// Inspecting a dot-man (0.95): click a dot on the picture, or a building and then a name, for an XP Properties
-// window with General, Bonds, Health and Life story tabs. It shows the truth (Inspect.cs), not hearsay. Modal like
-// View > Leaders; the inspected dot-man is ringed on the picture, and stays ringed after Close if the box is ticked.
+// Inspecting a dot-man: click a dot on the picture, or a building and then a name, and the Messenger becomes their
+// page (mock-up D, 0.96): who they are where the leader sits, General, Bonds and Health where the contacts were, their
+// life story as a chat, and the ring and the way back where the typing box was. Nothing covers the town, so you can
+// read about them and watch them walk at once. It shows the truth (Inspect.cs), not hearsay. When the window is too
+// narrow for the Messenger, the same page opens in a modal window of its own.
 public partial class Program
 {
     partial class App
     {
-        static readonly string[] InspectTabs = { "General", "Bonds", "Health", "Life story" };
-        int inspectId;               // the dot-man in the Properties window (0: none)
+        static readonly string[] InspectTabs = { "General", "Bonds", "Health" };
+        int inspectId;               // the dot-man whose page is open (0: none)
         string inspectName = "";     // their name when it opened, for after they are gone
-        bool inspectOpen;
+        bool inspectOpen;            // their page is showing (in the Messenger, or in its own window)
         int inspectTab;
-        bool keepRing = true;        // keep the ring on them after Close
+        bool storyToEnd;             // scroll the life story to its newest line
+        bool keepRing = true;        // keep the ring on them after going back
         int ringId;                  // the dot-man ringed on the picture (0: none)
         int pickRank = -1;           // the building whose people are listed to pick from, or -1
         Walker? hoverDot;            // the dot under the mouse this frame
         bool toastHot;               // a toast is under the mouse: clicks are its own
+        bool msnShown = true;        // the Messenger is on screen this frame (DrawUi)
 
         void OpenInspect(Walker w)
         {
@@ -29,10 +33,18 @@ public partial class Program
             inspectOpen = true;
             inspectTab = 0;
             pickRank = -1;
-            listTop = true;
+            listTop = storyToEnd = true;
         }
 
-        // --inspect N, --inspect-tab T, --pick R: open the window on the first frame, for screenshots.
+        // Back to the contacts: the ring stays if "Keep them ringed" is ticked and they are still here.
+        void CloseInspect()
+        {
+            inspectOpen = false;
+            if (!keepRing || sim.DotById(inspectId) == null) ringId = 0;
+            scrollToEnd = true;   // the talk may have moved on while the page was up
+        }
+
+        // --inspect N, --inspect-tab T, --pick R: open the page on the first frame, for screenshots.
         void TestInspect()
         {
             if (testPick >= 0 && testPick < sim.Built.Count) { pickRank = testPick; testPick = -1; }
@@ -52,7 +64,7 @@ public partial class Program
             if (hoverDot != null) { hoverRank = -1; hoverLand = -1; }
         }
 
-        // Rings on the picture: the dot under the mouse, and the one being inspected (or kept) wherever they are.
+        // Rings on the picture: the dot under the mouse, and the one whose page is open (or kept) wherever they are.
         void DrawRings(ImDrawListPtr dl, Vector2 a, int scale)
         {
             void Ring(Walker w, int col, float r)
@@ -79,8 +91,8 @@ public partial class Program
             if (hoverDot != null && hoverDot.Id != ringId) Ring(hoverDot, 0xffeca0, scale * 2f);
         }
 
-        // A click on the picture (after the toasts have had theirs): a dot opens their Properties; a building with
-        // people lists them (one opens at once); a click on nothing clears a kept ring.
+        // A click on the picture (after the toasts have had theirs): a dot opens their page; a building with people
+        // lists them (one opens at once); a click on nothing clears a kept ring, unless a page is open.
         void InspectClick()
         {
             if (modal || toastHot || !ImGui.IsMouseClicked(ImGuiMouseButton.Left)) return;
@@ -93,16 +105,16 @@ public partial class Program
                 if (people.Count == 1) { OpenInspect(people[0]); return; }
                 if (people.Count > 1) { pickRank = hoverRank; listTop = true; return; }
             }
-            ringId = 0;
+            if (!inspectOpen) ringId = 0;
         }
 
-        // The hover tip over a dot: who it is, and that a click opens them.
+        // The hover tip over a dot: who it is, and that a click opens their page.
         void DotTip()
         {
             if (hoverDot == null) return;
             ImGui.BeginTooltip();
             BoldItem(sim.DotName(hoverDot));
-            ImGui.TextUnformatted("Click to see their properties.");
+            ImGui.TextUnformatted(panelsOn ? "Click to see their page in the Messenger." : "Click to ring them; their page shows with the panels (H).");
             ImGui.EndTooltip();
         }
 
@@ -156,72 +168,168 @@ public partial class Program
             if (w.Lead) dl.AddRect(at - new Vector2(1, 1), at + new Vector2(s + 1, s + 1), U(0xf2d050), 0, ImDrawFlags.None, 2);
         }
 
-        // The Properties window: tabs, the tab's page, then "Keep them ringed" and Close.
+        // The fallback when the window is too narrow for the Messenger: the same page in a modal window.
         void InspectBox()
         {
             float sw = Raylib.GetScreenWidth(), sh = Raylib.GetScreenHeight(), line = ImGui.GetTextLineHeight();
-            var w = sim.DotById(inspectId);
             var dl = ModalBack("inspectBlock", sw, sh);
-            float fw = MathF.Min(sw - 24, MathF.Max(540, line * 32)), fh = MathF.Min(sh - 24, MathF.Max(500, line * 30));
+            float fw = MathF.Min(sw - 24, MathF.Max(460, line * 30)), fh = MathF.Min(sh - 24, MathF.Max(560, line * 42));
             var fa = Px((sw - fw) / 2, (sh - fh) / 2);
             var fb = fa + new Vector2(fw, fh);
-            XpWindowOn(dl, fa, fb, $"{(w != null ? sim.DotName(w) : inspectName)} Properties");
-            float x0 = fa.X + Bd + Pad + 2, x1 = fb.X - Bd - Pad - 2, y0 = fa.Y + Bd + TitleH + Pad + 2;
-            float bh = line + 12, by = fb.Y - Bd - Pad - bh;
+            XpWindowOn(dl, fa, fb, sim.DotById(inspectId) is { } w ? sim.DotName(w) : inspectName);
+            var sk = LeaderScheme();
+            SkinBack(dl, new Vector2(fa.X + Bd, fa.Y + Bd + TitleH), fb - new Vector2(Bd, Bd), sk);
+            DotPage(dl, fa.X + Bd + Pad, fb.X - Bd - Pad, fa.Y + Bd + TitleH + Pad, fb.Y - Bd - Pad, sk, true, true);
+            ImGui.End();
+        }
 
-            // The tabs: the chosen one sits forward with an orange top edge, as XP drew them.
-            float tabH = line + 8, tx = x0;
+        // The dot-man's page between x0 and x1, from y down to bottom: in the Messenger (boxed false: each part is an
+        // Area of its own) or in the fallback window (boxed: children of the current window). Live: the buttons take
+        // the mouse. Returns the status line.
+        string DotPage(ImDrawListPtr dl, float x0, float x1, float y, float bottom, MsnScheme sk, bool live, bool boxed = false)
+        {
+            float line = ImGui.GetTextLineHeight();
+            var w = sim.DotById(inspectId);
+            string name = w != null ? sim.DotName(w) : inspectName;
+            int unread = Contacts().Sum(r => r.Unread);
+            bool back = live && Raylib.IsKeyPressed(KeyboardKey.Escape);
+
+            // Who they are, where the leader sits: their colour, name and doing, age and colour; Contacts on the right.
+            float pic = MathF.Max(48, line * 2 + 12);
+            Pane(dl, new Vector2(x0, y), new Vector2(x0 + pic, y + pic), sk, Paper, 4);
+            if (w != null) { float s = MathF.Floor((pic - 12) / 1.25f); DotSwatch(dl, Px(x0 + (pic - s) / 2, y + 6), s, w); }
+            string cl = "Contacts", n = unread.ToString();
+            float bh = line + 10, badge = unread > 0 ? ImGui.CalcTextSize(n).X + 10 : 0;
+            float bw = 20 + ImGui.CalcTextSize(cl).X + (unread > 0 ? 6 + badge : 0) + 10;
+            var ba = Px(x1 - bw, y + (pic - bh) / 2);
+            if (GlossButton(dl, ba, ba + new Vector2(bw, bh), "", sk, live)) back = true;
+            float cx = ba.X + 10, cy = ba.Y + bh / 2;
+            dl.AddLine(new Vector2(cx + 3, cy - 4), new Vector2(cx - 1, cy), U(Navy), 1.8f);
+            dl.AddLine(new Vector2(cx - 1, cy), new Vector2(cx + 3, cy + 4), U(Navy), 1.8f);
+            dl.AddText(Px(cx + 10, cy - line / 2), U(Ink), cl);
+            if (unread > 0)
+            {
+                var qa = Px(cx + 16 + ImGui.CalcTextSize(cl).X, cy - line / 2);
+                dl.AddRectFilled(qa, qa + new Vector2(badge, line), U(0xd9531e), line / 2);
+                dl.AddText(Px(qa.X + 5, qa.Y), U(Hi), n);
+            }
+            if (live && ImGui.IsMouseHoveringRect(ba, ba + new Vector2(bw, bh), false))
+                Tip(unread > 0 ? $"Back to the contacts: {unread} new message{(unread == 1 ? "" : "s")} waiting." : "Back to the contacts and the talk.");
+            float tx = x0 + pic + 8;
+            dl.PushClipRect(new Vector2(tx, y), new Vector2(ba.X - 6, y + pic), true);
+            BoldText(dl, Px(tx, y + 2), sk.Text, name);
+            if (w != null) dl.AddText(Px(tx + BoldW(name) + 6, y + 2), U(sk.Dim), $"({sim.DoingWords(w)})");
+            Rich(dl, new Vector2(tx, y + line + 6), 0, w != null ? sim.DotSubtitle(w) : $"No longer in {sim.Name}", sk.Motto);
+            dl.PopClipRect();
+            y += pic + Gap;
+
+            // The split: the tabbed facts take a little under half, the life story the rest, the bottom row its line.
+            float boxH = line + 22;
+            float avail = bottom - Pad - boxH - Gap - y;
+            float tabH = line + 8;
+            float factsH = MathF.Floor(MathF.Max(tabH + line * 6, avail * 0.46f));
+
+            // General, Bonds and Health, as XP drew tabs: the chosen one forward with an orange top edge.
+            float tabX = x0 + 4;
             for (int i = 0; i < InspectTabs.Length; i++)
             {
                 bool on = i == inspectTab;
                 float tw = ImGui.CalcTextSize(InspectTabs[i]).X + 20;
-                var ta = Px(tx, y0 + (on ? 0 : 2));
-                var tb = Px(tx + tw, y0 + tabH + (on ? 1 : 0));
-                bool hot = ImGui.IsMouseHoveringRect(ta, tb, false);
-                if (on) dl.AddRectFilled(ta, tb, U(0xfcfcfe));
+                var ta = Px(tabX, y + (on ? 0 : 2));
+                var tb = Px(tabX + tw, y + tabH + (on ? 1 : 0));
+                bool hot = live && ImGui.IsMouseHoveringRect(ta, tb, false);
+                if (on) dl.AddRectFilled(ta, tb, U(Paper));
                 else Grad(dl, ta, tb, 0xffffff, 0xecebe5);
-                dl.AddRect(ta, tb + new Vector2(0, on ? 0 : 1), U(0x919b9c));
+                dl.AddRect(ta, tb + new Vector2(0, on ? 0 : 1), U(sk.Edge));
                 if (on || hot) dl.AddRectFilled(ta, Px(tb.X, ta.Y + 3), U(on ? 0xffc83c : 0xf8b330));
-                dl.AddText(Px(tx + 10, y0 + (on ? 4 : 5)), U(Ink), InspectTabs[i]);
+                dl.AddText(Px(tabX + 10, y + (on ? 4 : 5)), U(Ink), InspectTabs[i]);
                 if (hot && ImGui.IsMouseClicked(ImGuiMouseButton.Left) && !on) { inspectTab = i; listTop = true; }
-                tx += tw + 1;
+                tabX += tw + 1;
             }
-            var pa = Px(x0, y0 + tabH);
-            var pb = Px(x1, by - Pad - 2);
+            var pa = Px(x0, y + tabH);
+            var pb = Px(x1, y + factsH);
+            Pane(dl, pa, pb, sk, Paper, 3);
+            if (!boxed) Area("dotFacts", pa, pb);
             if (w == null)
-                ScrollField(dl, "inspectPage", pa, pb, (cdl, o, W) => Rich(cdl, o, W, $"{inspectName} is no longer in {sim.Name}.", Ink));
+                ScrollField(dl, "dotFactsC", pa, pb, (cdl, o, W) => Rich(cdl, o, W, $"{inspectName} is no longer in {sim.Name}.", Ink), false);
             else
-                ScrollField(dl, "inspectPage", pa, pb, (cdl, o, W) => inspectTab switch
+                ScrollField(dl, "dotFactsC", pa, pb, (cdl, o, W) => inspectTab switch
                 {
                     0 => GeneralPage(cdl, o, W, line, w),
                     1 => BondsPage(cdl, o, W, line, w),
-                    2 => HealthPage(cdl, o, W, line, w),
-                    _ => StoryPage(cdl, o, W, line, w),
-                });
+                    _ => HealthPage(cdl, o, W, line, w),
+                }, false);
+            if (!boxed) ImGui.End();
+            y = pb.Y + Gap;
 
-            // Keep them ringed: an XP tick box.
-            var ca = Px(x0, by + (bh - 13) / 2);
-            string keep = "Keep them ringed on the picture after closing";
-            var kb = ca + new Vector2(13 + 8 + ImGui.CalcTextSize(keep).X, 13);
-            bool kh = ImGui.IsMouseHoveringRect(ca, kb, false);
+            // The life story as a chat, newest at the bottom, under a header like the talk's "To:" line.
+            var cA = new Vector2(x0, y);
+            var cB = new Vector2(x1, bottom - Pad - boxH - Gap);
+            Pane(dl, cA, cB, sk);
+            float hx = cA.X + 8, hy = cA.Y + 4;
+            dl.PushClipRect(new Vector2(hx, hy), new Vector2(cB.X - 6, hy + line * 2 + 6), true);
+            string ls = "Life story: ";
+            dl.AddText(Px(hx, hy + 1), U(Shade), ls);
+            float lw = ImGui.CalcTextSize(ls).X;
+            BoldText(dl, Px(hx + lw, hy + 1), Ink, name);
+            dl.AddText(Px(hx + lw + BoldW(name) + 8, hy + 1), U(Shade), $"<{Sim.Slug(name)}@{Sim.Slug(sim.Name)}.town>");
+            dl.AddText(Px(hx, hy + line + 4), U(Shade), "What happened to them, newest at the bottom.");
+            dl.PopClipRect();
+            float hist = hy + line * 2 + 8;
+            dl.AddLine(new Vector2(cA.X + 1, hist), new Vector2(cB.X - 1, hist), U(sk.Edge));
+            var sA = new Vector2(cA.X + 2, hist + 1);
+            var sB = cB - new Vector2(2, 4);
+            if (boxed) ImGui.SetCursorScreenPos(sA); else Area("dotStory", sA, sB);
+            ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(8, 6));
+            ImGui.BeginChild("dotStoryC" + inspectId, sB - sA, ImGuiChildFlags.AlwaysUseWindowPadding, ImGuiWindowFlags.NoBackground);
+            if (w == null) ImGui.TextColored(V(Shade), "Their story went with them.");
+            else if (w.Story.Count == 0) RichItem("Nothing written down yet: the town began keeping life stories after they came.", Shade);
+            else
+                foreach (var l in w.Story)
+                {
+                    RichItem(Sim.WhenWords(l.T) + ":", Shade);
+                    RichItem(l.S, Ink, 12);
+                    ImGui.Dummy(new Vector2(1, 4));
+                }
+            if (storyToEnd || ImGui.GetScrollY() >= ImGui.GetScrollMaxY() - 4) ImGui.SetScrollHereY(1f);
+            storyToEnd = false;
+            ImGui.EndChild();
+            ImGui.PopStyleVar();
+            if (!boxed) ImGui.End();
+
+            // Where the typing box was: keep them ringed, and the way back.
+            var kA = new Vector2(x0, bottom - Pad - boxH);
+            var kB = new Vector2(x1, bottom - Pad);
+            Pane(dl, kA, kB, sk);
+            string bl = "Back to contacts";
+            float bbw = ImGui.CalcTextSize(bl).X + 28;
+            var bA = Px(kB.X - bbw - 6, kA.Y + (boxH - bh) / 2);
+            if (GlossButton(dl, bA, bA + new Vector2(bbw, bh), bl, sk, live)) back = true;
+            if (TickBox(dl, Px(kA.X + 10, kA.Y + (boxH - 13) / 2), "Keep them ringed on the picture", keepRing, live, bA.X - 8)) keepRing = !keepRing;
+
+            if (back) CloseInspect();
+            if (w == null) return $"{inspectName} is no longer in {sim.Name}.";
+            return $"Looking at {name}." + (unread > 0 ? $" {unread} new message{(unread == 1 ? "" : "s")} in Contacts." : "");
+        }
+
+        // An XP tick box with its label, clipped at right; true when clicked.
+        bool TickBox(ImDrawListPtr dl, Vector2 ca, string label, bool on, bool live, float right)
+        {
+            float line = ImGui.GetTextLineHeight();
+            var kb = new Vector2(MathF.Min(right, ca.X + 21 + ImGui.CalcTextSize(label).X), ca.Y + 13);
+            bool hot = live && ImGui.IsMouseHoveringRect(ca, kb, false);
             dl.AddRectFilled(ca, ca + new Vector2(13, 13), U(Paper));
-            dl.AddRect(ca, ca + new Vector2(13, 13), U(kh ? 0xf8b330 : 0x1c5180));
-            if (keepRing)
+            dl.AddRect(ca, ca + new Vector2(13, 13), U(hot ? 0xf8b330 : 0x1c5180));
+            if (on)
             {
                 var c = U(0x21a121);
                 dl.AddLine(ca + new Vector2(3, 6), ca + new Vector2(5.5f, 9), c, 2);
                 dl.AddLine(ca + new Vector2(5.5f, 9), ca + new Vector2(10, 3.5f), c, 2);
             }
-            dl.AddText(Px(ca.X + 21, by + (bh - line) / 2), U(Ink), keep);
-            if (kh && ImGui.IsMouseClicked(ImGuiMouseButton.Left)) keepRing = !keepRing;
-
-            float cw = ImGui.CalcTextSize("Close").X + 40;
-            if (XpPush(dl, Px(fb.X - Bd - Pad - cw, by), new Vector2(cw, bh), "Close", true) || Raylib.IsKeyPressed(KeyboardKey.Escape))
-            {
-                inspectOpen = false;
-                if (!keepRing || w == null) ringId = 0;
-            }
-            ImGui.End();
+            dl.PushClipRect(ca, new Vector2(right, ca.Y + line + 4), true);
+            dl.AddText(Px(ca.X + 21, ca.Y + (13 - line) / 2), U(Ink), label);
+            dl.PopClipRect();
+            return hot && ImGui.IsMouseClicked(ImGuiMouseButton.Left);
         }
 
         // Labelled rows (label in bold, its words wrapped beside it); returns the new y.
@@ -247,15 +355,10 @@ public partial class Program
             return y;
         }
 
+        // General: home, doing, work, family and how they came; their character; a one-line summary.
         float GeneralPage(ImDrawListPtr dl, Vector2 o, float W, float line, Walker w)
         {
-            float s = line * 2;
-            DotSwatch(dl, Px(o.X + 2, o.Y + 2), s, w);
-            BoldText(dl, Px(o.X + s + 16, o.Y + 1), Ink, sim.DotName(w));
-            dl.AddText(Px(o.X + s + 16, o.Y + line + 5), U(Shade), sim.DotSubtitle(w));
-            float y = s + 16;
-            dl.AddLine(Px(o.X, o.Y + y), Px(o.X + W, o.Y + y), U(Etch));
-            y = Rows(dl, o, W, y + 10, sim.GeneralRows(w)) + 6;
+            float y = Rows(dl, o, W, 0, sim.GeneralRows(w)) + 6;
             y = Heading(dl, o, W, y, line, "Character");
             foreach (var (name, blurb) in sim.CharacterOf(w))
             {
@@ -275,21 +378,6 @@ public partial class Program
             float y = Rows(dl, o, W, 0, sim.HealthRows(w)) + 8;
             dl.AddLine(Px(o.X, o.Y + y), Px(o.X + W, o.Y + y), U(Etch));
             return Notes(dl, o, W, y + 10, line, sim.HealthNotes(w));
-        }
-
-        float StoryPage(ImDrawListPtr dl, Vector2 o, float W, float line, Walker w)
-        {
-            if (w.Story.Count == 0)
-                return Rich(dl, o, W, "Nothing written down yet: the town began keeping life stories after they came.", Shade);
-            float y = Rich(dl, o, W, "Newest first: what happened to them, in the town's words.", Shade) + 8;
-            float ww = ImGui.CalcTextSize("Day 00, afternoon").X + 14;
-            for (int i = w.Story.Count - 1; i >= 0; i--)
-            {
-                var l = w.Story[i];
-                dl.AddText(Px(o.X, o.Y + y), U(Navy), Sim.WhenWords(l.T));
-                y += Rich(dl, new Vector2(o.X + ww, o.Y + y), W - ww, l.S, Ink) + 6;
-            }
-            return y;
         }
     }
 }

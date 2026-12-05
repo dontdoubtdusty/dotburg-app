@@ -390,6 +390,7 @@ public partial class Program
             {
                 int s0 = Math.Max(1, (int)Math.Min(sw / Sim.W, sh / Sim.H));
                 townRect = new Rectangle(MathF.Floor((sw - Sim.W * s0) / 2), MathF.Floor((sh - Sim.H * s0) / 2), Sim.W * s0, Sim.H * s0);
+                msnShown = false;   // a dot-man clicked now is only ringed; their page shows when the panels come back
                 DrawTown(bg, s0);
                 DrawToasts(bg);
                 InspectClick();
@@ -462,6 +463,7 @@ public partial class Program
             }
 
             // The Messenger: beside the other two, as tall as both (MessengerUi.cs).
+            msnShown = chron;
             if (chron) Messenger(bg, new Vector2(mB.X + Gap, y0), new Vector2(mB.X + Gap + chronW, lB.Y));
             HoverTip();
             RestartDialog();

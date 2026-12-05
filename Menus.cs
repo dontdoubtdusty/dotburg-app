@@ -83,9 +83,9 @@ public partial class Program
             if (leadersOpen) LeadersBox();
             TestInspect();
             if (pickRank >= 0) PickBox();
-            if (inspectOpen) InspectBox();
+            if (inspectOpen && !msnShown) InspectBox();   // no room for the Messenger: the page in a window of its own
             if (helpOpen) HelpBox();
-            modal = askRestart || menuOpen != 0 || aboutOpen || helpOpen || todayOpen || leadersOpen || inspectOpen || pickRank >= 0;
+            modal = askRestart || menuOpen != 0 || aboutOpen || helpOpen || todayOpen || leadersOpen || (inspectOpen && !msnShown) || pickRank >= 0;
         }
 
         // The open drop-down. A see-through window under it catches the mouse; a click anywhere off the menus,

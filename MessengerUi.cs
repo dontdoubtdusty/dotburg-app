@@ -314,7 +314,7 @@ public partial class Program
         List<Row> Contacts()
         {
             var rows = new List<Row>();
-            int botNew = selKey == "bot" ? 0 : Math.Max(0, chronicleView.Count - botSeen);
+            int botNew = selKey == "bot" && !inspectOpen ? 0 : Math.Max(0, chronicleView.Count - botSeen);
             rows.Add(new Row("bot", "Chronicle", Presence.Online, sim.Chronicler != null ? $"kept by {sim.ChroniclerName} (*)" : "Major events, kept forever (*)", botNew, sim.Name, "", sim.ChroniclerLine()));
             // The town crier: every call, as it was called (no unread count: it calls all day).
             rows.Add(new Row(Sim.CrierKey, "Town crier", Presence.Online, "Every call, as it is called", 0, sim.Name, "", "Keeps the last 600 calls."));
@@ -344,10 +344,12 @@ public partial class Program
                 .ToList();
         }
 
-        int Unread(Convo c) => c.Key == selKey ? 0 : Math.Max(0, Visible(c, sim.TickNo) - c.Seen);
+        // The open conversation counts nothing as unread, unless a dot-man's page hides it (InspectUi.cs).
+        int Unread(Convo c) => c.Key == selKey && !inspectOpen ? 0 : Math.Max(0, Visible(c, sim.TickNo) - c.Seen);
 
         void Open(string key)
         {
+            if (inspectOpen) CloseInspect();   // a toast or contact opened over a dot-man's page goes back to the talk
             if (key == selKey) return;
             selKey = key;
             scrollToEnd = true;
@@ -386,6 +388,9 @@ public partial class Program
                 if (nowT < signInUntil || catchLeft > 0) { SigningIn(bg, new Vector2(a.X + Bd, top), new Vector2(b.X - Bd, b.Y - Bd), nowT); return; }
                 if (signInUntil > 0) { signInUntil = -1; Play(Sfx.Online); }
             }
+
+            // A dot-man's page in place of the contacts and the talk while one is open (mock-up D, InspectUi.cs).
+            if (inspectOpen) { StatusBar(bg, a, b, x0, DotPage(bg, x0, x1, y, b.Y - Bd - line - 8, sk, !modal), sk); return; }
 
             // Me: our leader's picture, name and status, and personal message, on the tinted top of the window.
             float pic = MathF.Max(48, line * 2 + 12);
@@ -480,7 +485,13 @@ public partial class Program
             PicFrame(bg, new Vector2(x1 - frame, bottom - Pad - frameH), frame, "me", me, sk);
             ComposeBox(bg, new Vector2(x0, bottom - Pad - boxH), new Vector2(x1 - picCol, bottom - Pad), tbH, sk);
 
-            // The status bar along the foot of the window, with the resize grip in the corner.
+            StatusBar(bg, a, b, x0, foot, sk);
+        }
+
+        // The status bar along the foot of the Messenger, with the resize grip in the corner.
+        void StatusBar(ImDrawListPtr bg, Vector2 a, Vector2 b, float x0, string foot, MsnScheme sk)
+        {
+            float bottom = b.Y - Bd - ImGui.GetTextLineHeight() - 8;
             var fA = new Vector2(a.X + Bd, bottom);
             var fB = new Vector2(b.X - Bd, b.Y - Bd);
             Grad(bg, fA, fB, Lighten(sk.Base, 0.88f), Lighten(sk.Base, 0.74f));

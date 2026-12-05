@@ -119,15 +119,18 @@ public partial class Program
             dl.AddRect(a, b, U(s.Edge), r);
         }
 
-        // A glossy white button with a tinted edge (Send, Search), shown greyed: the player never sends.
-        static void GlossButton(ImDrawListPtr dl, Vector2 a, Vector2 b, string text, MsnScheme s)
+        // A glossy white button with a tinted edge. Greyed (Send, Search: the player never sends) unless live, when it
+        // lights up under the mouse and returns true on a click (the dot-man's page, InspectUi.cs).
+        static bool GlossButton(ImDrawListPtr dl, Vector2 a, Vector2 b, string text, MsnScheme s, bool live = false)
         {
             float r = 5;
-            dl.AddRectFilled(a, b, U(Lighten(s.Base, 0.93f)), r);
+            bool hot = live && ImGui.IsMouseHoveringRect(a, b, false);
+            dl.AddRectFilled(a, b, U(Lighten(s.Base, hot && ImGui.IsMouseDown(ImGuiMouseButton.Left) ? 0.8f : 0.93f)), r);
             GradA(dl, a + new Vector2(2, 2), new Vector2(b.X - 2, a.Y + (b.Y - a.Y) * 0.5f), Hi, 0.95f, Hi, 0.35f);
-            dl.AddRect(a, b, U(s.Edge), r);
+            dl.AddRect(a, b, U(hot ? 0xf8b330 : s.Edge), r, ImDrawFlags.None, hot ? 2 : 1);
             var ts = ImGui.CalcTextSize(text);
-            dl.AddText(Px(a.X + (b.X - a.X - ts.X) / 2, a.Y + (b.Y - a.Y - ts.Y) / 2), U(0xa0a0a0), text);
+            if (text.Length > 0) dl.AddText(Px(a.X + (b.X - a.X - ts.X) / 2, a.Y + (b.Y - a.Y - ts.Y) / 2), U(live ? Ink : 0xa0a0a0), text);
+            return hot && ImGui.IsMouseReleased(ImGuiMouseButton.Left);
         }
 
         // A glossy ball: the colour, a darker lower rim and a white sheen on top (the Aero look of the icons).

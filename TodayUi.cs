@@ -85,9 +85,10 @@ public partial class Program
         }
 
         // A white scrolling field from a to b; body draws into it from its top-left and returns the height used.
-        void ScrollField(ImDrawListPtr dl, string id, Vector2 a, Vector2 b, Func<ImDrawListPtr, Vector2, float, float> body)
+        // Sunk false leaves the frame to the caller (the dot-man's page draws an MSN pane).
+        void ScrollField(ImDrawListPtr dl, string id, Vector2 a, Vector2 b, Func<ImDrawListPtr, Vector2, float, float> body, bool sunk = true)
         {
-            Sunken(dl, a, b, Paper);
+            if (sunk) Sunken(dl, a, b, Paper);
             ImGui.SetCursorScreenPos(a + new Vector2(1, 1));
             ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(12, 10));
             ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, Vector2.Zero);

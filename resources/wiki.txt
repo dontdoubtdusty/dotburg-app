@@ -88,7 +88,7 @@ On the right, if the window is wide enough. It is the leader's own Messenger acc
 Rest the mouse on a building, a piece of [[land]], a bar or a sister to see more. Tips show words, not exact numbers, and they show what the leader knows, not the whole truth.
 
 ## Clicking
-Click a dot-man on the picture, or a building and then a name, to open their Properties: the truth about them. See [[inspect]].
+Click a dot-man on the picture, or a building and then a name, to turn the Messenger into their page: the truth about them. See [[inspect]].
 
 ## Keys
 | Key | Action |
@@ -96,7 +96,7 @@ Click a dot-man on the picture, or a building and then a name, to open their Pro
 | M | Mute or unmute the sounds |
 | F | Full screen on or off |
 | F1 | Open this help |
-| Esc | Close this help, a menu, a dot-man's Properties, or the new-region question |
+| Esc | Close this help, a menu or the new-region question, or go back from a dot-man's page to the contacts |
 | Backspace | Back, in this help |
 
 == clock | Time and saving | Getting started
@@ -475,18 +475,19 @@ Click a dot-man, or the building they are in, to see the truth about them: see [
 
 == inspect | Inspecting a dot-man | The townsfolk
 @image shot:inspect
-@caption A dot-man's Properties
+@caption A dot-man's page in the Messenger
 @info Open: Click a dot-man, or a building
-@info Tabs: General, Bonds, Health, Life story
+@info Shows in: The Messenger
+@info Tabs: General, Bonds, Health, and the life story under them
 @info Shows: The truth
 @cat Townsfolk, Interface
 @see dotmen, bonds, witness, hearsay
-Click a dot-man on the picture to open their Properties. Click a building to see who is in it or lives there, then click a name; if only one dot-man is there, their Properties open at once. Nobody indoors shows on the picture, so at night a house is the way in.
+Click a dot-man on the picture and the Messenger becomes their page. Click a building to see who is in it or lives there, then click a name; if only one dot-man is there, their page opens at once. Nothing covers the town, so you can read about them and watch them at once, and clicking another dot-man turns the page to them. Contacts, at the top right, takes you back to the talk and counts the messages that came meanwhile; so does Back to contacts, or Esc. If the window is too narrow for the Messenger, the page opens in a window of its own. Nobody indoors shows on the picture, so at night a house is the way in.
 
-Properties is the one place where Dotburg tells you the truth. The tips, the crier and the Messenger give what reaches the leader's seat (see [[hearsay]]); Properties gives what is so. It still changes nothing: you look, you do not steer (see [[witness]]).
+A dot-man's page is the one place where Dotburg tells you the truth. The tips, the crier and the contacts give what reaches the leader's seat (see [[hearsay]]); the page gives what is so. It still changes nothing: you look, you do not steer (see [[witness]]).
 
 ## General
-Their name, age and colour; their home and who shares it; what they are doing right now; their work, if they have more than everyone's share of carrying, building and fire-fighting; their family; how they came to town; and their [[traits]], each with what it means.
+Their name, what they are doing, their age and colour sit above the tabs, where the leader usually is. General gives their home and who shares it; what they are doing right now; their work, if they have more than everyone's share of carrying, building and fire-fighting; their family; how they came to town; and their [[traits]], each with what it means.
 
 ## Bonds
 Their spouse, their friends and grudges with how each one began, and any [[feuds|feud]] their family is in. See [[bonds]].
@@ -495,10 +496,10 @@ Their spouse, their friends and grudges with how each one began, and any [[feuds
 Their age, their body, how full they are and how long the pantry at home will last; then any [[illness]] and how it is going, and an illness they beat lately and cannot catch again for a while.
 
 ## Life story
-What has happened to them, newest first: how they came, growing up, a wedding, a dotlet born, falling ill and getting over it, moving house, a seat on the [[council]] or the leader's seat, an arrest, a whole day without food, and every new friend or grudge. The town keeps only the latest lines, but never forgets how they came. Dot-men who came before the town kept life stories start with an empty one.
+Under the tabs, written like a chat with the newest at the bottom: how they came, growing up, a wedding, a dotlet born, falling ill and getting over it, moving house, a seat on the [[council]] or the leader's seat, an arrest, a whole day without food, and every new friend or grudge. The town keeps only the latest lines, but never forgets how they came. Dot-men who came before the town kept life stories start with an empty one.
 
 ## The ring
-The dot-man you look at is ringed on the picture, or their building is outlined while they are indoors. Leave "Keep them ringed" ticked to follow them after closing the window; click an empty spot on the picture to let them go.
+The dot-man you look at is ringed on the picture, or their building is outlined while they are indoors. Leave "Keep them ringed on the picture" ticked to keep following them after going back to the contacts; then click an empty spot on the picture to let them go.
 
 == traits | Traits | The townsfolk
 @info Groups: Heart, work, spirit, wildcard
@@ -1141,8 +1142,8 @@ Whether it is an omen or a wonder depends on who lives in town. Where many are p
 @info Replies: None, on purpose
 @info Colours: Picked by each leader
 @cat Interface, The Messenger
-@see chronicle, crier, pals, council
-The Messenger on the right is the leader's own account. It shows who the leader talks to and what they say. You can read every conversation, but you cannot reply: the typing box and the buttons do nothing, on purpose (see [[witness]]).
+@see chronicle, crier, pals, council, inspect
+The Messenger on the right is the leader's own account. It shows who the leader talks to and what they say. You can read every conversation, but you cannot reply: the typing box and the buttons do nothing, on purpose (see [[witness]]). While you look at a dot-man, the Messenger shows their page instead (see [[inspect]]).
 
 ## Contacts
 | Group | Who |

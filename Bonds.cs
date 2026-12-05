@@ -70,6 +70,7 @@ partial class Sim
             b = new Bond { Who = other.Id, Kind = kind, Why = why, Day = DayNumber };
             BondsMade++;
             w.Bonds.Add(b);
+            StoryOfBond(w, other, b);
         }
         double before = b.Str;
         b.Str = Math.Min(1, b.Str + by);

@@ -762,6 +762,7 @@ public partial class Program
                 Rich(dl, new Vector2(p.X, p.Y + head), textW, s.T.Text, Ink);
                 if (s.Dying < 0 && ImGui.IsMouseHoveringRect(a, b) && !ImGui.IsAnyItemHovered())
                 {
+                    toastHot = true;   // the click is the toast's, not the picture's (InspectUi.cs)
                     dl.AddRect(a, b, U(0xffcc33), Corner, ImDrawFlags.RoundCornersTop, 2);
                     if (ImGui.IsMouseClicked(ImGuiMouseButton.Left))
                     {

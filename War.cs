@@ -103,7 +103,7 @@ partial class Sim
         foreach (var s in war.Away)
         {
             s.W.Gone = true;
-            SettleColour(s.C);
+            SettleColour(s.C, "Came home from the war.");
         }
         war.Away.Clear();
     }

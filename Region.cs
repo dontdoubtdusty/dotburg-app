@@ -168,6 +168,7 @@ partial class Sim
         Built = new() { "house" };
         Walkers = new() { NewWalker(Sc.Dot, 0) };
         Age %= DayMs;
+        Lived(Walkers[0], $"Founded {Name}, a new hamlet settled from {old}.");
         WorksList.Clear();
         ResetFires();
         ResetTownEvents();
@@ -231,10 +232,11 @@ partial class Sim
     }
 
     // A newcomer of colour `c` takes the emptiest home and walks in at the west gate.
-    void SettleColour(int c)
+    void SettleColour(int c, string came = "")
     {
         var w = NewWalker(c, Math.Max(0, EmptiestHome()));
         Walkers.Add(w);
+        Lived(w, came != "" ? came : $"Came to {Name} as a newcomer.");
         if (Lots.Count == 0) return;
         (w.X, w.Y) = Entrance();
         w.At = -1;
@@ -438,7 +440,7 @@ partial class Sim
         if (cs.Count == 0) return false;
         if (G.Harsh < 0.7 && Headcount + cs.Count <= PopCap)
         {
-            foreach (int c in cs) SettleColour(c);
+            foreach (int c in cs) SettleColour(c, $"Came as a refugee: {fall}.");
             // Refugees from a town in the plague may bring it with them (0.77).
             bool sick = BlightOn is { Kind: "plague" } b && b.Towns.Contains(s.Name) && !b.Towns.Contains(Name) && Chance() < RefugeePlague;
             Say($"{fall}; refugees reach {Name} and are taken in{(sick ? ", and some of them are sick" : "")}.");
@@ -574,7 +576,7 @@ partial class Sim
         var cs = new List<int>();
         for (int i = (int)Math.Ceiling(s.Total * 0.3); i > 0 && s.Total > 0; i--) cs.Add(TakeFrom(s));
         DropSister(s);
-        if (G.Harsh < 0.7) foreach (int c in cs) if (Headcount < PopCap) SettleColour(c);
+        if (G.Harsh < 0.7) foreach (int c in cs) if (Headcount < PopCap) SettleColour(c, $"Came when {s.Name} collapsed and its people scattered.");
         Say($"{s.Name} collapses; its people scatter.");
         SignOff(s, "collapse");
         FoundColony();

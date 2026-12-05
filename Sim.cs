@@ -54,6 +54,7 @@ class Walker
     public List<Bond> Bonds = new();   // grudges and friendships, at most three (Bonds.cs); saved
     public bool Held;             // arrested: stands still until a guard reaches them (Politics.cs); not saved
     public Walker? Prisoner;      // guards: the arrested dot-man they are walking to fetch; not saved
+    public List<StoryLine> Story = new();   // what happened to them, oldest first (Story.cs, 0.95); saved
 }
 
 // Scaffolding over a lot while something is built or upgraded. Up is the old type for an upgrade.
@@ -346,5 +347,6 @@ partial class Sim
         InitFood();
         MotherTown = "";
         FoundMother();   // 0.90: the region already has the city our settlers came from
+        Lived(Walkers[0], $"Founded {Name}, the first to settle here{(MotherTown != "" ? $", from {MotherTown}" : "")}.");
     }
 }

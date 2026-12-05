@@ -737,6 +737,7 @@ partial class Sim
         w.Sleep = false;
         w.Lead = false;
         w.Held = true;
+        Lived(w, "Arrested by the guards.");
     }
 
     // Where a held dot-man will stand: the end of the walk they were on, or where they are.

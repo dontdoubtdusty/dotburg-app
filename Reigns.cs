@@ -47,8 +47,10 @@ partial class Sim
         nextHow = "";
         // The same dot-man again (a speaker's turn came back to them): their reign goes on.
         if (Reigns.Count > 0 && Reigns[^1].To < 0 && Reigns[^1].Id == w.Id) { RetitleReign(); reignLinePending = false; return; }
+        if (Reigns.Count > 0 && Reigns[^1].To < 0 && HowWords.TryGetValue(how, out var hw) && hw.before != "") Lived(ById(Reigns[^1].Id), $"Left office: {hw.before}.");
         CloseReign();
-        if (Quiet && Reigns.Count == 0) how = "";   // a pre-grown test town: no story behind its first leader
+        if (Quiet && Reigns.Count == 0) how = "";
+        Lived(w, HowWords.TryGetValue(how, out var cw) && cw.came != "" ? $"Became {LeaderTitle}: {cw.came}." : $"Became {LeaderTitle}.");   // a pre-grown test town: no story behind its first leader
         Reigns.Add(new Reign { Id = w.Id, C = w.C, Gov = GovKey, Title = LeaderTitle, From = Age, How = how });
         if (Reigns.Count > ReignsKept) Reigns.RemoveAt(0);
         reignLinePending = !Quiet;   // a quiet run says nothing, so no line will come

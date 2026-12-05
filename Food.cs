@@ -241,7 +241,9 @@ partial class Sim
         {
             if (w.Gone || w.Kind != "" || (w.Id + foodStep) % HungerSlices != 0) continue;
             w.Food = Math.Max(0, w.Food - HungerPerDay * (w.Kid != 0 ? 0.6 : 1) * (w.Sleep ? 0.4 : 1) * step); // sleep slows hunger
+            double was = w.Starve;
             if (w.Food <= 0) w.Starve += step; else w.Starve = Math.Max(0, w.Starve - step * 2);
+            if (was < 1 && w.Starve >= 1) Lived(w, "Went a whole day without food.");
             if (w.Starve >= StarveDays && !w.Lead && Walkers.Count(x => !x.Gone && x.Kind == "") > MinPop) Starved(w);
         }
     }

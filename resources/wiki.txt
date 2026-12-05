@@ -58,6 +58,8 @@ What you learn is what reaches the seat. People tell the leader what they know o
 
 The picture of the town is always true: you see every dot-man walk where they walk. What you cannot see is why. The words, the bars and the tips are where the gaps are.
 
+There is one way past the gaps: click a dot-man to see the truth about them, their bonds, their health and their life story (see [[inspect]]). Looking changes nothing.
+
 When the leader dies, falls or loses a vote, the seat passes on, and you see the town through the next leader's eyes, with their own friends and their own blind spots.
 
 The aim is a feeling of smallness: one town among many, in a world that barely notices it. Things happen, people pass, and the town goes on.
@@ -85,13 +87,16 @@ On the right, if the window is wide enough. It is the leader's own Messenger acc
 ## Hovering
 Rest the mouse on a building, a piece of [[land]], a bar or a sister to see more. Tips show words, not exact numbers, and they show what the leader knows, not the whole truth.
 
+## Clicking
+Click a dot-man on the picture, or a building and then a name, to open their Properties: the truth about them. See [[inspect]].
+
 ## Keys
 | Key | Action |
 | H | Hide or show the panels |
 | M | Mute or unmute the sounds |
 | F | Full screen on or off |
 | F1 | Open this help |
-| Esc | Close this help, a menu, or the new-region question |
+| Esc | Close this help, a menu, a dot-man's Properties, or the new-region question |
 | Backspace | Back, in this help |
 
 == clock | Time and saving | Getting started
@@ -459,12 +464,41 @@ When a building burns down or washes away, a ruin is left on its lot. Ruins weig
 @info Also called: Dot-women; children are dotlets
 @info Each has: A colour, a name, an age, a home, three traits
 @cat Townsfolk
-@see traits, bonds, ageing
+@see traits, bonds, ageing, inspect
 The townsfolk are dot-men and dot-women; their children are dotlets. Each one has a colour from the town they or their family came from, a [[names|name]], an age, a home and three [[traits]].
 
 Dot-men walk where they act: to work, to the counters, to a friend's house, to a fire with a bucket, to the scaffolding. You can see what they carry. You cannot see what they think.
 
 The leader knows friends, family, foes and councillors well. A stranger is known only by repute, which is sometimes wrong. See [[hearsay]].
+
+Click a dot-man, or the building they are in, to see the truth about them: see [[inspect]].
+
+== inspect | Inspecting a dot-man | The townsfolk
+@image shot:inspect
+@caption A dot-man's Properties
+@info Open: Click a dot-man, or a building
+@info Tabs: General, Bonds, Health, Life story
+@info Shows: The truth
+@cat Townsfolk, Interface
+@see dotmen, bonds, witness, hearsay
+Click a dot-man on the picture to open their Properties. Click a building to see who is in it or lives there, then click a name; if only one dot-man is there, their Properties open at once. Nobody indoors shows on the picture, so at night a house is the way in.
+
+Properties is the one place where Dotburg tells you the truth. The tips, the crier and the Messenger give what reaches the leader's seat (see [[hearsay]]); Properties gives what is so. It still changes nothing: you look, you do not steer (see [[witness]]).
+
+## General
+Their name, age and colour; their home and who shares it; what they are doing right now; their work, if they have more than everyone's share of carrying, building and fire-fighting; their family; how they came to town; and their [[traits]], each with what it means.
+
+## Bonds
+Their spouse, their friends and grudges with how each one began, and any [[feuds|feud]] their family is in. See [[bonds]].
+
+## Health
+Their age, their body, how full they are and how long the pantry at home will last; then any [[illness]] and how it is going, and an illness they beat lately and cannot catch again for a while.
+
+## Life story
+What has happened to them, newest first: how they came, growing up, a wedding, a dotlet born, falling ill and getting over it, moving house, a seat on the [[council]] or the leader's seat, an arrest, a whole day without food, and every new friend or grudge. The town keeps only the latest lines, but never forgets how they came. Dot-men who came before the town kept life stories start with an empty one.
+
+## The ring
+The dot-man you look at is ringed on the picture, or their building is outlined while they are indoors. Leave "Keep them ringed" ticked to follow them after closing the window; click an empty spot on the picture to let them go.
 
 == traits | Traits | The townsfolk
 @info Groups: Heart, work, spirit, wildcard

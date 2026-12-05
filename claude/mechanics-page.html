@@ -12,7 +12,7 @@
   "accent": { "light": "#3a63b8", "dark": "#8fb0f0" },
   "about": "Mechanic Intersectionality Tool data for Dotburg. Hand-kept: add a mechanic, link or idea here, then reopen the local page (claude/mechanics-page.html; not published). A link means the player can SEE mechanic 'from' change mechanic 'to' (code links with no visible effect do not count). Direct effects only. Levels: 1 flavor (a cosmetic touch), 2 nudge (changes odds or choices), 3 drives (B depends on A). Ideas are proposed links, not built. Summaries checked against claude/systems.md on Nov 13 (0.77): stale trait and age wording fixed. Links are hand-kept per feature and not yet verified line by line against the code. Every idea must pass the two questions in vision.md (The player): could the leader know it, and does it give the player a lever?",
   "updated": "2026-12-04",
-  "version": "0.94.4",
+  "version": "0.95.0",
   "levels": [
     { "level": 0, "name": "None", "percent": 0 },
     { "level": 1, "name": "Flavor", "percent": 33 },
@@ -29,6 +29,7 @@
   "mechanics": [
     { "id": "growth", "name": "Growth", "group": "town", "summary": "Own clock gives one unit per 20 s; units become newcomers, buildings, upgrades and tiers up to City." },
     { "id": "construction", "name": "Construction", "group": "town", "summary": "Scaffolding over a lot while something is built or upgraded (0.86): free grown-ups walk to the site and it advances only while they are there; at most 4 sites, then growth waits." },
+    { "id": "inspect", "name": "Inspect and life story", "group": "town", "summary": "0.95: click a dot-man (or a building, then a name) for an XP Properties window with General, Bonds, Health and Life story tabs. Shows the truth, not hearsay; display only. The life story is saved per dot-man: arrival or birth, growing up, weddings, dotlets, illness, moves, seats, arrest, hunger, new friends and grudges (newest 16, the first kept). The inspected dot-man is ringed on the picture." },
     { "id": "walkers", "name": "Dot-men", "group": "town", "summary": "Homes, visits, night owls, stable ids and habits; the people the rest acts on." },
     { "id": "crier", "name": "Crier and chronicle", "group": "town", "summary": "The news, as toasts over the town picture (0.52; the crier box is gone), and the file of major events. 0.86: every call is also kept in a Town crier bot chat beside the Chronicle (last 600, saved). 0.93: after a Work offline catch-up a Dotburg Today window sums up the time away (the leaders in it, then the major lines)." },
     { "id": "daynight", "name": "Day and night", "group": "world", "summary": "Six-minute day: lights, sleep, curfew hours, the clock politics and events roll on." },
@@ -292,7 +293,15 @@
     { "from": "council", "to": "bonds", "level": 2, "why": "0.88: a dropped or dismissed councillor, and a proud or ambitious dot-man passed over, bears the leader a grudge (which can feed an attempt)." },
     { "from": "council", "to": "mood", "level": 2, "why": "0.88: the mood tip is what the councillors told: an able councillor close to the leader misses and bends less bad news (down to half), an idle, bitter or new one more (up to double)." },
     { "from": "council", "to": "messenger", "level": 2, "why": "0.88: the councillors are the Council group; they write with their own traits and picture, say hello on taking a seat and a last word on losing it; the spymaster passes on what the street says." },
-    { "from": "council", "to": "walkers", "level": 1, "why": "0.88: once a day the leader and the councillors walk to the town hall (or clock tower, or the leader's house) to meet." }
+    { "from": "council", "to": "walkers", "level": 1, "why": "0.88: once a day the leader and the councillors walk to the town hall (or clock tower, or the leader's house) to meet." },
+    { "from": "walkers", "to": "inspect", "level": 3, "why": "0.95: every townsman can be inspected: home, housemates, what they are doing, family, how they came." },
+    { "from": "bonds", "to": "inspect", "level": 1, "why": "0.95: the Bonds tab shows the spouse and every friendship and grudge with how it began; each new one is a life-story line." },
+    { "from": "illness", "to": "inspect", "level": 1, "why": "0.95: the Health tab shows an illness and how it is going, and a recent one they cannot catch again; falling ill and getting over it are life-story lines." },
+    { "from": "births", "to": "inspect", "level": 1, "why": "0.95: weddings, moving in together, a dotlet born and growing up are life-story lines." },
+    { "from": "food", "to": "inspect", "level": 1, "why": "0.95: the Health tab shows the belly and the pantry at home; a whole day without food is a life-story line." },
+    { "from": "council", "to": "inspect", "level": 1, "why": "0.95: a seat shows under Work; taking it, losing it and being dismissed are life-story lines." },
+    { "from": "leader", "to": "inspect", "level": 1, "why": "0.95: becoming leader (and how) and leaving office are life-story lines; a leader's Health tab carries their chart." },
+    { "from": "feuds", "to": "inspect", "level": 1, "why": "0.95: the Bonds tab shows any feud their family is in." }
   ],
   "ideas": [
     { "from": "illness", "to": "walkers", "level": 1, "fits": "Picture pass (owner, 2026-12-04), with the bigger town (plan step 5)", "idea": "House signs, display only: herbs hung on the door of a house with someone sick (the crier already says \"windows hung with herbs\"). Today the sick stay home and an outbreak is invisible on the picture." },
@@ -367,7 +376,7 @@
     { "area": "story", "status": "good", "source": "docs", "notes": "Hearsay, the council, the chronicle, Voices. Voices is partly built (`voices-vision.md`)." },
     { "area": "art", "status": "good", "source": "docs", "notes": "Windows XP Luna, the MSN 7 skin, a pixel town, deliberately uneven 2005 photos. 0.94.4: dot-men read better (half-black shadow under each dot). The picture shows little of the depth yet (sickness, deaths, births, hunger are invisible; every house alike); the picture pass is in the plan, step 5." },
     { "area": "sound", "status": "rough", "source": "docs", "notes": "Messenger sounds only (the sign-in sound has no file yet). No ambient town sound and no music. Undecided whether it wants either." },
-    { "area": "ux", "status": "good", "source": "docs", "notes": "Hearsay tooltips, the in-app Help and wiki, a window that fits its panels. Open hone items: gold toast strength, loud commune speaker toasts." },
+    { "area": "ux", "status": "good", "source": "docs", "notes": "Hearsay tooltips, the in-app Help and wiki, a window that fits its panels. 0.95: click a dot-man or a building for their Properties (the truth, four tabs). Open hone items: gold toast strength, loud commune speaker toasts." },
     { "area": "tech", "status": "good", "source": "docs", "notes": "Saves every 30 s, frame rate by attention, auto-updates built. Bug and health session done 2026-12-04 (0.94.3): no crashes in stress soaks or old saves, 0 warnings, bench unchanged; the start-up tick spike is first-call JIT. No release published yet." },
     { "area": "identity", "status": "good", "source": "docs", "notes": "A witness, not a ruler, with the news arriving as MSN chats from people who flatter, lie or arrive late." }
   ]

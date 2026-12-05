@@ -392,6 +392,7 @@ public partial class Program
                 townRect = new Rectangle(MathF.Floor((sw - Sim.W * s0) / 2), MathF.Floor((sh - Sim.H * s0) / 2), Sim.W * s0, Sim.H * s0);
                 DrawTown(bg, s0);
                 DrawToasts(bg);
+                InspectClick();
                 bg.AddText(Px(6, sh - ImGui.GetFontSize() - 4), U(0x3a3a3a), VersionTag);
                 WindowButtons(bg, sw, 0);
                 HoverTip();
@@ -428,6 +429,7 @@ public partial class Program
             townRect = new Rectangle(picA.X, picA.Y, picW, picH);
             DrawTown(bg, scale);
             DrawToasts(bg);
+            InspectClick();
 
             Area("gov", new Vector2(x0 + Bd + Pad, bandTop + Pad), new Vector2(mB.X - Bd - Pad, bandTop + Pad + row * 2 + sp));
             GovBand();
@@ -481,16 +483,19 @@ public partial class Program
                 testMouse = new Vector2(a.X + (b.x + b.w / 2f) * scale, a.Y + (b.y + b.h / 2f) * scale);
             }
             var m = testMouse ?? Raylib.GetMousePosition();
-            if (m.X >= a.X && m.Y >= a.Y && m.X < a.X + size.X && m.Y < a.Y + size.Y)
+            bool inPicture = m.X >= a.X && m.Y >= a.Y && m.X < a.X + size.X && m.Y < a.Y + size.Y;
+            if (inPicture)
             {
                 hoverRank = sim.RankAtPixel((int)((m.X - a.X) / scale), (int)((m.Y - a.Y) / scale));
                 if (hoverRank < 0) hoverLand = sim.LandAtPixel((int)((m.X - a.X) / scale), (int)((m.Y - a.Y) / scale));
             }
+            FindHoverDot(m, a, scale, inPicture && testHover < 0);   // a dot under the mouse wins over its building (InspectUi.cs)
             if (hoverRank >= 0 || hoverLand >= 0)
             {
                 var b = hoverRank >= 0 ? sim.LotBox(hoverRank) : sim.LandBox(hoverLand);
                 dl.AddRect(new Vector2(a.X + b.x * scale - 1, a.Y + b.y * scale - 1), new Vector2(a.X + (b.x + b.w) * scale + 1, a.Y + (b.y + b.h) * scale + 1), U(0xffeca0, 0.9f), 0, ImDrawFlags.None, 2);
             }
+            DrawRings(dl, a, scale);
         }
 
         // Government band, two rows: banner, rule and leader with the treasury at the right; the leader's traits,
@@ -1139,6 +1144,7 @@ public partial class Program
         void HoverTip()
         {
             if (modal) return;
+            if (hoverDot != null) { DotTip(); return; }
             bool land = hoverLand >= 0 && hoverLand < sim.Land.Count;
             if (!land && (hoverRank < 0 || hoverRank >= sim.Built.Count)) return;
             var (title, lines) = land ? sim.LandInfo(hoverLand) : sim.InfoFor(hoverRank);
@@ -1148,6 +1154,7 @@ public partial class Program
             BoldItem(title);
             ImGui.Separator();
             foreach (var l in lines) ImGui.TextWrapped(Esc(l));
+            if (!land && sim.PeopleOfLot(hoverRank).Count > 0) ImGui.TextDisabled("Click to see who is here.");
             ImGui.PopTextWrapPos();
             ImGui.EndTooltip();
         }

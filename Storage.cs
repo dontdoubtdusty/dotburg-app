@@ -11,7 +11,7 @@ static class Storage
     public static string ChroniclePath => Path.Combine(Dir, "chronicle.txt");
 
     class RuinDto { public int R { get; set; } public string Was { get; set; } = "house"; public double In { get; set; } }
-    class Dot { public int C { get; set; } public int H { get; set; } public bool L { get; set; } public int I { get; set; } public double F { get; set; } = 0.8; public double S { get; set; } public double Y { get; set; } public List<Bond>? B { get; set; } public string? Fn { get; set; } public string? Ln { get; set; } public int P { get; set; } }   // Y: age in years, 0 if unknown (older saves)
+    class Dot { public int C { get; set; } public int H { get; set; } public bool L { get; set; } public int I { get; set; } public double F { get; set; } = 0.8; public double S { get; set; } public double Y { get; set; } public List<Bond>? B { get; set; } public string? Fn { get; set; } public string? Ln { get; set; } public int P { get; set; } public List<StoryLine>? St { get; set; } }   // Y: age in years, 0 if unknown (older saves)
     class StoreDto { public int R { get; set; } public double[] G { get; set; } = Array.Empty<double>(); }
     class FoodDto
     {
@@ -144,7 +144,7 @@ static class Storage
                 V = 2, Name = s.Name, Scheme = s.Scheme, Tier = s.Tier, Founded = s.Founded, Age = s.Age, Pool = s.Pool, Lifetime = s.Lifetime,
                 Built = s.Built.ToList(),
                 Land = s.Land.Select(l => new[] { l.Tx, l.Ty, l.K }).ToList(),
-                Dots = s.Walkers.Where(w => !w.Gone).Select(w => new Dot { C = w.C, H = w.H, L = w.Lead, I = w.Id, F = Math.Round(w.Food, 3), S = Math.Round(w.Starve, 3), Y = double.IsNaN(w.Born) ? 0 : Math.Round((s.Age - w.Born) / Sim.YearMs, 3), B = w.Bonds.Count > 0 ? w.Bonds : null, Fn = w.First, Ln = w.Last, P = w.Spouse }).Concat(s.AwayColours.Select(c => new Dot { C = c })).ToList(), // soldiers away count as home
+                Dots = s.Walkers.Where(w => !w.Gone).Select(w => new Dot { C = w.C, H = w.H, L = w.Lead, I = w.Id, F = Math.Round(w.Food, 3), S = Math.Round(w.Starve, 3), Y = double.IsNaN(w.Born) ? 0 : Math.Round((s.Age - w.Born) / Sim.YearMs, 3), B = w.Bonds.Count > 0 ? w.Bonds : null, Fn = w.First, Ln = w.Last, P = w.Spouse, St = w.Story.Count > 0 ? w.Story : null }).Concat(s.AwayColours.Select(c => new Dot { C = c })).ToList(), // soldiers away count as home
                 NextId = s.NextId,
                 Weather = s.Weather.ToString(), Wx = s.WxAmounts,
                 Gov = s.GovKey, Mood = s.Mood, LeaderName = s.Leader?.Name ?? "", LeaderGen = s.Leader?.Gen ?? 1, LeaderSince = s.Leader?.Since ?? 0,
@@ -253,6 +253,7 @@ static class Storage
                 if (!string.IsNullOrEmpty(d.Dots[i].Fn)) { s.Walkers[i].First = d.Dots[i].Fn!; s.Walkers[i].Last = d.Dots[i].Ln ?? ""; }
                 else Sim.LegacyName(s.Walkers[i]);
                 s.Walkers[i].Spouse = d.Dots[i].P;
+                if (d.Dots[i].St != null) s.Walkers[i].Story = d.Dots[i].St!;
             }
             // Land (0.82): an older save has none and keeps none; only new towns get land.
             s.Land = (d.Land ?? new()).Where(a => a.Length == 3 && a[2] >= 0 && a[2] < Sim.LandKinds.Length).Select(a => new LandTile(a[0], a[1], a[2])).ToList();

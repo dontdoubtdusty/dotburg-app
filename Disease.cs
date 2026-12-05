@@ -173,6 +173,7 @@ partial class Sim
 
     void Recover(Walker w, int d)
     {
+        Lived(w, $"Got over the {Diseases[d].Name}.");
         w.Dis = -1;
         w.Sick = false;
         w.ImmDis = d;
@@ -216,6 +217,7 @@ partial class Sim
             {
                 w.Sick = true;
                 w.Until = TickNo; // stop what they are doing and go to bed
+                Lived(w, $"Fell ill with the {dz.Name} and kept to bed.");
                 if (!Ill.Told) Announce(dz);
             }
             w.Sev += dz.SevDay * (1 - care) * dtDays;

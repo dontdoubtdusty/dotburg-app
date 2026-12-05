@@ -13,11 +13,11 @@
 - **Hone:** the feature just built, after the owner has watched it run in the real app for a while. Work only from a hone list written at the start of the session (the noticed list plus what the owner saw). Patch bumps. Anything that adds a mechanic goes to the mechanics page.
 - **Bug and health:** after every third build. Long soaks with the stress flags, an old save loaded, `crash.txt` and the chronicle read for oddities, frame rate checked, the known stand-ins cleared. Nothing new is added.
 - Rule: a bug fix never carries a new mechanic. If a fix needs a design change, that change becomes a planned step here.
-- Rough split: 40% build, 35% hone, 25% bugs. Builds since the last bug session: 0 (bug and health session done 2026-12-04, 0.94.2 to 0.94.3; count resets after each bug session).
+- Rough split: 40% build, 35% hone, 25% bugs. Builds since the last bug session: 1 (0.95.0, inspect a dot-man; bug and health session done 2026-12-04, 0.94.2 to 0.94.3; count resets after each bug session).
 
 **Refocus (owner, 2026-11-29; see `vision.md`, The player).** Finish and hone, no new systems; the depth goes to the picture, inspection and overview panels, not to the Messenger. No more tooling sessions (wiki, updater, bench) until step 5, unless a step needs one.
 
-1. **Inspect a dot-man** (read-only, shows the truth): traits, bonds, health, home, history. Design with the owner first (hover or click, where it sits).
+1. **Inspect a dot-man**: built in 0.95.0 (mock-up B, picks in `decisions.md`, how it works in `systems.md`). Next: a hone session after the owner has used it, from the noticed list in the session log row 20.
 2. **Overview panels**: the town's people, food, health and relations over time, true numbers.
 3. **Rethink the Messenger**: mock up two or three news frames (plain feed plus chronicle; news on the picture; a much smaller MSN) for the owner to choose; then build the choice. The leaders-on-show and council hone items (gold toast, commune speaker toasts, Today length, council accuracy in the tips) are settled by this step, not honed separately. Also settled here: toasts stacking over the picture (six covered a third of the town in a 0.94.3 shot).
 4. **Bigger town and the picture pass**: settle the size, scale and window fit with the owner, then build; the picture shows more of the depth. The picture pass (owner asked for graphics that keep the dot look, 2026-12-04; first item, readable dot-men, done in 0.94.4) goes with it, since a bigger map changes the tiles these draw on. In order of value for the cost, all display only (they draw what the sim already knows, no new mechanic):

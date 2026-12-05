@@ -147,7 +147,8 @@ partial class Sim
     // Dot-men whose home was turned into something else move to the emptiest home.
     void Rehome()
     {
-        foreach (var w in Walkers) if (!Content.IsHome(w.H < Built.Count ? Built[w.H] : "")) w.H = Math.Max(0, EmptiestHome());
+        foreach (var w in Walkers)
+            if (!Content.IsHome(w.H < Built.Count ? Built[w.H] : "")) { w.H = Math.Max(0, EmptiestHome()); Lived(w, $"Moved to {HomeWords(w.H)}: their home became something else."); }
     }
 
     // A newcomer takes the emptiest home and walks in from the west gate.
@@ -155,7 +156,7 @@ partial class Sim
     {
         var nc = NewcomerColour();
         Say(nc.from != null ? $"Someone moves in from {nc.from}." : Pick(new[] { "A newcomer walks in.", "A traveller settles down.", "A new face in town." }));
-        SettleColour(nc.c);
+        SettleColour(nc.c, nc.from != null ? $"Moved in from {nc.from}." : "");
         Provisions();
     }
 

@@ -81,8 +81,11 @@ public partial class Program
             if (aboutOpen) AboutBox();
             if (todayOpen) TodayBox();
             if (leadersOpen) LeadersBox();
+            TestInspect();
+            if (pickRank >= 0) PickBox();
+            if (inspectOpen) InspectBox();
             if (helpOpen) HelpBox();
-            modal = askRestart || menuOpen != 0 || aboutOpen || helpOpen || todayOpen || leadersOpen;
+            modal = askRestart || menuOpen != 0 || aboutOpen || helpOpen || todayOpen || leadersOpen || inspectOpen || pickRank >= 0;
         }
 
         // The open drop-down. A see-through window under it catches the mouse; a click anywhere off the menus,

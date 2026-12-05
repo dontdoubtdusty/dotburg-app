@@ -28,7 +28,7 @@ partial class Sim
     void GiveAge(Walker w) => w.Born = w.Kid != 0 ? Age : Age - (18 + 40 * Trait01(w.Id, 401)) * YearMs;
 
     // A dotlet growing up turns 16 (childhood takes a day on screen; the years are for the age line).
-    void GrowUp(Walker w) { w.Kid = 0; w.Born = Age - GrownAt * YearMs; }
+    void GrowUp(Walker w) { w.Kid = 0; w.Born = Age - GrownAt * YearMs; Lived(w, "Grew up: no longer a dotlet."); }
 
     // Once a food step: each dot-man's turn comes every LivesEvery steps.
     void StepLives(double dt)

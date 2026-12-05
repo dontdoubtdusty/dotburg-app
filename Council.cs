@@ -222,6 +222,7 @@ partial class Sim
     {
         Vacate(s);
         CouncilDropped++;
+        Lived(w, dismissed ? $"Dismissed from the council by {LeaderTitle}." : $"Lost the council seat of {SeatWord(s.Role)}.");
         droppedNow.Add(w.Id);
         AddBond(w, lw, "grudge", dismissed ? 0.5 : 0.4, $"{Leader?.Name ?? "the leader"} put them out of the council");
         if (!Quiet) Post(SeatConvo(s, w), SeatTitle(s, w), Fill(CPick(NpcSay[dismissed ? "council.dismissed" : "council.dropped"]), null), false, TickNo);
@@ -264,6 +265,7 @@ partial class Sim
         var seat = new Seat { Role = role, Id = chosen.Id, Since = Age, How = vote ? "elected" : Turnover == "life" ? "for life" : "appointed" };
         Council.Add(seat);
         CouncilFilled++;
+        Lived(chosen, $"Took a seat on the council as {SeatWord(role)} ({seat.How}).");
         if (droppedNow.Contains(chosen.Id)) CouncilReseated++;   // check: stays 0 (it was 1 in 2 of 30 soaks before 0.94.2)
         // A proud or ambitious dot-man who would have suited better takes it personally (appointed seats only).
         if (!vote && !eldest)

@@ -65,6 +65,9 @@ partial class Sim
         WeddingEndsFeud(a, b);   // friends across a feud, or a match the rule arranged
         AddBond(a, b, "friend", kind == "friends" ? 0.6 : 0.3, $"they married on day {DayNumber}");
         AddBond(b, a, "friend", kind == "friends" ? 0.6 : 0.3, $"they married on day {DayNumber}");
+        string wed = (church >= 0 ? " at the church" : "") + (kind == "friends" ? $", a friend since day {met!.Day}" : kind == "arranged" ? ", a match the rule arranged" : ", matched by a neighbour");
+        Lived(a, $"Married {CitizenName(b)}{wed}.");
+        Lived(b, $"Married {CitizenName(a)}{wed}.");
         MoveIn(a, b);
         Weddings = Math.Min(3, Weddings + 1);
         Nudge(kind == "arranged" ? 0.01 : 0.02, "a wedding");
@@ -97,7 +100,8 @@ partial class Sim
         if (ha < 0 || hb < 0 || ha == hb) return;
         int spareA = HomeCap(Built[ha]) - Residents(ha), spareB = HomeCap(Built[hb]) - Residents(hb);
         if (spareA <= 0 && spareB <= 0) return;
-        if (spareA >= spareB) b.H = ha; else a.H = hb;
+        if (spareA >= spareB) { b.H = ha; Lived(b, $"Moved in with {CitizenName(a)}, to {HomeWords(ha)}."); }
+        else { a.H = hb; Lived(a, $"Moved in with {CitizenName(b)}, to {HomeWords(hb)}."); }
     }
 
     // A baby is born to a married couple when there is one (else to any parent), in their home, of a parent's
@@ -117,6 +121,9 @@ partial class Sim
         Christen(w, Chance() < 0.5 || other.Last == "" ? parent.Last : other.Last);
         bornTo = SpouseOf(parent) == other ? $"{CitizenName(parent)} and {CitizenName(other)}" : "";
         w.Kid = TickNo + Round(DayMs / TickMs);
+        Lived(w, bornTo != "" ? $"Born to {bornTo}, in {HomeWords(HomeOf(w))}." : $"Born in {HomeWords(HomeOf(w))}.");
+        Lived(parent, $"A dotlet was born: {CitizenFirst(w)}.");
+        if (bornTo != "") Lived(other, $"A dotlet was born: {CitizenFirst(w)}.");
         Walkers.Add(w);
         int hr = HomeOf(w);
         w.At = hr;

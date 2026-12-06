@@ -79,7 +79,7 @@ The big window on the left. Its title is the town's name and size. Under the tit
 The circular arrow in the title bar starts a new region (see [[charter]]). Dotburg asks first and backs the old town up.
 
 ## The ledger
-Under the town window. Its title gives the day, the season and the weather. It shows the dot-men in town by colour, the buildings and what comes next, [[food]], the [[sisters|sister towns]] and a Troubles row. The button in its title bar rolls it up.
+Under the town window. Its title gives the day, the season and the weather. It shows the dot-men in town by colour, the buildings and what comes next, [[food]], the [[sisters|sister towns]] and a Troubles row. The button in its title bar rolls it up; a click on the title opens the [[overview|town overview]].
 
 ## The Messenger
 On the right, if the window is wide enough. It is the leader's own Messenger account. See [[messenger]].
@@ -96,7 +96,7 @@ Click a dot-man on the picture, or a building and then a name, to turn the Messe
 | M | Mute or unmute the sounds |
 | F | Full screen on or off |
 | F1 | Open this help |
-| Esc | Close this help, a menu or the new-region question, or go back from a dot-man's page to the contacts |
+| Esc | Close this help, a menu or the new-region question, or go back from a dot-man's page or the town overview to the contacts |
 | Backspace | Back, in this help |
 
 == clock | Time and saving | Getting started
@@ -481,7 +481,7 @@ Click a dot-man, or the building they are in, to see the truth about them: see [
 @info Tabs: General, Bonds, Health, and the life story under them
 @info Shows: The truth
 @cat Townsfolk, Interface
-@see dotmen, bonds, witness, hearsay
+@see dotmen, bonds, witness, hearsay, overview
 Click a dot-man on the picture and the Messenger becomes their page. Click a building to see who is in it or lives there, then click a name; if only one dot-man is there, their page opens at once. Nothing covers the town, so you can read about them and watch them at once, and clicking another dot-man turns the page to them. Contacts, at the top right, takes you back to the talk and counts the messages that came meanwhile; so does Back to contacts, or Esc. If the window is too narrow for the Messenger, the page opens in a window of its own. Nobody indoors shows on the picture, so at night a house is the way in.
 
 A dot-man's page is the one place where Dotburg tells you the truth. The tips, the crier and the contacts give what reaches the leader's seat (see [[hearsay]]); the page gives what is so. It still changes nothing: you look, you do not steer (see [[witness]]).
@@ -502,6 +502,33 @@ Under the tabs, written like a chat with the newest at the bottom: how they came
 Names on the page are links: click one and the page turns to that dot-man. Their own name is never a link. Someone who has died or left still has a short page, with their colour, their age and how they went, but their life story went with them. Dotlets born now remember their parents, so a page names who they are the child of and who their dotlets are.
 
 The dot-man you look at is ringed on the picture, or their building is outlined while they are indoors. Leave "Keep them ringed on the picture" ticked to keep following them after going back to the contacts; then click an empty spot on the picture to let them go.
+
+== overview | Town overview | The townsfolk
+@image shot:overview
+@caption The town overview in the Messenger
+@info Open: View > Town overview, or click the ledger's title
+@info Shows in: The Messenger
+@info Tabs: People, Food, Health, Relations
+@info Shows: The truth, over time
+@cat Townsfolk, Interface
+@see inspect, food, illness, mood
+Choose View > Town overview in the Messenger, or click the title of the ledger under the town, and the Messenger becomes the town's page. Like a dot-man's page (see [[inspect]]), it covers nothing: you can read it and watch the town at once. Contacts, Back to contacts or Esc take you back to the talk. If the window is too narrow for the Messenger, the page opens in a window of its own.
+
+The town writes down how it stands every quarter of a day, and the page charts what it has written. Rest the mouse on a chart to read the day under it. When the record grows long, the oldest part is kept more coarsely, so the whole life of the town stays on the chart. A town that became a sister keeps its own record; the new hamlet starts a fresh one. A town from before the record began starts its chart on the day it was first opened again.
+
+Like a dot-man's page, the overview tells the truth, not what reaches the leader (see [[hearsay]]), and it changes nothing (see [[witness]]).
+
+## People
+How many dot-men live in town and how many of them are dotlets, over time; how many were born, died, came to live here and left; and when the town was at its biggest and smallest.
+
+## Food
+How many days of [[food]] are in store, and how many dot-men are hungry, over time; the leanest day, the hungriest, and whether anyone has starved.
+
+## Health
+How many dot-men are sick in bed, and the deaths, split into [[illness]], hunger and everything else; any illness going round now.
+
+## Relations
+The townsfolk's [[mood]], and the friendships, grudges and [[feuds]] they hold, over time; the treasury; and how each [[sisters|sister town]] feels toward us.
 
 == traits | Traits | The townsfolk
 @info Groups: Heart, work, spirit, wildcard
@@ -1163,6 +1190,7 @@ Everyone types in their own hand, shaped by their traits: some neatly, some in l
 ## Menus
 - File > Work offline: see [[offline]].
 - File > Exit.
+- View > Town overview: see [[overview]].
 - View > Leaders: see [[roll]].
 - View > Dotburg Today: see [[today]].
 - Help > Dotburg Help: this wiki.

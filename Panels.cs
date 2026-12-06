@@ -443,6 +443,12 @@ public partial class Program
             float btn = title - 6;
             XpWindow(bg, lA, lB, title, $"Day {sim.DayNumber} - {sim.SeasonNow.Name} {sim.DayName()}, {sim.WxWord}{(sim.Festival ? ", festival" : "")}", false, btn + 4);
             if (CaptionButton(bg, Px(ltB.X - btn - 2, lA.Y + (Bd + title - btn) / 2), btn, ledgerOpen)) { ledgerOpen = !ledgerOpen; Play(ledgerOpen ? Sfx.Restore : Sfx.Minimize); RefitHeight(); }
+            // A click on the ledger's title opens the town overview in the Messenger (OverviewUi.cs).
+            if (!modal && ImGui.IsMouseHoveringRect(new Vector2(lA.X + Bd, lA.Y), new Vector2(ltB.X - btn - 6, ltB.Y), false))
+            {
+                Tip("Click for the town overview: people, food, health\nand relations over time, in the Messenger.");
+                if (ImGui.IsMouseClicked(ImGuiMouseButton.Left)) OpenOverview();
+            }
             if (ledgerOpen)
             {
                 float inX0 = lA.X + Bd + Pad, inX1 = lB.X - Bd - Pad, inY0 = ltB.Y + Pad, inY1 = lB.Y - Bd - Pad;

@@ -61,6 +61,7 @@ public partial class Program
             () => SetOffline(h), Check: offlineHours == h)).ToArray();
         MenuRow[] ViewRows() => new MenuRow[]
         {
+            new("Town overview", OpenOverview),
             new($"Leaders of {sim.Name}", OpenLeaders),
             new("Dotburg Today", () => { todayOpen = true; listTop = true; }),
         };
@@ -84,8 +85,9 @@ public partial class Program
             TestInspect();
             if (pickRank >= 0) PickBox();
             if (inspectOpen && !msnShown) InspectBox();   // no room for the Messenger: the page in a window of its own
+            if (overviewOpen && !msnShown) OverviewBox();   // the same for the town overview (OverviewUi.cs)
             if (helpOpen) HelpBox();
-            modal = askRestart || menuOpen != 0 || aboutOpen || helpOpen || todayOpen || leadersOpen || (inspectOpen && !msnShown) || pickRank >= 0;
+            modal = askRestart || menuOpen != 0 || aboutOpen || helpOpen || todayOpen || leadersOpen || ((inspectOpen || overviewOpen) && !msnShown) || pickRank >= 0;
         }
 
         // The open drop-down. A see-through window under it catches the mouse; a click anywhere off the menus,

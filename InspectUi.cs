@@ -31,6 +31,7 @@ public partial class Program
             inspectId = ringId = w.Id;
             inspectName = sim.DotName(w);
             inspectOpen = true;
+            overviewOpen = false;
             inspectTab = 0;
             pickRank = -1;
             listTop = storyToEnd = true;
@@ -44,6 +45,7 @@ public partial class Program
             inspectId = id;
             inspectName = m.N;
             inspectOpen = true;
+            overviewOpen = false;
             inspectTab = 0;
             listTop = storyToEnd = true;
         }
@@ -59,6 +61,7 @@ public partial class Program
         // --inspect N, --inspect-tab T, --pick R: open the page on the first frame, for screenshots.
         void TestInspect()
         {
+            if (testOverview >= 0) { OpenOverview(); overviewTab = Math.Min(testOverview, OverviewTabs.Length - 1); testOverview = -1; }
             if (testPick >= 0 && testPick < sim.Built.Count) { pickRank = testPick; testPick = -1; }
             if (testGone && sim.Dead.Count > 0) { OpenInspectId(sim.Dead[^1].I); testGone = false; return; }
             if (testInspect < 0) return;
@@ -210,59 +213,20 @@ public partial class Program
             bool back = live && Raylib.IsKeyPressed(KeyboardKey.Escape);
 
             // Who they are, where the leader sits: their colour, name and doing, age and colour; Contacts on the right.
-            float pic = MathF.Max(48, line * 2 + 12);
-            Pane(dl, new Vector2(x0, y), new Vector2(x0 + pic, y + pic), sk, Paper, 4);
-            float sq = MathF.Floor((pic - 12) / 1.25f);
-            if (w != null) DotSwatch(dl, Px(x0 + (pic - sq) / 2, y + 6), sq, w);
-            else if (mem != null) DotSwatch(dl, Px(x0 + (pic - sq) / 2, y + 6), sq, mem.C, false);
-            string cl = "Contacts", n = unread.ToString();
-            float bh = line + 10, badge = unread > 0 ? ImGui.CalcTextSize(n).X + 10 : 0;
-            float bw = 20 + ImGui.CalcTextSize(cl).X + (unread > 0 ? 6 + badge : 0) + 10;
-            var ba = Px(x1 - bw, y + (pic - bh) / 2);
-            if (GlossButton(dl, ba, ba + new Vector2(bw, bh), "", sk, live)) back = true;
-            float cx = ba.X + 10, cy = ba.Y + bh / 2;
-            dl.AddLine(new Vector2(cx + 3, cy - 4), new Vector2(cx - 1, cy), U(Navy), 1.8f);
-            dl.AddLine(new Vector2(cx - 1, cy), new Vector2(cx + 3, cy + 4), U(Navy), 1.8f);
-            dl.AddText(Px(cx + 10, cy - line / 2), U(Ink), cl);
-            if (unread > 0)
+            y = PageTop(dl, x0, x1, y, sk, live, (pdl, at, sq) =>
             {
-                var qa = Px(cx + 16 + ImGui.CalcTextSize(cl).X, cy - line / 2);
-                dl.AddRectFilled(qa, qa + new Vector2(badge, line), U(0xd9531e), line / 2);
-                dl.AddText(Px(qa.X + 5, qa.Y), U(Hi), n);
-            }
-            if (live && ImGui.IsMouseHoveringRect(ba, ba + new Vector2(bw, bh), false))
-                Tip(unread > 0 ? $"Back to the contacts: {unread} new message{(unread == 1 ? "" : "s")} waiting." : "Back to the contacts and the talk.");
-            float tx = x0 + pic + 8;
-            dl.PushClipRect(new Vector2(tx, y), new Vector2(ba.X - 6, y + pic), true);
-            BoldText(dl, Px(tx, y + 2), sk.Text, name);
-            if (w != null) dl.AddText(Px(tx + BoldW(name) + 6, y + 2), U(sk.Dim), $"({sim.DoingWords(w)})");
-            Rich(dl, new Vector2(tx, y + line + 6), 0, w != null ? sim.DotSubtitle(w) : mem != null ? mem.H : $"No longer in {sim.Name}", sk.Motto);
-            dl.PopClipRect();
-            y += pic + Gap;
+                if (w != null) DotSwatch(pdl, at, sq, w);
+                else if (mem != null) DotSwatch(pdl, at, sq, mem.C, false);
+            }, name, w != null ? $"({sim.DoingWords(w)})" : "", w != null ? sim.DotSubtitle(w) : mem != null ? mem.H : $"No longer in {sim.Name}", ref back);
 
             // The split: the tabbed facts take a little under half, the life story the rest, the bottom row its line.
-            float boxH = line + 22;
+            float boxH = line + 22, bh = line + 10;
             float avail = bottom - Pad - boxH - Gap - y;
             float tabH = line + 8;
             float factsH = MathF.Floor(MathF.Max(tabH + line * 6, avail * 0.46f));
 
-            // General, Bonds and Health, as XP drew tabs: the chosen one forward with an orange top edge.
-            float tabX = x0 + 4;
-            for (int i = 0; i < InspectTabs.Length; i++)
-            {
-                bool on = i == inspectTab;
-                float tw = ImGui.CalcTextSize(InspectTabs[i]).X + 20;
-                var ta = Px(tabX, y + (on ? 0 : 2));
-                var tb = Px(tabX + tw, y + tabH + (on ? 1 : 0));
-                bool hot = live && ImGui.IsMouseHoveringRect(ta, tb, false);
-                if (on) dl.AddRectFilled(ta, tb, U(Paper));
-                else Grad(dl, ta, tb, 0xffffff, 0xecebe5);
-                dl.AddRect(ta, tb + new Vector2(0, on ? 0 : 1), U(sk.Edge));
-                if (on || hot) dl.AddRectFilled(ta, Px(tb.X, ta.Y + 3), U(on ? 0xffc83c : 0xf8b330));
-                dl.AddText(Px(tabX + 10, y + (on ? 4 : 5)), U(Ink), InspectTabs[i]);
-                if (hot && ImGui.IsMouseClicked(ImGuiMouseButton.Left) && !on) { inspectTab = i; listTop = true; }
-                tabX += tw + 1;
-            }
+            // General, Bonds and Health, as XP drew tabs.
+            PageTabs(dl, x0, y, InspectTabs, ref inspectTab, sk, live);
             var pa = Px(x0, y + tabH);
             var pb = Px(x1, y + factsH);
             Pane(dl, pa, pb, sk, Paper, 3);
@@ -330,6 +294,65 @@ public partial class Program
             if (back) CloseInspect();
             if (w == null) return $"{inspectName} is no longer in {sim.Name}.";
             return $"Looking at {name}." + (unread > 0 ? $" {unread} new message{(unread == 1 ? "" : "s")} in Contacts." : "");
+        }
+
+        // The top strip of a page in the Messenger, where the leader sits: a framed picture (drawn by pic at its
+        // spot and size), a bold name with dim words after it, a line under it, and the Contacts button with the
+        // unread count on the right. Sets back when Contacts is clicked; returns the y below the strip.
+        float PageTop(ImDrawListPtr dl, float x0, float x1, float y, MsnScheme sk, bool live, Action<ImDrawListPtr, Vector2, float> pic,
+            string name, string after, string sub, ref bool back)
+        {
+            float line = ImGui.GetTextLineHeight();
+            int unread = Contacts().Sum(r => r.Unread);
+            float ps = MathF.Max(48, line * 2 + 12);
+            Pane(dl, new Vector2(x0, y), new Vector2(x0 + ps, y + ps), sk, Paper, 4);
+            float sq = MathF.Floor((ps - 12) / 1.25f);
+            pic(dl, Px(x0 + (ps - sq) / 2, y + 6), sq);
+            string cl = "Contacts", n = unread.ToString();
+            float bh = line + 10, badge = unread > 0 ? ImGui.CalcTextSize(n).X + 10 : 0;
+            float bw = 20 + ImGui.CalcTextSize(cl).X + (unread > 0 ? 6 + badge : 0) + 10;
+            var ba = Px(x1 - bw, y + (ps - bh) / 2);
+            if (GlossButton(dl, ba, ba + new Vector2(bw, bh), "", sk, live)) back = true;
+            float cx = ba.X + 10, cy = ba.Y + bh / 2;
+            dl.AddLine(new Vector2(cx + 3, cy - 4), new Vector2(cx - 1, cy), U(Navy), 1.8f);
+            dl.AddLine(new Vector2(cx - 1, cy), new Vector2(cx + 3, cy + 4), U(Navy), 1.8f);
+            dl.AddText(Px(cx + 10, cy - line / 2), U(Ink), cl);
+            if (unread > 0)
+            {
+                var qa = Px(cx + 16 + ImGui.CalcTextSize(cl).X, cy - line / 2);
+                dl.AddRectFilled(qa, qa + new Vector2(badge, line), U(0xd9531e), line / 2);
+                dl.AddText(Px(qa.X + 5, qa.Y), U(Hi), n);
+            }
+            if (live && ImGui.IsMouseHoveringRect(ba, ba + new Vector2(bw, bh), false))
+                Tip(unread > 0 ? $"Back to the contacts: {unread} new message{(unread == 1 ? "" : "s")} waiting." : "Back to the contacts and the talk.");
+            float tx = x0 + ps + 8;
+            dl.PushClipRect(new Vector2(tx, y), new Vector2(ba.X - 6, y + ps), true);
+            BoldText(dl, Px(tx, y + 2), sk.Text, name);
+            if (after != "") dl.AddText(Px(tx + BoldW(name) + 6, y + 2), U(sk.Dim), after);
+            Rich(dl, new Vector2(tx, y + line + 6), 0, sub, sk.Motto);
+            dl.PopClipRect();
+            return y + ps + Gap;
+        }
+
+        // A row of XP tabs from x0 at y: the chosen one forward with an orange top edge; a click picks another.
+        void PageTabs(ImDrawListPtr dl, float x0, float y, string[] tabs, ref int tab, MsnScheme sk, bool live)
+        {
+            float tabH = ImGui.GetTextLineHeight() + 8, tabX = x0 + 4;
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                bool on = i == tab;
+                float tw = ImGui.CalcTextSize(tabs[i]).X + 20;
+                var ta = Px(tabX, y + (on ? 0 : 2));
+                var tb = Px(tabX + tw, y + tabH + (on ? 1 : 0));
+                bool hot = live && ImGui.IsMouseHoveringRect(ta, tb, false);
+                if (on) dl.AddRectFilled(ta, tb, U(Paper));
+                else Grad(dl, ta, tb, 0xffffff, 0xecebe5);
+                dl.AddRect(ta, tb + new Vector2(0, on ? 0 : 1), U(sk.Edge));
+                if (on || hot) dl.AddRectFilled(ta, Px(tb.X, ta.Y + 3), U(on ? 0xffc83c : 0xf8b330));
+                dl.AddText(Px(tabX + 10, y + (on ? 4 : 5)), U(Ink), tabs[i]);
+                if (hot && ImGui.IsMouseClicked(ImGuiMouseButton.Left) && !on) { tab = i; listTop = true; }
+                tabX += tw + 1;
+            }
         }
 
         // An XP tick box with its label, clipped at right; true when clicked.

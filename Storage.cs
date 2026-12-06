@@ -127,6 +127,7 @@ static class Storage
         public int PalLeader { get; set; }             // 0.69: whose personal contacts the saved pal chats are
         public int PrevLeader { get; set; }
         public List<Feud>? Feuds { get; set; }         // 0.85: feuds between families; null in older saves
+        public List<Tally>? Tallies { get; set; }     // 0.97: the town's record (History.cs); null in older saves
         public List<Memory>? Dead { get; set; }        // 0.96.2: the remembered gone (Story.cs); null in older saves
         public List<Seat>? Council { get; set; }       // 0.88: the council seats; null in older saves
         public string MotherTown { get; set; } = "";   // 0.90: the town our settlers came from; "" in older saves
@@ -164,6 +165,7 @@ static class Storage
                 Food = FoodOf(s),
                 Feuds = s.Feuds.Count > 0 ? s.Feuds : null,
                 Dead = s.Dead.Count > 0 ? s.Dead : null,
+                Tallies = s.Tallies.Count > 0 ? s.Tallies : null,
                 Council = s.Council.Count > 0 ? s.Council.ToList() : null,
                 Keepers = s.Keepers.Count > 0 ? new Dictionary<string, int>(s.Keepers) : null,
                 MotherTown = s.MotherTown,
@@ -290,6 +292,7 @@ static class Storage
             s.RestoreRuins((d.Ruins ?? new()).Select(x => (x.R, x.Was, x.In)));
             s.RestoreFeuds(d.Feuds);
             s.Dead = d.Dead ?? new();
+            s.RestoreTallies(d.Tallies);
             s.RestoreCouncil(d.Council);
             s.RestoreKeepers(d.Keepers);
             s.MotherTown = d.MotherTown ?? "";

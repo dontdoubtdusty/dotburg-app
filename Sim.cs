@@ -284,7 +284,7 @@ partial class Sim
         }
         double d = Daylight();
         foreach (var w in Walkers) StepWalker(w, d);
-        if (Walkers.Any(w => w.Gone)) { foreach (var w in Walkers) if (w.Gone) Remember(w); Walkers.RemoveAll(w => w.Gone); }
+        if (Walkers.Any(w => w.Gone)) { foreach (var w in Walkers) if (w.Gone) { Remember(w); CountGone(w); } Walkers.RemoveAll(w => w.Gone); }
         StepWorks();
         StepLife(d, dtMs);
         StepFires(dtMs);
@@ -301,6 +301,7 @@ partial class Sim
         if (TickNo % 27 == 13) StepHearsay();   // what reaches the leader (Hearsay.cs), also every 3 s or so
         if (TickNo % 27 == 20) StepCouncil();   // who sits on the council (Council.cs)
         if (TickNo % 27 == 22) StepKeepers();   // who keeps the shops and who stirs trouble (Notables.cs)
+        StepTally();   // the town's record for the overview page (History.cs)
         double p = Phase;
         if (lastPhase >= 0 && lastPhase < 0.25 && p >= 0.25) Say($"Day {DayNumber} dawns over {Name}.");
         lastPhase = p;

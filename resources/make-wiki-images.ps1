@@ -1,5 +1,5 @@
 # Makes the wiki's screenshots (resources/wiki-images/*.png) by running the game with its test flags.
-# Each picture is the bare town at 8x (--pic), except "window" and "inspect", which are the whole window.
+# Each picture is the bare town at 8x (--pic), except "window", "inspect" and "overview", which are the whole window.
 # Run after `dotnet build -c Release` whenever the look of the town changes:  powershell -File make-wiki-images.ps1
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
@@ -29,6 +29,7 @@ $shots = [ordered]@{
     hero     = '--units 150 --event hero'
     window   = '--units 200 --chat'
     inspect  = '--units 200 --ticks 4000 --seed 3 --inspect 7'
+    overview = '--units 200 --ticks 20000 --seed 3 --overview 3'
 }
 
 # Runs one scene and keeps the picture it made.
@@ -36,6 +37,6 @@ foreach ($name in $shots.Keys) {
     $shot = Join-Path $tmp "$name.png"
     $flags = "--fresh --shot `"$shot`" --pic " + $shots[$name]
     Start-Process -FilePath $exe -ArgumentList $flags -WorkingDirectory (Split-Path $exe) -Wait -WindowStyle Hidden
-    $src = if ($name -in 'window', 'inspect') { $shot } else { Join-Path $tmp "$name-pic.png" }
+    $src = if ($name -in 'window', 'inspect', 'overview') { $shot } else { Join-Path $tmp "$name-pic.png" }
     if (Test-Path $src) { Copy-Item $src (Join-Path $out "$name.png") -Force; "made $name" } else { "FAILED $name" }
 }

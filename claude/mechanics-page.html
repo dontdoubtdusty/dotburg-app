@@ -12,7 +12,7 @@
   "accent": { "light": "#3a63b8", "dark": "#8fb0f0" },
   "about": "Mechanic Intersectionality Tool data for Dotburg. Hand-kept: add a mechanic, link or idea here, then reopen the local page (claude/mechanics-page.html; not published). A link means the player can SEE mechanic 'from' change mechanic 'to' (code links with no visible effect do not count). Direct effects only. Levels: 1 flavor (a cosmetic touch), 2 nudge (changes odds or choices), 3 drives (B depends on A). Ideas are proposed links, not built. Summaries checked against claude/systems.md on Nov 13 (0.77): stale trait and age wording fixed. Links are hand-kept per feature and not yet verified line by line against the code. Every idea must pass the two questions in vision.md (The player): could the leader know it, and does it give the player a lever?",
   "updated": "2026-12-05",
-  "version": "0.96.0",
+  "version": "0.97.0",
   "levels": [
     { "level": 0, "name": "None", "percent": 0 },
     { "level": 1, "name": "Flavor", "percent": 33 },
@@ -30,6 +30,7 @@
     { "id": "growth", "name": "Growth", "group": "town", "summary": "Own clock gives one unit per 20 s; units become newcomers, buildings, upgrades and tiers up to City." },
     { "id": "construction", "name": "Construction", "group": "town", "summary": "Scaffolding over a lot while something is built or upgraded (0.86): free grown-ups walk to the site and it advances only while they are there; at most 4 sites, then growth waits." },
     { "id": "inspect", "name": "Inspect and life story", "group": "town", "summary": "0.95: click a dot-man (or a building, then a name) to see the truth about them, not hearsay; display only. 0.96: the Messenger becomes their page (General, Bonds and Health tabs, the life story as a chat under them, a Contacts button counting new messages), so the town stays in view; a modal window only when the Messenger does not fit. The life story is saved per dot-man: arrival or birth, growing up, weddings, dotlets, illness, moves, seats, arrest, hunger, new friends and grudges (newest 16, the first kept). The inspected dot-man is ringed on the picture." },
+    { "id": "overview", "name": "Town overview and record", "group": "town", "summary": "0.97: View > Town overview (or a click on the ledger's title) turns the Messenger into the town's page: People, Food, Health and Relations tabs, each a chart of the town's record over time with true numbers under it; display only, the ledger and tips stay hearsay. The record is a saved sample every quarter day (headcount, born, died by cause, came, left, food, hungry, sick, mood, bonds, feuds, gold, sisters' regard), thinned in pairs past 120 days so the town's whole life stays; a charter starts a fresh one." },
     { "id": "walkers", "name": "Dot-men", "group": "town", "summary": "Homes, visits, night owls, stable ids and habits; the people the rest acts on." },
     { "id": "crier", "name": "Crier and chronicle", "group": "town", "summary": "The news, as toasts over the town picture (0.52; the crier box is gone), and the file of major events. 0.86: every call is also kept in a Town crier bot chat beside the Chronicle (last 600, saved). 0.93: after a Work offline catch-up a Dotburg Today window sums up the time away (the leaders in it, then the major lines)." },
     { "id": "daynight", "name": "Day and night", "group": "world", "summary": "Six-minute day: lights, sleep, curfew hours, the clock politics and events roll on." },
@@ -301,7 +302,15 @@
     { "from": "food", "to": "inspect", "level": 1, "why": "0.95: the Health tab shows the belly and the pantry at home; a whole day without food is a life-story line." },
     { "from": "council", "to": "inspect", "level": 1, "why": "0.95: a seat shows under Work; taking it, losing it and being dismissed are life-story lines." },
     { "from": "leader", "to": "inspect", "level": 1, "why": "0.95: becoming leader (and how) and leaving office are life-story lines; a leader's Health tab carries their chart." },
-    { "from": "feuds", "to": "inspect", "level": 1, "why": "0.95: the Bonds tab shows any feud their family is in." }
+    { "from": "feuds", "to": "inspect", "level": 1, "why": "0.95: the Bonds tab shows any feud their family is in." },
+    { "from": "walkers", "to": "overview", "level": 3, "why": "0.97: the People tab charts the headcount and dotlets and counts who was born, died, came and left." },
+    { "from": "food", "to": "overview", "level": 1, "why": "0.97: the Food tab charts days of food in store and the hungry; the leanest and hungriest days; who starved." },
+    { "from": "illness", "to": "overview", "level": 1, "why": "0.97: the Health tab charts the sick in bed and deaths of illness, hunger and the rest; the illness going round." },
+    { "from": "mood", "to": "overview", "level": 1, "why": "0.97: the Relations tab charts the true mood, beside the leader's hearsay bar." },
+    { "from": "bonds", "to": "overview", "level": 1, "why": "0.97: the Relations tab charts friendships and grudges across the town." },
+    { "from": "feuds", "to": "overview", "level": 1, "why": "0.97: the Relations tab charts feuds between families." },
+    { "from": "sisters", "to": "overview", "level": 1, "why": "0.97: the Relations tab gives each sister's true attitude and regard; the record keeps their average." },
+    { "from": "treasury", "to": "overview", "level": 1, "why": "0.97: the Relations tab gives the gold in the treasury; the record keeps it." }
   ],
   "ideas": [
     { "from": "chronicler", "to": "inspect", "level": 1, "fits": "Weblegends study (2026-12-05), parked with the realm; step 4 of linked dot-man pages (steps 1 to 3 are in the inspect hone)", "idea": "Shared events: a wedding, feud, reign or death written once with the ids of everyone who took part, shown on each of their pages and linked from the chronicle (weblegends lists every event a figure took part in, in any role). Groundwork for the generated world history the owner wants with the realm (vision.md, A larger world, item 4)." },
@@ -363,7 +372,7 @@
     { "id": "crier", "why": "The crier is a mirror of what happened, not a mechanic that acts." },
     { "id": "messenger", "why": "Read only for good (0.77, vision: The player): the player witnesses and never steers, so no reply buttons. It reads the town and never changes it (its own random generator)." }
   ],
-  "areasUpdated": "2026-12-04",
+  "areasUpdated": "2026-12-05",
   "areasNote": "Weakest that matter now: the picture carrying the depth (house signs and the rest of the picture pass, with the bigger town); then ask the owner whether ambient sound belongs in a glance-at app.",
   "areas": [
     { "area": "core-loop", "status": "good", "source": "docs", "notes": "Glance at the town, read the Messenger, come back later to Dotburg Today. Clear, and the owner watches it in use." },
@@ -377,7 +386,7 @@
     { "area": "story", "status": "good", "source": "docs", "notes": "Hearsay, the council, the chronicle, Voices. Voices is partly built (`voices-vision.md`)." },
     { "area": "art", "status": "good", "source": "docs", "notes": "Windows XP Luna, the MSN 7 skin, a pixel town, deliberately uneven 2005 photos. 0.94.4: dot-men read better (half-black shadow under each dot). The picture shows little of the depth yet (sickness, deaths, births, hunger are invisible; every house alike); the picture pass is in the plan, step 5." },
     { "area": "sound", "status": "rough", "source": "docs", "notes": "Messenger sounds only (the sign-in sound has no file yet). No ambient town sound and no music. Undecided whether it wants either." },
-    { "area": "ux", "status": "good", "source": "docs", "notes": "Hearsay tooltips, the in-app Help and wiki, a window that fits its panels. 0.95: click a dot-man or a building for their Properties (the truth, four tabs). Open hone items: gold toast strength, loud commune speaker toasts." },
+    { "area": "ux", "status": "good", "source": "docs", "notes": "Hearsay tooltips, the in-app Help and wiki, a window that fits its panels. 0.95: click a dot-man or a building for their Properties (the truth, four tabs). Open hone items: gold toast strength, loud commune speaker toasts. 0.97: a town overview page in the Messenger charts the town over time." },
     { "area": "tech", "status": "good", "source": "docs", "notes": "Saves every 30 s, frame rate by attention, auto-updates built. Bug and health session done 2026-12-04 (0.94.3): no crashes in stress soaks or old saves, 0 warnings, bench unchanged; the start-up tick spike is first-call JIT. No release published yet." },
     { "area": "identity", "status": "good", "source": "docs", "notes": "A witness, not a ruler, with the news arriving as MSN chats from people who flatter, lie or arrive late." }
   ]

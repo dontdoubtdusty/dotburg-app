@@ -129,6 +129,7 @@ partial class Sim
         Lived(parent, $"A dotlet was born: {LinkFirst(w)}.");
         if (bornTo != "") Lived(other, $"A dotlet was born: {LinkFirst(w)}.");
         Walkers.Add(w);
+        CountBirth();
         int hr = HomeOf(w);
         w.At = hr;
         (w.X, w.Y) = hr >= 0 ? DoorOf(hr) : Entrance();

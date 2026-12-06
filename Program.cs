@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.96.2";
+    const string Version = "Dotburg 0.97.0";
 
     [STAThread]
     static void Main(string[] args)
@@ -53,6 +53,7 @@ public partial class Program
         Vector2? testMouse;            // --hover: pretend the mouse is here (screenshot tests)
         int testHover = -1;
         int testInspect = -1, testTab, testPick = -1;   // --inspect, --inspect-tab, --pick (InspectUi.cs)
+        int testOverview = -1;                          // --overview T: open the town overview on tab T (OverviewUi.cs)
         bool testGone;                                  // --inspect-gone: the newest remembered page (InspectUi.cs)
         bool showHealthTip;          // --hurt: show the leader's health chart in the screenshot
         bool showFoodTip;            // --food-tip: show the ledger's food tooltip in the screenshot
@@ -145,6 +146,7 @@ public partial class Program
                 else if (args[i] == "--help" && i + 1 < args.Length) OpenHelp(args[++i]);   // screenshot a help page (HelpUi.cs)
                 else if (args[i] == "--menu" && i + 1 < args.Length) { string m = args[++i]; menuOpen = m == "help" ? 3 : m == "view" ? 2 : m == "about" ? 0 : 1; subOpen = m == "offline"; aboutOpen = m == "about"; }   // screenshot an open menu (Menus.cs)
                 else if (args[i] == "--leaders") leadersOpen = true;   // screenshot View > Leaders (TodayUi.cs)
+                else if (args[i] == "--overview" && i + 1 < args.Length) testOverview = int.Parse(args[++i]);   // screenshot the town overview on this tab (0 People to 3 Relations)
                 else if (args[i] == "--inspect" && i + 1 < args.Length) testInspect = int.Parse(args[++i]);   // screenshot the Nth townsman's page (InspectUi.cs)
                 else if (args[i] == "--inspect-tab" && i + 1 < args.Length) testTab = int.Parse(args[++i]);   // ...on this tab (0 General to 2 Health; -1 closed, ring kept)
                 else if (args[i] == "--inspect-gone") testGone = true;   // screenshot the short page of the last townsman to go
@@ -358,7 +360,7 @@ public partial class Program
                 string.Join("\n", sim.SayLog!.Where(l => Illness.Any(k => l.Contains(k)))) +
                 $"\n--- sister rulers ---\n{sim.SayLog!.Count(Sim.RulerDeathLine)} ruler deaths in {ticks * Sim.TickMs / Sim.DayMs:F0} days\n" +
                 string.Join("\n", sim.SayLog!.Where(Sim.RulerDeathLine).Take(30)));
-            File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "soak.txt"), $"\n--- hearsay ---\n{sim.HearsayLine()}\n--- leaders ---\n{sim.ReignsLine()}\n--- council ---\n{sim.CouncilLine()}\n--- notables ---\n{sim.KeepersLine()}\n--- life stories ---\n{sim.StoriesLine()}\n{string.Join("\n", sim.SayLog!.Where(l => l.Contains("council") || l.Contains("elders of")).TakeLast(25))}\n");
+            File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "soak.txt"), $"\n--- hearsay ---\n{sim.HearsayLine()}\n--- leaders ---\n{sim.ReignsLine()}\n--- council ---\n{sim.CouncilLine()}\n--- notables ---\n{sim.KeepersLine()}\n--- life stories ---\n{sim.StoriesLine()}\n--- town record ---\n{sim.TalliesLine()}\n{string.Join("\n", sim.SayLog!.Where(l => l.Contains("council") || l.Contains("elders of")).TakeLast(25))}\n");
             // How chatty the Messenger is: lines per town day over the last 10 days, by kind of chat, and a sample.
             double days = Math.Min(10, Math.Max(1, sim.Age / Sim.DayMs));
             var kinds = sim.Convos.GroupBy(c => c.Kind).Select(g =>

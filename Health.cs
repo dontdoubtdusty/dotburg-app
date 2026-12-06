@@ -187,11 +187,17 @@ partial class Sim
         }
         var fatal = hits.FirstOrDefault(h => h.Sev >= 1 && PartOf(h.Part).Vital);
         if (fatal != null)
+        {
+            LastKillEnd = KillWord(hits, weapon, true);
             return ($"{t} is assassinated{(by != null ? " by " + by : "")}: {HowLine(fatal)}.", true);
+        }
         // Blood lost before anyone can tend the wounds: too much, and the leader dies where they fell.
         double lost = hits.Sum(h => h.Sev * HurtOf(h.Kind)!.Bleed * PartOf(h.Part).Bleed * (h.TendAt - Age) / DayMs);
         if (b.Blood - lost <= 0)
+        {
+            LastKillEnd = KillWord(hits, weapon, false);
             return ($"{t} is assassinated{(by != null ? " by " + by : "")}: {HowList(hits)}, and bleeds to death before help comes.", true);
+        }
         lw.Until = TickNo;
         return weapon == "poison"
             ? ($"{by ?? "An assassin"} poisons {t}. The physician is sent for.", false)
@@ -353,6 +359,7 @@ partial class Sim
             ? $", {DaysWord((Age - killer.Since) / DayMs)} after {killer.Why}" : "";
         string full = $"{cause}{after}{also}";
         Bodies.Remove(b);
+        w.End = EndOfDeath($"of {cause}");   // for the remembered and the town record (0.97.1: leaders read "Went while Mayor", former leaders "Left")
         if (w.Lead)
         {
             bool murdered = killer?.Why == "an attempt on their life";
@@ -496,6 +503,17 @@ partial class Sim
         if (b.Attacks > 0) l.Add(b.Attacks == 1 ? "Has survived a heart attack." : $"Has survived {b.Attacks} heart attacks.");
         if (l.Count == 1) l.Add("Nothing troubles them.");
         return l;
+    }
+
+    // How a leader killed on the spot is remembered (owner's words, 2026-12-06): annihilated (two or more blows that
+    // would each have killed, or a club to the head), taken down (an evil leader: cruel, spiteful or vengeful by their own
+    // traits, whatever the rule, 0.97.3), done in (bled to death before help came), taken out (one clean killing blow). "by" follows.
+    public string LastKillEnd = "";
+    string KillWord(List<Cond> hits, string weapon, bool clean)
+    {
+        if (hits.Count(h => h.Sev >= 1 && PartOf(h.Part).Vital) >= 2 || weapon == "club" && hits.Any(h => h.Part == "head" && h.Sev >= 1)) return "Annihilated";
+        if (HasTrait("cruel") || HasTrait("spiteful") || HasTrait("vengeful")) return "Taken down";
+        return clean ? "Taken out" : "Done in";
     }
 
     // ---------- tests ----------

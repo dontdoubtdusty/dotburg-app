@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.97.0";
+    const string Version = "Dotburg 0.97.3";
 
     [STAThread]
     static void Main(string[] args)
@@ -154,6 +154,8 @@ public partial class Program
                 else if (args[i] == "--truth") Sim.Truth = true;   // tips show the real numbers, not hearsay (Hearsay.cs)
                 else if (args[i] == "--dread") Sim.ForceDread = 0.8;   // every leader feared (Hearsay.cs), to measure the feared band
             }
+            // --seed N with --soak: the same town (or the same run on from a save) every time, so a fix can be compared before and after (0.97.1).
+            { int sa = Array.IndexOf(args, "--seed"); if (soak > 0 && sa >= 0 && sa + 1 < args.Length) sim = new Sim(int.Parse(args[sa + 1])); }
             soakFromSave = args.Contains("--from-save");
             if (soak > 0) { Soak(soak, preUnits); SoakTraits(); if (args.Contains("--ill")) SoakIllness(preUnits > 0 ? preUnits : 150); if (args.Contains("--fires")) SoakFires(preUnits > 0 ? preUnits : 150); if (args.Contains("--wars")) SoakWars(preUnits > 0 ? preUnits : 1500, soak); if (args.Contains("--health")) SoakHealth(preUnits > 0 ? preUnits : 1500, soak); if (args.Contains("--food")) SoakFood(soak); if (args.Contains("--rules")) SoakRules(150); if (args.Contains("--events")) SoakEvents(preUnits > 0 ? preUnits : 400, soak); return; }
             bool testing = shot != null || bench > 0;   // screenshot and bench runs never touch the saved town
@@ -353,14 +355,14 @@ public partial class Program
             File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "soak.txt"),
                 $"rule {sim.G.Name}, {sim.LeaderTitle}, mood {sim.Mood:F2}; weather {sim.WxWord}; {ticks} ticks = {sim.Age / Sim.DayMs:F1} days: {sim.Name}, {Sim.TierNames[sim.Tier - 1]}, {sim.Walkers.Count} dot-men, {sim.Built.Count} buildings, pool {sim.Pool:F1}, founded {sim.Founded}, gold {sim.Gold:F0}\n" +
                 $"land: {string.Join(", ", sim.Land.Select(l => $"{Sim.LandKinds[l.K]} ({l.Tx},{l.Ty})"))}; {string.Join(", ", sim.LandTally.Select(t => $"{t.Key} {t.Value}"))}\n" +
-                $"builders: {sim.SitesDone} sites finished, {(sim.SiteTicks == 0 ? 0 : 100.0 * sim.IdleSiteTicks / sim.SiteTicks):F0}% of site time idle, avg {(sim.SitesDone == 0 ? 0 : sim.SiteTicks * Sim.TickMs / 1000.0 / sim.SitesDone):F0} s a site open, {sim.GrowWaits} growth steps held back; {sim.SayLog!.Count(l => l.Contains("fall from the scaffolding"))} scaffold falls\n" +
+                $"builders: {sim.SitesDone} sites finished, {(sim.SiteTicks == 0 ? 0 : 100.0 * sim.IdleSiteTicks / sim.SiteTicks):F0}% of site time idle, avg {(sim.SitesDone == 0 ? 0 : sim.SiteTicks * Sim.TickMs / 1000.0 / sim.SitesDone):F0} s a site open, {sim.GrowWaits} growth steps held back; newcomers let in short of food {sim.ShortSettlers} (should be 0); {sim.SayLog!.Count(l => l.Contains("fall from the scaffolding"))} scaffold falls\n" +
                 string.Join("\n", sim.Sisters.Select(s => $"sister {s.Name} {s.Total}/{s.Cap} {s.Gov} rel {sim.RelOf(s):F2} gold {sim.GoldOf(s):F0}")) + "\n" +
                 string.Join("\n", sim.ChronicleQueue.Take(40)) + "\n--- region lines ---\n" +
                 string.Join("\n", sim.SayLog!.Where(l => Regions.Any(k => l.Contains(k))).Take(120)) + "\n--- illness and leaders ---\n" +
                 string.Join("\n", sim.SayLog!.Where(l => Illness.Any(k => l.Contains(k)))) +
                 $"\n--- sister rulers ---\n{sim.SayLog!.Count(Sim.RulerDeathLine)} ruler deaths in {ticks * Sim.TickMs / Sim.DayMs:F0} days\n" +
                 string.Join("\n", sim.SayLog!.Where(Sim.RulerDeathLine).Take(30)));
-            File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "soak.txt"), $"\n--- hearsay ---\n{sim.HearsayLine()}\n--- leaders ---\n{sim.ReignsLine()}\n--- council ---\n{sim.CouncilLine()}\n--- notables ---\n{sim.KeepersLine()}\n--- life stories ---\n{sim.StoriesLine()}\n--- town record ---\n{sim.TalliesLine()}\n{string.Join("\n", sim.SayLog!.Where(l => l.Contains("council") || l.Contains("elders of")).TakeLast(25))}\n");
+            File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "soak.txt"), $"\n--- hearsay ---\n{sim.HearsayLine()}\n--- leaders ---\n{sim.ReignsLine()}\n--- council ---\n{sim.CouncilLine()}\n--- notables ---\n{sim.KeepersLine()}\n--- life stories ---\n{sim.StoriesLine()}\nremembered endings: {string.Join(", ", sim.Dead.GroupBy(m => string.Join(' ', m.H.Split(' ').Take(2))).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}"))}; with a raw tag {sim.Dead.Count(m => m.H.Contains('#'))} (should be 0); with no ending {sim.Dead.Count(m => m.H == $"Left {sim.Name}")} (should be 0); {string.Join(", ", sim.Dead.Where(m => m.H.StartsWith("Went while")).Select(m => m.H))}\n--- town record ---\n{sim.TalliesLine()}\n{string.Join("\n", sim.SayLog!.Where(l => l.Contains("council") || l.Contains("elders of")).TakeLast(25))}\n");
             // How chatty the Messenger is: lines per town day over the last 10 days, by kind of chat, and a sample.
             double days = Math.Min(10, Math.Max(1, sim.Age / Sim.DayMs));
             var kinds = sim.Convos.GroupBy(c => c.Kind).Select(g =>
@@ -496,6 +498,7 @@ public partial class Program
             foreach (var (label, gov, church) in new[] { ("mayor, no church", "mayor", false), ("council, church", "council", true), ("party, no church", "party", false) })
             {
                 int now = 0, later = 0, runs = 300, noLeader = 0;
+                var killEnds = new Dictionary<string, int>();   // how the killed-at-once are remembered (0.97.2)
                 var samples = new List<string>();
                 for (int r = 0; r < runs; r++)
                 {
@@ -506,13 +509,14 @@ public partial class Program
                     s.ForceGov(gov);
                     if (s.LeaderWalker == null) { noLeader++; continue; }   // no attempt possible: not a survival
                     var o = s.TestAttempt();
-                    if (o.now) now++;
+                    if (o.now) { now++; killEnds[s.LastKillEnd] = killEnds.GetValueOrDefault(s.LastKillEnd) + 1; }
                     if (o.later) later++;
                     if (samples.Count < 4 && (o.now || o.later)) samples.Add("    " + o.line);
                 }
                 int tried = runs - noLeader;
                 lines.Add(tried == 0 ? $"{label,-18} NO LEADER in any of {runs} runs: test did not run"
                     : $"{label,-18} killed at once {100.0 * now / tried,3:F0}%  died later {100.0 * later / tried,3:F0}%  survived {100.0 * (tried - now - later) / tried,3:F0}%  ({tried} tried{(noLeader > 0 ? $", {noLeader} had no leader" : "")})");
+                lines.Add($"    remembered as: {string.Join(", ", killEnds.OrderByDescending(e => e.Value).Select(e => $"{e.Key} {100.0 * e.Value / Math.Max(1, now):F0}%"))}");
                 lines.AddRange(samples);
             }
             lines.Add("--- lifespan from age alone (days until death, 200 each; mayor town with a church) ---");

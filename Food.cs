@@ -822,7 +822,7 @@ partial class Sim
         if (Lots.Count == 0) return;
         double daily = Eaters * NeedPerDay;
         // Grain above what the town needs until the next harvest, plus the days the rule holds back, is sold to the region.
-        double surplus = GrainTotal() - (DaysToHarvest() + FoodRule.reserve) * daily * GrainShare();
+        double surplus = GrainTotal() + StillToCut - (DaysToRefill() + FoodRule.reserve) * daily * GrainShare();
         if (surplus > 20 && WarOn == null && OncePer(1))
         {
             double sold = TakeGrain(surplus * 0.4);
@@ -951,6 +951,13 @@ partial class Sim
         if (seasons == 0) seasons = 4;   // autumn, reaped: a whole year to wait
         return seasons * DaysPerSeason - dayIn + 2;
     }
+
+    // Days the grain in hand must last. While the reaping is on, the harvest is already coming in, so what is in the
+    // barn and still in the fields must last until next year's (0.97.1: settlers, sales and aid treated the reaping as
+    // the harvest itself and planned for 0 days, and a town filled up all autumn and starved by spring).
+    public double DaysToRefill() => SeasonNo == 2 && Standing > 0 ? 4 * DaysPerSeason - Age / DayMs % DaysPerSeason + 2 : DaysToHarvest();
+    // Grain still to be cut this autumn (0 outside the reaping).
+    public double StillToCut => SeasonNo == 2 ? Standing : 0;
 
     // Share of meals that must come from grain until then (greens cover the rest while things grow).
     public double GrainShare() => SeasonNo == 3 ? 0.9 : 0.75;

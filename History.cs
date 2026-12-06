@@ -47,7 +47,7 @@ partial class Sim
     {
         if (w.Kind != "") return;
         string e = w.End;
-        // "Went while Mayor" is a leader who died in office (Unseat, from Death and Murdered), so it counts as a death.
+        // "Went while Mayor" (Unseat) no longer happens for a death: every death sets its own ending first; it would count as one.
         if (e == "" || e.StartsWith("Left") || e == "Went to the war" || e.StartsWith("Led away")) { tLeft++; return; }
         tDied++;
         if (e.Contains("hunger")) tHunger++;

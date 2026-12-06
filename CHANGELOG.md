@@ -1,0 +1,87 @@
+# Changelog
+
+## 0.97.3 (2026-12-06)
+- Only a leader who was cruel, spiteful or vengeful is remembered as taken down; generals and protectors are judged by who they were.
+
+## 0.97.2 (2026-12-06)
+- A leader killed by an assassin is remembered as taken out, taken down, done in or annihilated by whoever did it.
+
+## 0.97.1 (2026-12-06)
+- Newcomers no longer pour in during the reaping when the stores cannot last until next autumn, and the town stops selling the grain it needs for winter.
+- The remembered show how they really went: leaders who die in office, former leaders and soldiers sent to war no longer read as having left town.
+
+## 0.97.0 (2026-12-05)
+- Town overview: View > Town overview (or a click on the ledger's title) shows the town's people, food, health and relations over time as charts.
+
+## 0.96.2 (2026-12-05)
+- Names on a dot-man's page are links: click one to turn to that person's page.
+- Parents and children show on the page, and the dead are remembered with a short page of their own.
+
+## 0.96.1 (2026-12-05)
+- Life stories keep their milestones: friendships and grudges no longer crowd them out.
+- Reasons for a friendship or grudge read from the dot-man's own side.
+
+## 0.96.0 (2026-12-05)
+- Clicking a dot-man turns the Messenger into their page: who they are, bonds, health and their life story as a chat.
+
+## 0.95.0 (2026-12-04)
+- Click any dot-man or building to see who they are and their life story.
+
+## 0.94.4 (2026-12-04)
+- Dot-men are easier to pick out on the map: each casts a small shadow.
+
+## 0.94.3 (2026-12-04)
+- The town no longer sends aid to the town it is at war with.
+- The chronicler remarks on called-off festivals and re-elections.
+
+## 0.94.2 (2026-11-29)
+- A new rule that brings a new leader stands the old council down.
+- Smoother wording in many crier lines.
+
+## 0.94.1 (2026-11-29)
+- Behind-the-scenes fixes.
+
+## 0.94.0 (2026-11-27)
+- Dotburg checks for updates and offers them in its own window: Update, Later or Skip this version.
+
+## 0.93.1 (2026-11-26)
+- Behind-the-scenes fixes.
+
+## 0.93.0 (2026-11-23)
+- Leaders on show: View > Leaders keeps the roll of every reign, a new leader gets a gold toast, and a Dotburg Today window sums up the time away.
+
+## 0.91.0 (2026-11-23)
+- Help opens a wiki about the town and how it works.
+
+## 0.89.0 (2026-11-18)
+- File > Work offline lets the town play through some of the time it was closed.
+
+## 0.88.0 (2026-11-18)
+- A council of four real townsfolk (steward, captain, physician, spymaster) advises the leader and talks in the Messenger.
+
+## 0.87.3 (2026-11-16)
+- The steward's morning report is one clear headline, only when something changed.
+
+## 0.87.1 (2026-11-16)
+- Messenger pictures wear each dot-man's own colour.
+
+## 0.87.0 (2026-11-15)
+- Tooltips tell what the leader was told, by whom and when: some late, missing or wrong.
+
+## 0.86.0 (2026-11-14)
+- Real builders: townsfolk walk to the scaffolds and the work only moves while they are there.
+
+## 0.85.0 (2026-11-14)
+- Wanderers, family feuds, market days, floods and comets.
+
+## 0.84.0 (2026-11-14)
+- A village chooses its rule by the people who live there, and the crier says why.
+
+## 0.82.0 (2026-11-14)
+- Every new town gets its own land: groves, ponds, rocks and marsh.
+
+## 0.81.0 (2026-11-14)
+- Harvest home on the square, and festivals called off in plague or famine.
+
+## Earlier versions
+- The town, its people, illness, fires, wars, weather, food, governments, sister towns, the Messenger and the Win98 look, built up from 0.4 to 0.80.

@@ -574,7 +574,7 @@ partial class Sim
             if (Chance() < 0.7 || dest == null) { Arrest(by, true); line += $" {who} is seized and led away."; }
             else { SendAway(by, Goal.Leave, dest.Name); line += $" {who} flees to {dest.Name}."; }
         }
-        if (dead) { Murdered(lw, line); Feud(); return; }
+        if (dead) { lw.End = $"{LastKillEnd} by {who ?? "an assassin"}"; Murdered(lw, line); Feud(); return; }
         Nudge(-0.05, "an attempt on the leader");
         HearCrisis();   // the leader learns what was kept from them (Hearsay.cs, 0.87.2)
         Say(line);

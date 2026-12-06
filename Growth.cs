@@ -7,8 +7,9 @@ partial class Sim
     public int Cost => Math.Max(1, Round(Costs[Tier - 1] * G.CostMul * (Famine ? FamineCost : 1)));
     int HomeCap(string t) => Content.IsHome(t) ? Content.HomeCap[t] + G.HomeBonus : 0;
     public int Headcount => Walkers.Count(w => w.Kid == 0);
+    public long ShortSettlers;   // soak counter: newcomers let in short of food until the next harvest (should be 0)
     // Newcomers only come while the stores can feed one more mouth until the next harvest (Food.cs).
-    public bool FedEnough => Quiet || Walkers.Count(w => !w.Gone && w.Kind == "") < 4 || FoodTotal() >= (Eaters + 1) * NeedPerDay * (DaysToHarvest() + 3);
+    public bool FedEnough => Quiet || Walkers.Count(w => !w.Gone && w.Kind == "") < 4 || FoodTotal() + StillToCut >= (Eaters + 1) * NeedPerDay * (DaysToRefill() + 3);
 
     // How many dot-men the town's homes and its tier allow.
     public int PopCap
@@ -91,6 +92,8 @@ partial class Sim
         if (Headcount < PopCap)
         {
             if (!FedEnough) return false;   // settlers do not come to a hungry town: growth waits for food
+            // Soak check (0.97.1): a newcomer let in although the stores and the crop still to cut cannot feed one more until the next harvest.
+            if (!Quiet && Walkers.Count(w => !w.Gone && w.Kind == "") >= 4 && FoodTotal() + StillToCut < (Eaters + 1) * NeedPerDay * DaysToRefill()) ShortSettlers++;
             AddDot();
             return true;
         }

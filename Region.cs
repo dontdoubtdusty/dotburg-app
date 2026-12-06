@@ -392,7 +392,7 @@ partial class Sim
             if (Gold >= 15)
             {
                 Pay(-8); Purse(s, 8); Bump(s, 0.1, "we sent grain when they begged");
-                TakeGrain(Math.Min(20, Math.Max(0, GrainTotal() - (DaysToHarvest() + FoodRule.reserve) * Eaters * NeedPerDay))); // real sacks, if we can spare them
+                TakeGrain(Math.Min(20, Math.Max(0, GrainTotal() + StillToCut - (DaysToRefill() + FoodRule.reserve) * Eaters * NeedPerDay))); // real sacks, if we can spare them
                 Say($"{Name} answers {s.Name}'s plea with grain.");
                 Tell(s, "plea.yes");
             }

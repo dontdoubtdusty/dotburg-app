@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.97.3";
+    const string Version = "Dotburg 0.97.5";
 
     [STAThread]
     static void Main(string[] args)
@@ -169,6 +169,7 @@ public partial class Program
 
             // Start from the save, exactly where it was left (the town does not grow while the app is closed), else a new region.
             TimeSpan? away = (fresh || testing) ? null : Storage.Load(sim);
+            if (away == null && Storage.Unreadable != null) sim = new Sim(Environment.TickCount);   // a half-read save must not leak into the new region
             if (away == null) sim.FreshRegion();
             if (!testing) { LoadOffline(); PlanCatchUp(away); }
             if (catchMin > 0) { offlineHours = 2; PlanCatchUp(TimeSpan.FromMinutes(catchMin)); }
@@ -176,6 +177,8 @@ public partial class Program
             if (forceSeason >= 0) sim.Age = (forceSeason * Sim.DaysPerSeason + 1) * Sim.DayMs + sim.Age % Sim.DayMs;
             if (preUnits > 0) { sim.Quiet = true; sim.Earn(preUnits); sim.Grow(); sim.Quiet = false; sim.FreshFood(); }
             sim.Tick(0);
+            if (away == null && Storage.Unreadable != null)   // tell the player, and where the old save went (0.97.4)
+                sim.Note($"Dotburg could not read the old town's save, so a new region begins with the hamlet of {sim.Name}. The old save is kept as {Storage.Unreadable} in the save folder.");
             for (int i = 0; i < preTicks; i++) sim.Tick(Sim.TickMs);
             if (forceWx != null) sim.ForceWeather(forceWx.Value);
             if (forceGov != null) sim.ForceGov(forceGov);
@@ -272,7 +275,7 @@ public partial class Program
                 saveAcc += dt;
                 flushAcc += dt;
                 if (flushAcc > 1000) { flushAcc = 0; if (!testing) Storage.FlushChronicle(sim, chronicleView); }
-                if (saveAcc > 30_000) { saveAcc = 0; if (!testing) Storage.Save(sim); }
+                if (saveAcc > 30_000) { saveAcc = 0; if (!testing) AutoSave(); }
 
                 // The town picture only changes on a tick, so it is rebuilt and sent to the GPU only then.
                 if (ticked || frameNo <= 2)
@@ -331,6 +334,18 @@ public partial class Program
             CloseSounds();
             Raylib.CloseWindow();
             if (UpdateWantsRestart) Raykit.Updater.Relaunch();
+        }
+
+        // The half-minute save. Two failures in a row are told once in the chronicle (on screen even if its file
+        // cannot be written either), and so is the first good save after them (0.97.5).
+        void AutoSave()
+        {
+            int before = Storage.SaveFails;
+            Storage.Save(sim);
+            if (Storage.SaveFails == 2)
+                sim.Note($"Dotburg could not save the town for the last minute ({Storage.SaveError}). It keeps trying every half minute; anything since the last good save is lost if the window closes now.");
+            else if (before >= 2 && Storage.SaveFails == 0)
+                sim.Note("Dotburg can save the town again.");
         }
 
         // Headless long run for checking: no window, no files. Prints what the town became.

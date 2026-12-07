@@ -135,6 +135,10 @@ static class Storage
         public DateTime SavedAtUtc { get; set; }
     }
 
+    // Saves that failed in a row (0 after a good one), and why the last one failed; read by the autosave (0.97.5).
+    public static int SaveFails;
+    public static string SaveError = "";
+
     // Write the town to disk (to a temp file first, so a crash cannot leave half a save).
     public static void Save(Sim s)
     {
@@ -174,8 +178,9 @@ static class Storage
             string tmp = SavePath + ".tmp";
             File.WriteAllText(tmp, JsonSerializer.Serialize(d, new JsonSerializerOptions { WriteIndented = true }));
             File.Move(tmp, SavePath, true);
+            SaveFails = 0;
         }
-        catch (Exception) { /* a failed save must never stop the town */ }
+        catch (Exception e) { SaveFails++; SaveError = e.Message.TrimEnd('.', ' '); /* a failed save must never stop the town */ }
     }
 
     // The food stores, with whatever carriers are holding put where they were taking it.
@@ -223,14 +228,32 @@ static class Storage
         catch (Exception) { /* the chronicle is a keepsake, not worth a crash */ }
     }
 
-    // Load the saved town into the sim. Returns how long the app was closed, or null if there was no save.
+    // Set by Load when a save was there but could not be read: the name of the copy kept in the save folder (0.97.4).
+    public static string? Unreadable;
+
+    // Keep a save that could not be read, and why, before a fresh region is saved over it. Never throws.
+    static void KeepUnreadable(Exception? e)
+    {
+        try
+        {
+            string name = $"town-unreadable-{DateTime.Now:yyyy-MM-dd-HHmmss}.json";
+            File.Copy(SavePath, Path.Combine(Dir, name), true);
+            File.WriteAllText(Path.Combine(Dir, "load-error.txt"),
+                $"{DateTime.Now}: town.json could not be read and was kept as {name}; a new region was started.\n\n{e?.ToString() ?? "The file held no town."}\n");
+            Unreadable = name;
+        }
+        catch (Exception) { /* nothing more can be done; the fresh region still starts */ }
+    }
+
+    // Load the saved town into the sim. Returns how long the app was closed, or null if there was no save or it could
+    // not be read (then a copy is kept, see KeepUnreadable, and the sim may be half-loaded: start from a new Sim).
     public static TimeSpan? Load(Sim s)
     {
         try
         {
             if (!File.Exists(SavePath)) return null;
             var d = JsonSerializer.Deserialize<SaveData>(File.ReadAllText(SavePath));
-            if (d == null || d.Built.Count == 0) return null;
+            if (d == null || d.Built.Count == 0) { KeepUnreadable(null); return null; }
             s.Quiet = true;
             s.Name = d.Name;
             s.Scheme = Sim.Clamp(d.Scheme, 0, Content.Schemes.Length - 1);
@@ -306,7 +329,7 @@ static class Storage
             s.Quiet = false;
             return DateTime.UtcNow - d.SavedAtUtc;
         }
-        catch (Exception) { return null; }
+        catch (Exception e) { s.Quiet = false; KeepUnreadable(e); return null; }
     }
 
     // Append any queued chronicle lines to the text file; returns the lines for the on-screen view.

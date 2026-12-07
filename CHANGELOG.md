@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.97.5 (2026-12-07)
+- If Dotburg cannot save your town for a minute (a full disk or a locked file), the chronicle says so, and says again when saving works.
+
+## 0.97.4 (2026-12-07)
+- If Dotburg ever cannot read your saved town, it keeps a copy of the save and says so in the chronicle, instead of quietly starting over on top of it.
+
 ## 0.97.3 (2026-12-06)
 - Only a leader who was cruel, spiteful or vengeful is remembered as taken down; generals and protectors are judged by who they were.
 

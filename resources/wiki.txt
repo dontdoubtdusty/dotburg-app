@@ -111,7 +111,7 @@ The town only lives while Dotburg is open. Close it and the town waits, then car
 
 A day and night takes a few minutes. A season lasts four days, and a year has four seasons. Dot-men age much faster than the seasons turn, so a leader can grow old within a few reigns.
 
-The town saves itself every half minute and when you close the window. Some things in progress, such as a fire or an outbreak, do not survive a restart.
+The town saves itself every half minute and when you close the window. Some things in progress, such as a fire or an outbreak, do not survive a restart. If a save is ever damaged and cannot be read, Dotburg keeps a copy of it in the save folder, starts a new region and says so in the chronicle. If saving stops working for a minute, the chronicle tells you, and tells you again once it works.
 
 == offline | Work offline | Getting started
 @info Menu: File > Work offline

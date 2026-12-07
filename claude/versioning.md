@@ -21,16 +21,25 @@ Bump it here and nowhere else. Two-part numbers (`v0.45`) are read as `0.45.0` a
 |---|---|
 | Big apps (budget, cooking, diet, reminders, cleaning, habits, suite) | `<span class="ver">` in the app header, `index.html` |
 | birb-box | `Version` in `GameEngine.cs` (`"Birb Cube <n> Alpha"`) |
-| maury-simulator | `Version` in `GameEngine.cs` (`"Maury Sim 0.05 Alpha"`) |
+| maury-simulator | `Version` in `GameEngine.cs` (`"Maury Sim <n> Alpha"`) |
 | dotburg-app | `Version` in `Program.cs` |
 | sleepytime_ambience | `Version` in `Program.cs` |
 | dustys-ganjaria | `Version` in `Program.cs` |
 | knot-shop | `Version` in `Program.cs` |
+| lavaglass (Lavaglass) | `config/version` in `project.godot` |
+| maurydar | `<span class="ver">` in the header, `index.html` |
+| raykit | `<Version>` in `Raykit.csproj` |
 | srd-helper | `@version` in `srd-helper.user.js` and the panel constant below it (keep in step) |
 | srd-desk | `DeskApp.Version` |
 | custom-uvs | `version` in `package.json` |
-| loudness-analyzer | none yet; add `__version__ = "0.1.0"` at the first bump |
-| Setsmith | not recorded here yet; check its `CLAUDE.md` and add it |
+| loudness-analyzer | `__version__` in `loudness_analyzer/__init__.py` (the window title and report header read it) |
+| Setsmith | `SETSMITH_VERSION` in `CMakeLists.txt` (never `project(... VERSION)`: that is MSE's 2.5.6, written into set files) |
+| hello-bebe | `config/version` in `project.godot` |
+| dustys-imaginarium | `config/version` in `project.godot` |
+| mtg-reskin | `version` in `package.json` |
+| home-finder | `__version__` in `homefinder/__init__.py` |
+| timecard-balancer | `<span class="ver">` in the `h1`, `index.html` |
+| dddsite | hidden `<span class="ver">` before `</body>`, `index.html` (the home page) |
 
 The number itself lives only in the code, never in these notes, so it cannot go stale here. A new project adds its row here the day it gets a version.
 

@@ -239,8 +239,8 @@ public partial class Program
                 ScrollField(dl, "dotFactsC", pa, pb, (cdl, o, W) => inspectTab switch
                 {
                     0 => GeneralPage(cdl, o, W, line, w),
-                    1 => BondsPage(cdl, o, W, line, w),
-                    _ => HealthPage(cdl, o, W, line, w),
+                    1 => BondsPage(cdl, o, W, w),
+                    _ => HealthPage(cdl, o, W, w),
                 }, false);
             if (!boxed) ImGui.End();
             y = pb.Y + Gap;
@@ -388,7 +388,7 @@ public partial class Program
         }
 
         // Headed paragraphs: a bold head, the words under it.
-        float Notes(ImDrawListPtr dl, Vector2 o, float W, float y, float line, List<(string head, string body)> notes)
+        float Notes(ImDrawListPtr dl, Vector2 o, float W, float y, List<(string head, string body)> notes)
         {
             foreach (var (head, body) in notes)
             {
@@ -414,13 +414,13 @@ public partial class Program
             return y + 8 + Rich(dl, new Vector2(o.X, o.Y + y + 8), W, sim.InspectSummary(w), Ink);
         }
 
-        float BondsPage(ImDrawListPtr dl, Vector2 o, float W, float line, Walker w) => Notes(dl, o, W, 0, line, sim.BondRows(w));
+        float BondsPage(ImDrawListPtr dl, Vector2 o, float W, Walker w) => Notes(dl, o, W, 0, sim.BondRows(w));
 
-        float HealthPage(ImDrawListPtr dl, Vector2 o, float W, float line, Walker w)
+        float HealthPage(ImDrawListPtr dl, Vector2 o, float W, Walker w)
         {
             float y = Rows(dl, o, W, 0, sim.HealthRows(w)) + 8;
             dl.AddLine(Px(o.X, o.Y + y), Px(o.X + W, o.Y + y), U(Etch));
-            return Notes(dl, o, W, y + 10, line, sim.HealthNotes(w));
+            return Notes(dl, o, W, y + 10, sim.HealthNotes(w));
         }
     }
 }

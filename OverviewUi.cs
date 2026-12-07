@@ -89,7 +89,7 @@ public partial class Program
             var fb = new Vector2(x1, bottom - Pad - boxH - Gap);
             Pane(dl, fa, fb, sk, Paper, 3);
             if (!boxed) Area("townFacts", fa, fb);
-            ScrollField(dl, "townFactsC", fa, fb, (cdl, o, W) => Notes(cdl, o, W, 0, line, OverviewNotes(overviewTab, ts)), false);
+            ScrollField(dl, "townFactsC", fa, fb, (cdl, o, W) => Notes(cdl, o, W, 0, OverviewNotes(overviewTab, ts)), false);
             if (!boxed) ImGui.End();
 
             // Where the typing box was: what this page is, and the way back.

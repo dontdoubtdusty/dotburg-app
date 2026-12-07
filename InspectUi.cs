@@ -61,7 +61,7 @@ public partial class Program
         // --inspect N, --inspect-tab T, --pick R: open the page on the first frame, for screenshots.
         void TestInspect()
         {
-            if (testOverview >= 0) { OpenOverview(); overviewTab = Math.Min(testOverview, OverviewTabs.Length - 1); testOverview = -1; }
+            if (testOverview >= 0) { OpenOverview(); overviewMain = Math.Min(testOverview, 2); overviewTab = Math.Clamp(testOverview - 2, 0, OverviewTabs.Length - 1); testOverview = -1; }
             if (testPick >= 0 && testPick < sim.Built.Count) { pickRank = testPick; testPick = -1; }
             if (testGone && sim.Dead.Count > 0) { OpenInspectId(sim.Dead[^1].I); testGone = false; return; }
             if (testInspect < 0) return;

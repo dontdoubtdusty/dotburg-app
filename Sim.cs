@@ -191,12 +191,14 @@ partial class Sim
     readonly List<string> recentNotes = new();
     public readonly List<string> ChronicleQueue = new();   // lines waiting to be written to the chronicle file
 
-    public void Note(string text)
+    // record false: not a line of the town's story (the chronicler's own picks, the app's word about saving).
+    public void Note(string text, bool record = true)
     {
         if (Quiet || recentNotes.Contains(text)) return;
         AwayLog?.Add(text);   // kept for the Dotburg Today window while a catch-up plays (Offline.cs)
         recentNotes.Insert(0, text);
         if (recentNotes.Count > 12) recentNotes.RemoveAt(recentNotes.Count - 1);
+        if (record) RecordLine(text);   // the town's story, true, before the chronicler's pen (Record.cs)
         // Written by the chronicler (Chronicler.cs): in their voice, signed, or left out if they would rather not.
         EnsureChronicler();
         if (Pen(text) is { } penned) Write(penned);

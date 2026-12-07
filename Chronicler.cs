@@ -147,7 +147,7 @@ partial class Sim
         if (w == null || TickNo - interestSaid < DayMs / TickMs / 2) return;
         if (!Interests.TryGetValue(VoiceOf(w), out var re) || !re.IsMatch(text)) return;
         interestSaid = TickNo;
-        Note(text);
+        Note(text, false);   // the chronicler's own pick: not in the town's true story
     }
 
     static readonly string[] Praise =

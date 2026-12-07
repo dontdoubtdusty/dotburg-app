@@ -64,7 +64,7 @@ public partial class Program
                         float tw = bold ? BoldW(t) : Width(t);
                         var p = Px(at.X + px, at.Y + y);
                         int id = link != null && link.StartsWith("d:") && int.TryParse(link[2..], out int got) ? got : 0;
-                        bool isLink = id != 0 && id != inspectId;   // a page never links its own name
+                        bool isLink = id != 0 && !(inspectOpen && id == inspectId);   // a page never links its own name
                         bool hot = draw && isLink && ImGui.IsMouseHoveringRect(p, p + new Vector2(tw, line), false) && ImGui.IsWindowHovered();
                         int c = isLink ? (hot ? DotLinkHot : DotLink) : col;
                         if (draw)

@@ -131,6 +131,7 @@ partial class Sim
         int n = burials.Count;
         string line = $"{(n == 1 ? "One" : n.ToString())} buried in {Name} these {WeekDays} days: {list}.";
         Say(line, false);
+        RecordLine(line);   // the town's story keeps its dead by name (Record.cs, 0.98)
         Npc("physician", "week", false, n == 1 ? "one funeral" : $"{n} funerals");
         burials.Clear();
     }

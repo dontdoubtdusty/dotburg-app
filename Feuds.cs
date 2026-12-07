@@ -183,6 +183,7 @@ partial class Sim
     {
         Feuds.Clear();
         ResetTallies();   // the town's record (History.cs)
+        ResetRecord();    // and its story (Record.cs)
         marketUntil = 0;
         lastMarket = -1e12;
         flood = 0;

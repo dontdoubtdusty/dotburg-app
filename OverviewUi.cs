@@ -5,16 +5,23 @@ using Raylib_cs;
 namespace Dotburg;
 
 // The town overview (0.97, plan step 2): View > Town overview, or a click on the ledger's title, turns the Messenger
-// into the town's page, as a dot-man's page does (InspectUi.cs): the town where the leader sits, People, Food,
-// Health and Relations tabs, a chart of the town's record (History.cs) and the true numbers under it. Nothing covers
-// the town. When the window is too narrow for the Messenger, the same page opens in a modal window of its own.
+// into the town's page, as a dot-man's page does (InspectUi.cs). Since 0.98 it has three tabs: Story (the town's
+// true story a season at a time, with what happened since you last looked on top; Record.cs), Faces (who stands out
+// now, each a link to their page) and Record (0.97's charts of the town's record, History.cs, with the true numbers
+// under them). Nothing covers the town. When the window is too narrow for the Messenger, the same page opens in a
+// modal window of its own.
 public partial class Program
 {
     partial class App
     {
+        static readonly string[] OverviewMain = { "Story", "Faces", "Record" };
         static readonly string[] OverviewTabs = { "People", "Food", "Health", "Relations" };
         bool overviewOpen;
-        int overviewTab;
+        int overviewMain;            // Story, Faces or Record
+        int overviewTab;             // the Record tab's chart
+        double bandFrom = -1;        // "since you last looked": the mark the Story tab found when it opened
+        bool storyMarked;            // the Story tab has moved the mark since the page opened
+        readonly HashSet<int> openChapters = new();   // chapters whose "read on" is unfolded
 
         // One line or bar set on a chart: its name for the key and the tip, how to read it off a sample, its colour.
         record Series(string Name, Func<Tally, double> F, int Col, bool Fill = false, bool Bar = false);
@@ -23,6 +30,9 @@ public partial class Program
         {
             if (inspectOpen) CloseInspect();
             overviewOpen = true;
+            overviewMain = 0;
+            storyMarked = false;
+            openChapters.Clear();
             pickRank = -1;
             listTop = true;
         }
@@ -61,10 +71,156 @@ public partial class Program
             y = PageTop(dl, x0, x1, y, sk, live, ChartIcon, sim.Name, $"({Sim.TierNames[Math.Clamp(sim.Tier - 1, 0, 3)].ToLowerInvariant()})",
                 $"{now.P + now.K} dot-men on day {sim.DayNumber}", ref back);
 
-            // The split: the chart takes a little under half, the numbers the rest, the bottom row its line.
             float boxH = line + 22, bh = line + 10, tabH = line + 8;
-            float avail = bottom - Pad - boxH - Gap - y;
-            float chartH = MathF.Floor(MathF.Max(tabH + line * 8, avail * 0.48f));
+            PageTabs(dl, x0, y, OverviewMain, ref overviewMain, sk, live);
+            y += tabH;
+            string foot = overviewMain switch { 0 => "The town's true story.", 1 => $"Who stands out in {sim.Name} now.", _ => "True numbers, every quarter day." };
+
+            if (overviewMain < 2)
+            {
+                // Story or Faces: one page of words from the tabs down to the bottom row.
+                var sa = Px(x0, y);
+                var sb = Px(x1, bottom - Pad - boxH - Gap);
+                Pane(dl, sa, sb, sk, Paper, 3);
+                if (!boxed) Area("townWords", sa, sb);
+                ScrollField(dl, "townWordsC" + overviewMain, sa, sb, (cdl, o, W) => overviewMain == 0 ? StoryPage(cdl, o, W, live) : FacesPage(cdl, o, W), false);
+                if (!boxed) ImGui.End();
+            }
+            else RecordPage(dl, x0, x1, y + 4, bottom - Pad - boxH - Gap, sk, live, ts, boxed);
+
+            // Where the typing box was: what this page is, and the way back.
+            var kA = new Vector2(x0, bottom - Pad - boxH);
+            var kB = new Vector2(x1, bottom - Pad);
+            Pane(dl, kA, kB, sk);
+            string bl = "Back to contacts";
+            float bbw = ImGui.CalcTextSize(bl).X + 28;
+            var bA = Px(kB.X - bbw - 6, kA.Y + (boxH - bh) / 2);
+            if (GlossButton(dl, bA, bA + new Vector2(bbw, bh), bl, sk, live)) back = true;
+            dl.PushClipRect(kA, new Vector2(bA.X - 8, kB.Y), true);
+            dl.AddText(Px(kA.X + 10, kA.Y + (boxH - line) / 2), U(Shade), foot);
+            dl.PopClipRect();
+
+            if (linkGo != 0) { int go = linkGo; linkGo = 0; OpenInspectId(go); return $"Looking at {inspectName}."; }   // a name on the page
+            if (back) CloseOverview();
+            int unread = Contacts().Sum(r => r.Unread);
+            return $"Looking at {sim.Name}." + (unread > 0 ? $" {unread} new message{(unread == 1 ? "" : "s")} in Contacts." : "");
+        }
+
+        // The Story tab: what happened since you last looked, then the chapters, newest first. Returns the height used.
+        float StoryPage(ImDrawListPtr dl, Vector2 o, float W, bool live)
+        {
+            float line = ImGui.GetTextLineHeight(), y = 0;
+            // Opening the tab moves the mark, once per opening, so the band stays while you read.
+            if (!storyMarked) { bandFrom = sim.StorySeen; sim.StorySeen = sim.Age; storyMarked = true; }
+            string Day(TownLine l) => Sim.WhenWords(l.T) + ":";
+
+            // Since you last looked: a band on top, measured first so its colour can go behind it.
+            var since = sim.SinceSeen(bandFrom);
+            string head = $"Since you last looked ({Sim.WhenWords(bandFrom).ToLowerInvariant()})";
+            var shown = since.TakeLast(6).ToList();
+            float BandBody(bool draw)
+            {
+                float yy = y + 6;
+                yy += Rich(dl, new Vector2(o.X + 8, o.Y + yy), W - 16, head, Navy, draw, true) + 2;
+                if (since.Count == 0) yy += Rich(dl, new Vector2(o.X + 8, o.Y + yy), W - 16, "Nothing new in the story since then.", Shade, draw);
+                if (since.Count > shown.Count) yy += Rich(dl, new Vector2(o.X + 8, o.Y + yy), W - 16, $"{since.Count - shown.Count} earlier, in the chapters below.", Shade, draw);
+                foreach (var l in shown)
+                {
+                    yy += Rich(dl, new Vector2(o.X + 8, o.Y + yy), W - 16, Day(l), Shade, draw);
+                    yy += Rich(dl, new Vector2(o.X + 20, o.Y + yy), W - 28, l.S, Ink, draw) + 2;
+                }
+                return yy + 6;
+            }
+            if (bandFrom >= 0)   // the first look at a story has nothing to compare with: the chapters are all new
+            {
+                float bandEnd = BandBody(false);
+                dl.AddRectFilled(Px(o.X, o.Y + y), Px(o.X + W, o.Y + bandEnd), U(0xfff6d5));
+                dl.AddRect(Px(o.X, o.Y + y), Px(o.X + W, o.Y + bandEnd), U(0xe3c77a));
+                y = BandBody(true) + 12;
+            }
+
+            // The chapters.
+            foreach (var c in sim.Chapters())
+            {
+                y += Rich(dl, new Vector2(o.X, o.Y + y), W, c.Title, Navy, true, true) + 1;
+                y += Rich(dl, new Vector2(o.X, o.Y + y), W, c.Head, Shade) + 2;
+                dl.AddLine(Px(o.X, o.Y + y), Px(o.X + W, o.Y + y), U(Etch));
+                y += 6;
+                bool open = openChapters.Contains(c.Season);
+                var lines = open ? c.Strong.Concat(c.Rest).OrderBy(l => l.T).ToList() : c.Strong;
+                if (lines.Count == 0) y += Rich(dl, new Vector2(o.X + 12, o.Y + y), W - 12, c.Now ? "Nothing written down yet this season." : "Nothing was written down.", Shade);
+                foreach (var l in lines)
+                {
+                    y += Rich(dl, new Vector2(o.X + 12, o.Y + y), W - 12, Day(l), Shade);
+                    y += Rich(dl, new Vector2(o.X + 24, o.Y + y), W - 24, l.S, Ink) + 3;
+                }
+                if (c.Rest.Count > 0)
+                {
+                    // Read on: the rest of the season's lines, folded until clicked.
+                    string more = open ? "Fold up" : $"Read on: {c.Rest.Count} more line{(c.Rest.Count == 1 ? "" : "s")}";
+                    var p = Px(o.X + 12, o.Y + y);
+                    var sz = ImGui.CalcTextSize(more);
+                    bool hot = live && ImGui.IsMouseHoveringRect(p, p + sz, false) && ImGui.IsWindowHovered();
+                    dl.AddText(p, U(hot ? DotLinkHot : DotLink), more);
+                    if (hot)
+                    {
+                        dl.AddLine(p + new Vector2(0, line - 1), p + new Vector2(sz.X, line - 1), U(DotLinkHot));
+                        ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                        if (ImGui.IsMouseClicked(ImGuiMouseButton.Left)) { if (open) openChapters.Remove(c.Season); else openChapters.Add(c.Season); }
+                    }
+                    y += line + 2;
+                }
+                y += 14;
+            }
+            return y;
+        }
+
+        // The Faces tab: a card for each face of the town, two across when there is room, and the town in numbers.
+        float FacesPage(ImDrawListPtr dl, Vector2 o, float W)
+        {
+            float line = ImGui.GetTextLineHeight(), y = 0, gap = 8;
+            var faces = sim.Faces();
+            int cols = W > 520 ? 2 : 1;
+            float cw = (W - gap * (cols - 1)) / cols;
+            float Card(Vector2 at, Face f, bool draw)
+            {
+                float sq = line - 2, tx = at.X + 8 + sq + 6, tw = cw - (tx - at.X) - 8, yy = 6;
+                string name = f.W != null ? sim.Link(f.W) : $"[[d:{f.M!.I}|{f.M.N}]]";
+                string who = f.W == null ? f.Label : $"{f.Label}, {(f.W.Kid != 0 ? "a dotlet" : sim.YearsOfDot(f.W).ToString())}";
+                if (draw)
+                {
+                    if (f.W != null) DotSwatch(dl, Px(at.X + 8, at.Y + yy + 2), sq, f.W);
+                    else DotSwatch(dl, Px(at.X + 8, at.Y + yy + 2), sq, f.M!.C, false);
+                }
+                yy += Rich(dl, new Vector2(tx, at.Y + yy), tw, name, Ink, draw, true);
+                yy += Rich(dl, new Vector2(tx, at.Y + yy), tw, who, Shade, draw) + 3;
+                foreach (var l in f.Lines) yy += Rich(dl, new Vector2(tx, at.Y + yy), tw, l, Ink, draw) + 2;
+                return yy + 6;
+            }
+            for (int i = 0; i < faces.Count; i += cols)
+            {
+                float rowH = 0;
+                for (int k = 0; k < cols && i + k < faces.Count; k++) rowH = MathF.Max(rowH, Card(new Vector2(o.X, o.Y + y), faces[i + k], false));
+                for (int k = 0; k < cols && i + k < faces.Count; k++)
+                {
+                    var a = Px(o.X + k * (cw + gap), o.Y + y);
+                    dl.AddRectFilled(a, a + new Vector2(cw, rowH), U(0xf6f5ef));
+                    dl.AddRect(a, a + new Vector2(cw, rowH), U(Etch));
+                    Card(a, faces[i + k], true);
+                }
+                y += rowH + gap;
+            }
+            y += 6;
+            dl.AddLine(Px(o.X, o.Y + y), Px(o.X + W, o.Y + y), U(Etch));
+            return y + 8 + Rich(dl, new Vector2(o.X, o.Y + y + 8), W, sim.FacesFooter(), Ink);
+        }
+
+        // The Record tab (0.97's page): the charts of the town's record over the true numbers.
+        void RecordPage(ImDrawListPtr dl, float x0, float x1, float y, float bottom, MsnScheme sk, bool live, List<Tally> ts, bool boxed)
+        {
+            float line = ImGui.GetTextLineHeight(), tabH = line + 8;
+            float avail = bottom - y;
+            float chartH = MathF.Floor(MathF.Max(tabH + line * 8, avail * 0.5f));
             PageTabs(dl, x0, y, OverviewTabs, ref overviewTab, sk, live);
             var ca = Px(x0, y + tabH);
             var cb = Px(x1, y + chartH);
@@ -86,27 +242,11 @@ public partial class Program
 
             // The numbers: the town now, and what the record holds.
             var fa = new Vector2(x0, y);
-            var fb = new Vector2(x1, bottom - Pad - boxH - Gap);
+            var fb = new Vector2(x1, bottom);
             Pane(dl, fa, fb, sk, Paper, 3);
             if (!boxed) Area("townFacts", fa, fb);
             ScrollField(dl, "townFactsC", fa, fb, (cdl, o, W) => Notes(cdl, o, W, 0, OverviewNotes(overviewTab, ts)), false);
             if (!boxed) ImGui.End();
-
-            // Where the typing box was: what this page is, and the way back.
-            var kA = new Vector2(x0, bottom - Pad - boxH);
-            var kB = new Vector2(x1, bottom - Pad);
-            Pane(dl, kA, kB, sk);
-            string bl = "Back to contacts";
-            float bbw = ImGui.CalcTextSize(bl).X + 28;
-            var bA = Px(kB.X - bbw - 6, kA.Y + (boxH - bh) / 2);
-            if (GlossButton(dl, bA, bA + new Vector2(bbw, bh), bl, sk, live)) back = true;
-            dl.PushClipRect(kA, new Vector2(bA.X - 8, kB.Y), true);
-            dl.AddText(Px(kA.X + 10, kA.Y + (boxH - line) / 2), U(Shade), "True numbers, every quarter day.");
-            dl.PopClipRect();
-
-            if (back) CloseOverview();
-            int unread = Contacts().Sum(r => r.Unread);
-            return $"Looking at {sim.Name}." + (unread > 0 ? $" {unread} new message{(unread == 1 ? "" : "s")} in Contacts." : "");
         }
 
         // The page's picture: three bars and a line, a chart in little.

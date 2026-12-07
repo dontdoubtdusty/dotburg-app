@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.98.0 (2026-12-07)
+- The town overview now opens on the town's Story: each season is a chapter with a title like "The Famishing of Day 28" or "The Fall of General Jasper", the strongest lines first and the rest under "Read on", and what happened since you last looked on top.
+- A new Faces tab shows who stands out in town now (the leader, the eldest, the youngest, the newly widowed, the newest arrival, the lately gone), each with lines from their own life story.
+- Names in the story and on the faces are links to their pages. The charts moved to the Record tab.
+
 ## 0.97.5 (2026-12-07)
 - If Dotburg cannot save your town for a minute (a full disk or a locked file), the chronicle says so, and says again when saving works.
 

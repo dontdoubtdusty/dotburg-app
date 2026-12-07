@@ -128,6 +128,9 @@ static class Storage
         public int PrevLeader { get; set; }
         public List<Feud>? Feuds { get; set; }         // 0.85: feuds between families; null in older saves
         public List<Tally>? Tallies { get; set; }     // 0.97: the town's record (History.cs); null in older saves
+        public List<TownLine>? Record { get; set; }   // 0.98: the town's story (Record.cs); null in older saves
+        public double RecordFrom { get; set; } = -1;  // 0.98: when the story began; -1 in older saves
+        public double StorySeen { get; set; } = -1;   // 0.98: when the Story tab was last opened; -1 in older saves
         public List<Memory>? Dead { get; set; }        // 0.96.2: the remembered gone (Story.cs); null in older saves
         public List<Seat>? Council { get; set; }       // 0.88: the council seats; null in older saves
         public string MotherTown { get; set; } = "";   // 0.90: the town our settlers came from; "" in older saves
@@ -170,6 +173,7 @@ static class Storage
                 Feuds = s.Feuds.Count > 0 ? s.Feuds : null,
                 Dead = s.Dead.Count > 0 ? s.Dead : null,
                 Tallies = s.Tallies.Count > 0 ? s.Tallies : null,
+                Record = s.Record.Count > 0 ? s.Record : null, RecordFrom = s.RecordFrom, StorySeen = s.StorySeen,
                 Council = s.Council.Count > 0 ? s.Council.ToList() : null,
                 Keepers = s.Keepers.Count > 0 ? new Dictionary<string, int>(s.Keepers) : null,
                 MotherTown = s.MotherTown,
@@ -316,6 +320,7 @@ static class Storage
             s.RestoreFeuds(d.Feuds);
             s.Dead = d.Dead ?? new();
             s.RestoreTallies(d.Tallies);
+            s.RestoreRecord(d.Record, d.RecordFrom, d.StorySeen);
             s.RestoreCouncil(d.Council);
             s.RestoreKeepers(d.Keepers);
             s.MotherTown = d.MotherTown ?? "";

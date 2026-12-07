@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.97.5";
+    const string Version = "Dotburg 0.98.0";
 
     [STAThread]
     static void Main(string[] args)
@@ -146,7 +146,7 @@ public partial class Program
                 else if (args[i] == "--help" && i + 1 < args.Length) OpenHelp(args[++i]);   // screenshot a help page (HelpUi.cs)
                 else if (args[i] == "--menu" && i + 1 < args.Length) { string m = args[++i]; menuOpen = m == "help" ? 3 : m == "view" ? 2 : m == "about" ? 0 : 1; subOpen = m == "offline"; aboutOpen = m == "about"; }   // screenshot an open menu (Menus.cs)
                 else if (args[i] == "--leaders") leadersOpen = true;   // screenshot View > Leaders (TodayUi.cs)
-                else if (args[i] == "--overview" && i + 1 < args.Length) testOverview = int.Parse(args[++i]);   // screenshot the town overview on this tab (0 People to 3 Relations)
+                else if (args[i] == "--overview" && i + 1 < args.Length) testOverview = int.Parse(args[++i]);   // screenshot the town overview on this tab (0 Story, 1 Faces, 2 to 5 Record: People to Relations)
                 else if (args[i] == "--inspect" && i + 1 < args.Length) testInspect = int.Parse(args[++i]);   // screenshot the Nth townsman's page (InspectUi.cs)
                 else if (args[i] == "--inspect-tab" && i + 1 < args.Length) testTab = int.Parse(args[++i]);   // ...on this tab (0 General to 2 Health; -1 closed, ring kept)
                 else if (args[i] == "--inspect-gone") testGone = true;   // screenshot the short page of the last townsman to go
@@ -343,9 +343,9 @@ public partial class Program
             int before = Storage.SaveFails;
             Storage.Save(sim);
             if (Storage.SaveFails == 2)
-                sim.Note($"Dotburg could not save the town for the last minute ({Storage.SaveError}). It keeps trying every half minute; anything since the last good save is lost if the window closes now.");
+                sim.Note($"Dotburg could not save the town for the last minute ({Storage.SaveError}). It keeps trying every half minute; anything since the last good save is lost if the window closes now.", false);
             else if (before >= 2 && Storage.SaveFails == 0)
-                sim.Note("Dotburg can save the town again.");
+                sim.Note("Dotburg can save the town again.", false);
         }
 
         // Headless long run for checking: no window, no files. Prints what the town became.
@@ -377,7 +377,7 @@ public partial class Program
                 string.Join("\n", sim.SayLog!.Where(l => Illness.Any(k => l.Contains(k)))) +
                 $"\n--- sister rulers ---\n{sim.SayLog!.Count(Sim.RulerDeathLine)} ruler deaths in {ticks * Sim.TickMs / Sim.DayMs:F0} days\n" +
                 string.Join("\n", sim.SayLog!.Where(Sim.RulerDeathLine).Take(30)));
-            File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "soak.txt"), $"\n--- hearsay ---\n{sim.HearsayLine()}\n--- leaders ---\n{sim.ReignsLine()}\n--- council ---\n{sim.CouncilLine()}\n--- notables ---\n{sim.KeepersLine()}\n--- life stories ---\n{sim.StoriesLine()}\nremembered endings: {string.Join(", ", sim.Dead.GroupBy(m => string.Join(' ', m.H.Split(' ').Take(2))).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}"))}; with a raw tag {sim.Dead.Count(m => m.H.Contains('#'))} (should be 0); with no ending {sim.Dead.Count(m => m.H == $"Left {sim.Name}")} (should be 0); {string.Join(", ", sim.Dead.Where(m => m.H.StartsWith("Went while")).Select(m => m.H))}\n--- town record ---\n{sim.TalliesLine()}\n{string.Join("\n", sim.SayLog!.Where(l => l.Contains("council") || l.Contains("elders of")).TakeLast(25))}\n");
+            File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "soak.txt"), $"\n--- hearsay ---\n{sim.HearsayLine()}\n--- leaders ---\n{sim.ReignsLine()}\n--- council ---\n{sim.CouncilLine()}\n--- notables ---\n{sim.KeepersLine()}\n--- life stories ---\n{sim.StoriesLine()}\nremembered endings: {string.Join(", ", sim.Dead.GroupBy(m => string.Join(' ', m.H.Split(' ').Take(2))).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}"))}; with a raw tag {sim.Dead.Count(m => m.H.Contains('#'))} (should be 0); with no ending {sim.Dead.Count(m => m.H == $"Left {sim.Name}")} (should be 0); {string.Join(", ", sim.Dead.Where(m => m.H.StartsWith("Went while")).Select(m => m.H))}\n--- town record ---\n{sim.TalliesLine()}\n--- town story ---\n{sim.StoryRecordLine()}\n{string.Join("\n", sim.SayLog!.Where(l => l.Contains("council") || l.Contains("elders of")).TakeLast(25))}\n");
             // How chatty the Messenger is: lines per town day over the last 10 days, by kind of chat, and a sample.
             double days = Math.Min(10, Math.Max(1, sim.Age / Sim.DayMs));
             var kinds = sim.Convos.GroupBy(c => c.Kind).Select(g =>

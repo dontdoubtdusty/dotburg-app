@@ -508,13 +508,20 @@ The dot-man you look at is ringed on the picture, or their building is outlined 
 @caption The town overview in the Messenger
 @info Open: View > Town overview, or click the ledger's title
 @info Shows in: The Messenger
-@info Tabs: People, Food, Health, Relations
+@info Tabs: Story, Faces, Record
 @info Shows: The truth, over time
 @cat Townsfolk, Interface
-@see inspect, food, illness, mood
+@see inspect, food, illness, mood, chronicle
 Choose View > Town overview in the Messenger, or click the title of the ledger under the town, and the Messenger becomes the town's page. Like a dot-man's page (see [[inspect]]), it covers nothing: you can read it and watch the town at once. Contacts, Back to contacts or Esc take you back to the talk. If the window is too narrow for the Messenger, the page opens in a window of its own.
 
-The town writes down how it stands every quarter of a day, and the page charts what it has written. Rest the mouse on a chart to read the day under it. When the record grows long, the oldest part is kept more coarsely, so the whole life of the town stays on the chart. A town that became a sister keeps its own record; the new hamlet starts a fresh one. A town from before the record began starts its chart on the day it was first opened again.
+## Story
+The town's story, one season at a time, newest first. Each season is a chapter with a title drawn from the worst or the greatest thing that happened in it, such as a famine, a plague, a war, a fallen leader or a good harvest; a season when nothing much happened is a quiet one. The strongest few lines of each season show, and "Read on" unfolds the rest. These are the true lines, as they happened, before the chronicler puts them into the [[chronicle]] in their own words, and every few days a line names the dead. Names are links: click one to turn to that dot-man's page, or to the short page of someone gone. On top, a band shows what happened since you last opened the story. A town from before the story began starts its story on the day it was first opened again.
+
+## Faces
+Who stands out in town now: the leader, the chronicler, the eldest and the youngest, anyone lately widowed or who lately lost a parent, the newest arrival, the council, and the latest to die. Each card gives one or two lines from their own life story, and their name is a link to their page. Under the cards: how many live in town now, the most there have ever been, and how the remembered died.
+
+## Record
+The town writes down how it stands every quarter of a day, and the Record tab charts what it has written, on its own tabs: People, Food, Health and Relations. Rest the mouse on a chart to read the day under it. When the record grows long, the oldest part is kept more coarsely, so the whole life of the town stays on the chart. A town that became a sister keeps its own record; the new hamlet starts a fresh one. A town from before the record began starts its chart on the day it was first opened again.
 
 Like a dot-man's page, the overview tells the truth, not what reaches the leader (see [[hearsay]]), and it changes nothing (see [[witness]]).
 

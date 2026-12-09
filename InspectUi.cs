@@ -217,7 +217,8 @@ public partial class Program
             {
                 if (w != null) DotSwatch(pdl, at, sq, w);
                 else if (mem != null) DotSwatch(pdl, at, sq, mem.C, false);
-            }, name, w != null ? $"({sim.DoingWords(w)})" : "", w != null ? sim.DotSubtitle(w) : mem != null ? mem.H : $"No longer in {sim.Name}", ref back);
+            }, name, w != null ? $"({sim.DoingWords(w)})" : "", w != null ? sim.DotSubtitle(w) : mem != null ? mem.H : $"No longer in {sim.Name}", ref back,
+                w != null ? sim.DotSubtitle(w, true) : "");
 
             // The split: the tabbed facts take a little under half, the life story the rest, the bottom row its line.
             float boxH = line + 22, bh = line + 10;
@@ -298,9 +299,10 @@ public partial class Program
 
         // The top strip of a page in the Messenger, where the leader sits: a framed picture (drawn by pic at its
         // spot and size), a bold name with dim words after it, a line under it, and the Contacts button with the
-        // unread count on the right. Sets back when Contacts is clicked; returns the y below the strip.
+        // unread count on the right. A brief line stands in for sub when sub will not fit. Sets back when Contacts is
+        // clicked; returns the y below the strip.
         float PageTop(ImDrawListPtr dl, float x0, float x1, float y, MsnScheme sk, bool live, Action<ImDrawListPtr, Vector2, float> pic,
-            string name, string after, string sub, ref bool back)
+            string name, string after, string sub, ref bool back, string brief = "")
         {
             float line = ImGui.GetTextLineHeight();
             int unread = Contacts().Sum(r => r.Unread);
@@ -329,6 +331,7 @@ public partial class Program
             dl.PushClipRect(new Vector2(tx, y), new Vector2(ba.X - 6, y + ps), true);
             BoldText(dl, Px(tx, y + 2), sk.Text, name);
             if (after != "") dl.AddText(Px(tx + BoldW(name) + 6, y + 2), U(sk.Dim), after);
+            if (brief != "" && ImGui.CalcTextSize(sub).X > ba.X - 6 - tx) sub = brief;   // too long beside Contacts
             Rich(dl, new Vector2(tx, y + line + 6), 0, sub, sk.Motto);
             dl.PopClipRect();
             return y + ps + Gap;

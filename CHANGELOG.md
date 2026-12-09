@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.99.1 (2026-12-08)
+- Fixed: when two townsfolk held the same grudge against the leader (two councillors put out together), their "I haven't forgotten" messages popped up over and over. Each enemy now says it once.
+
+## 0.99.0 (2026-12-07)
+- News is always true and on time: no more missing, late or wrong reports, and no flattery for a feared leader.
+- The mood and sister town tips show the real amounts, with who told you each reason and when.
+- Hovering a building shows everyone inside in full, strangers included.
+
 ## 0.98.0 (2026-12-07)
 - The town overview now opens on the town's Story: each season is a chapter with a title like "The Famishing of Day 28" or "The Fall of General Jasper", the strongest lines first and the rest under "Read on", and what happened since you last looked on top.
 - A new Faces tab shows who stands out in town now (the leader, the eldest, the youngest, the newly widowed, the newest arrival, the lately gone), each with lines from their own life story.

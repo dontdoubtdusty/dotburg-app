@@ -12,6 +12,7 @@ partial class Sim
     const double PalFriendAt = 0.25, PalFriendKeep = 0.12;   // a friendship this strong makes a contact; it stays until it fades below Keep
     const double PalFoeAt = 0.35, PalFoeKeep = 0.2;          // the same for a grudge either way (a Blocked contact)
     const int PalFriendsMax = 5, PalFoesMax = 4;
+    const double PalHoldMargin = 0.1;                        // how much stronger a newcomer must be to bump a listed contact off a full list
     public int PalLeader;          // the leader the personal contacts belong to (0 before the first check); saved
     public int PalFriendsMade, PalFoesMade, PalLeaders;   // soak counters: contacts added, leaders signed in
     public double PalBestFriend, PalBestGrudge;           // soak: strongest friendship and grudge touching the leader, sampled
@@ -34,7 +35,7 @@ partial class Sim
         if (lw == null) return;
 
         // Who qualifies now: friendship or grudge in either direction, with a lower bar to stay than to join.
-        var want = new List<(Walker w, string role, double str)>();
+        var want = new List<(Walker w, string role, double str, bool listed)>();
         var listedPals = new Dictionary<string, Convo>();   // the leader's current contacts, looked up by key below
         foreach (var c in Convos) if (c.Kind == "pal" && !c.Gone) listedPals.TryAdd(c.Key, c);
         foreach (var w in Walkers)
@@ -45,12 +46,16 @@ partial class Sim
             var have = listedPals.GetValueOrDefault(PalKey(lid, w.Id));
             bool listed = have != null;
             PalBestFriend = Math.Max(PalBestFriend, friend); PalBestGrudge = Math.Max(PalBestGrudge, grudge);
-            if (grudge >= (listed ? PalFoeKeep : PalFoeAt)) want.Add((w, "foe", grudge));
-            else if (friend >= (listed && have!.Role == "friend" ? PalFriendKeep : PalFriendAt)) want.Add((w, "friend", friend));
-            else if (w.Id == PrevLeader) want.Add((w, grudge >= 0.25 ? "foe" : "friend", 0.01));
+            if (grudge >= (listed ? PalFoeKeep : PalFoeAt)) want.Add((w, "foe", grudge, listed && have!.Role == "foe"));
+            else if (friend >= (listed && have!.Role == "friend" ? PalFriendKeep : PalFriendAt)) want.Add((w, "friend", friend, listed && have!.Role == "friend"));
+            else if (w.Id == PrevLeader) want.Add((w, grudge >= 0.25 ? "foe" : "friend", 0.01, listed));
         }
-        var keep = want.Where(x => x.role == "friend").OrderByDescending(x => x.str).Take(PalFriendsMax)
-            .Concat(want.Where(x => x.role == "foe").OrderByDescending(x => x.str).Take(PalFoesMax)).ToList();
+        // A listed contact keeps its place unless a newcomer is clearly stronger (0.99.1): without the margin, two
+        // equal grudges (two councillors put out together) leapfrogged for the last slot as each faded on its own
+        // tick, and every swap deleted a chat and re-sent its hello, over and over.
+        double Rank((Walker w, string role, double str, bool listed) x) => x.str + (x.listed ? PalHoldMargin : 0);
+        var keep = want.Where(x => x.role == "friend").OrderByDescending(Rank).Take(PalFriendsMax)
+            .Concat(want.Where(x => x.role == "foe").OrderByDescending(Rank).Take(PalFoesMax)).ToList();
 
         // Contacts who left town, died or were taken go Offline; those who are no longer close are deleted.
         foreach (var c in Convos.Where(c => c.Kind == "pal" && !c.Gone).ToList())
@@ -62,7 +67,7 @@ partial class Sim
         TrimOffline();
 
         // New contacts say hello; a friend turned enemy says so once, then is blocked.
-        foreach (var (w, role, _) in keep)
+        foreach (var (w, role, _, _) in keep)
         {
             var c = Convos.FirstOrDefault(x => x.Key == PalKey(lid, w.Id));
             if (c != null && c.Role == role) continue;

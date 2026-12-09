@@ -88,7 +88,7 @@ partial class Sim
     // How a sister town regards this one, as a word and a colour for the legend.
     public (string word, int col) Attitude(Sister s) => AttitudeAt(s, RelOf(s));
 
-    // The attitude word and colour for a given regard (the true one, or the one the leader believes, Hearsay.cs).
+    // The attitude word and colour for a given regard.
     public (string word, int col) AttitudeAt(Sister s, double r)
     {
         if (r >= 0.6) return ("allied", 0x58c8b0);

@@ -9,15 +9,15 @@ class Seat
     public string How { get; set; } = "";     // appointed, elected, for life
 }
 
-// The council (0.88): four real dot-men who tell the leader what goes on, so the hearsay has names. A steward
+// The council (0.88): four real dot-men who tell the leader what goes on, so the news has names. A steward
 // (stores, fields, coffers), a captain (guards, war and fires), a physician (sickness) and a spymaster (what people
 // say: a gossip under gentle rule, an informer under harsh). A hamlet has two elders sharing the four jobs.
 // The leader picks, inside what the rule allows (favourites and kin under a crown, the pious under a temple, the
 // eldest under elders); communes and councils elect. Seats change hands by the rule: for life under elders, shrine,
 // founders and temple; with every election under commune and council; otherwise each new leader reshuffles.
-// How well a councillor tells depends on their traits, their bond with the leader and how long they have sat
-// (Hearsay.cs, CouncilFactor). Dropped councillors and passed-over climbers bear the leader a grudge.
-// The player never appoints, dismisses or votes. Uses Rng: who sits changes the town (grudges, hearsay).
+// They tell it true and on time (hearsay went in 0.99); Sources.cs names them under each reason in the tips.
+// Dropped councillors and passed-over climbers bear the leader a grudge.
+// The player never appoints, dismisses or votes. Uses Rng: who sits changes the town (grudges).
 partial class Sim
 {
     public readonly List<Seat> Council = new();
@@ -55,7 +55,7 @@ partial class Sim
     // A seat in words: "steward", "the elders".
     public static string SeatWord(string seat) => seat is "elder" or "elder2" ? "elder" : seat;
 
-    // A councillor's title and first name, as the Messenger and the hearsay name them.
+    // A councillor's title and first name, as the Messenger and the tips name them.
     string SeatTitle(Seat s, Walker w)
     {
         string n = CitizenFirst(w);
@@ -91,20 +91,6 @@ partial class Sim
             };
         }
         return Clamp(s, -1, 1);
-    }
-
-    // How much a councillor bends what the leader hears (Hearsay.cs): a multiplier on the odds that bad news goes
-    // missing or arrives wrong, 0.5 (able, close to the leader, long in the seat) to 2 (idle, bitter, new).
-    public double CouncilFactor(string role)
-    {
-        var s = SeatOf(role);
-        var w = s == null ? null : ById(s.Id);
-        var lw = LeaderWalker;
-        if (w == null || lw == null) return 1;
-        double bond = Math.Max(BondOf(w, lw.Id, "friend")?.Str ?? 0, BondOf(lw, w.Id, "friend")?.Str ?? 0) - (BondOf(w, lw.Id, "grudge")?.Str ?? 0);
-        double days = (Age - s!.Since) / DayMs;
-        double fresh = days < 4 ? 1 + 0.4 * (1 - days / 4) : 1;   // the first days in the seat they still learn the job
-        return Clamp(Math.Pow(2, -(Skill(w, s.Role) * 0.7 + bond * 0.5)) * fresh, 0.5, 2);
     }
 
     // ---------- the step ----------
@@ -351,6 +337,6 @@ partial class Sim
     public string CouncilLine() =>
         $"seats filled {CouncilFilled}, kept by a new leader {CouncilKept}, dropped or put out {CouncilDropped}, passed over {CouncilSnubbed}, dismissed {CouncilDismissed}, re-seated the moment they were dropped {CouncilReseated}, deepest grudge weighed {councilGrudgeMax:F2} (bar {councilGrudgeAt:F2})\n" +
         string.Join("\n", Council.Select(s => ById(s.Id) is { } w
-            ? $"{s.Role}: {SeatTitle(s, w)} ({string.Join(", ", CitizenTraits(w))}), {s.How}, {(Age - s.Since) / DayMs:F1} days, skill {Skill(w, s.Role):F2}, tells x{CouncilFactor(s.Role):F2}"
+            ? $"{s.Role}: {SeatTitle(s, w)} ({string.Join(", ", CitizenTraits(w))}), {s.How}, {(Age - s.Since) / DayMs:F1} days, skill {Skill(w, s.Role):F2}"
             : $"{s.Role}: gone"));
 }

@@ -35,7 +35,7 @@
 @portal The region | shot:war
 @portal Events | shot:fire
 @portal The Messenger | shot:window
-@fact ...that a feared leader hears less bad news, and a well-wisher may report praise nobody sings? See [[hearsay]].
+@fact ...that the mood tip names who told the leader each reason, and when? See [[tellers]].
 @fact ...that an idle mill gets a mention in the steward's morning report? See [[mill]].
 @fact ...that a wedding across a feud ends the feud? See [[feuds]].
 @fact ...that under some rules dot-men can go hungry beside a full mill? See [[food]].
@@ -51,16 +51,16 @@ New here? Read [[window]] first, then [[growth]] and [[dotmen]].
 @info Type: The way Dotburg is played
 @info Levers: None
 @cat Getting started
-@see hearsay, leader
+@see tellers, leader
 Dotburg has no levers on purpose. Nothing you click changes what happens in the town. The leader makes choices, the townsfolk make choices, and the weather and the dice do the rest.
 
-What you learn is what reaches the seat. People tell the leader what they know or what they want the leader to hear. Some news arrives late, some never arrives, and some is wrong. A feared leader hears more good news than there is. See [[hearsay]].
+What you learn is true and comes as it happens. Each piece of news still has a teller: the steward, the physician, a friend, a letter. See [[tellers]].
 
-The picture of the town is always true: you see every dot-man walk where they walk. What you cannot see is why. The words, the bars and the tips are where the gaps are.
+The picture of the town shows every dot-man walk where they walk. The words, the bars and the tips say why.
 
-There is one way past the gaps: click a dot-man to see the truth about them, their bonds, their health and their life story (see [[inspect]]). Looking changes nothing.
+Click a dot-man to see everything about them, their bonds, their health and their life story (see [[inspect]]). Looking changes nothing.
 
-When the leader dies, falls or loses a vote, the seat passes on, and you see the town through the next leader's eyes, with their own friends and their own blind spots.
+When the leader dies, falls or loses a vote, the seat passes on, and you see the town through the next leader's eyes, with their own friends and their own council.
 
 The aim is a feeling of smallness: one town among many, in a world that barely notices it. Things happen, people pass, and the town goes on.
 
@@ -74,7 +74,7 @@ The aim is a feeling of smallness: one town among many, in a world that barely n
 The window has three parts.
 
 ## The town window
-The big window on the left. Its title is the town's name and size. Under the title is the government band: the town's banner, its [[rules|rule]], the [[leader]] with their traits and health, the treasury, and the Townsfolk bar, which shows how the leader believes the town feels (see [[mood]]). Below that is the picture of the town itself. Short calls from the [[crier|town crier]] rise over the picture and fade.
+The big window on the left. Its title is the town's name and size. Under the title is the government band: the town's banner, its [[rules|rule]], the [[leader]] with their traits and health, the treasury, and the Townsfolk bar, which shows how the town feels (see [[mood]]). Below that is the picture of the town itself. Short calls from the [[crier|town crier]] rise over the picture and fade.
 
 The circular arrow in the title bar starts a new region (see [[charter]]). Dotburg asks first and backs the old town up.
 
@@ -85,7 +85,7 @@ Under the town window. Its title gives the day, the season and the weather. It s
 On the right, if the window is wide enough. It is the leader's own Messenger account. See [[messenger]].
 
 ## Hovering
-Rest the mouse on a building, a piece of [[land]], a bar or a sister to see more. Tips show words, not exact numbers, and they show what the leader knows, not the whole truth.
+Rest the mouse on a building, a piece of [[land]], a bar or a sister to see more. The mood and sister tips show every reason with its amount, and under it who told the leader.
 
 ## Clicking
 Click a dot-man on the picture, or a building and then a name, to turn the Messenger into their page: the truth about them. See [[inspect]].
@@ -469,7 +469,7 @@ The townsfolk are dot-men and dot-women; their children are dotlets. Each one ha
 
 Dot-men walk where they act: to work, to the counters, to a friend's house, to a fire with a bucket, to the scaffolding. You can see what they carry. You cannot see what they think.
 
-The leader knows friends, family, foes and councillors well. A stranger is known only by repute, which is sometimes wrong. See [[hearsay]].
+A building's tip shows everyone inside with their traits and feelings, and says when one is the leader's friend, kin, foe or councillor.
 
 Click a dot-man, or the building they are in, to see the truth about them: see [[inspect]].
 
@@ -481,10 +481,10 @@ Click a dot-man, or the building they are in, to see the truth about them: see [
 @info Tabs: General, Bonds, Health, and the life story under them
 @info Shows: The truth
 @cat Townsfolk, Interface
-@see dotmen, bonds, witness, hearsay, overview
+@see dotmen, bonds, witness, tellers, overview
 Click a dot-man on the picture and the Messenger becomes their page. Click a building to see who is in it or lives there, then click a name; if only one dot-man is there, their page opens at once. Nothing covers the town, so you can read about them and watch them at once, and clicking another dot-man turns the page to them. Contacts, at the top right, takes you back to the talk and counts the messages that came meanwhile; so does Back to contacts, or Esc. If the window is too narrow for the Messenger, the page opens in a window of its own. Nobody indoors shows on the picture, so at night a house is the way in.
 
-A dot-man's page is the one place where Dotburg tells you the truth. The tips, the crier and the contacts give what reaches the leader's seat (see [[hearsay]]); the page gives what is so. It still changes nothing: you look, you do not steer (see [[witness]]).
+A dot-man's page is the fullest look at one dot-man: everything the tips say and much more. It still changes nothing: you look, you do not steer (see [[witness]]).
 
 ## General
 Their name, what they are doing, their age and colour sit above the tabs, where the leader usually is. General gives their home and who shares it; what they are doing right now; their work, if they have more than everyone's share of carrying, building and fire-fighting; their family; how they came to town; and their [[traits]], each with what it means.
@@ -523,7 +523,7 @@ Who stands out in town now: the leader, the chronicler, the eldest and the young
 ## Record
 The town writes down how it stands every quarter of a day, and the Record tab charts what it has written, on its own tabs: People, Food, Health and Relations. Rest the mouse on a chart to read the day under it. When the record grows long, the oldest part is kept more coarsely, so the whole life of the town stays on the chart. A town that became a sister keeps its own record; the new hamlet starts a fresh one. A town from before the record began starts its chart on the day it was first opened again.
 
-Like a dot-man's page, the overview tells the truth, not what reaches the leader (see [[hearsay]]), and it changes nothing (see [[witness]]).
+Like a dot-man's page, the overview changes nothing (see [[witness]]).
 
 ## People
 How many dot-men live in town and how many of them are dotlets, over time; how many were born, died, came to live here and left; and when the town was at its biggest and smallest.
@@ -773,7 +773,7 @@ The grey plague is rare and deadly. It can arrive on its own or with a plague sw
 @info Hamlet rules: Elders, headman, founding family, shrine keepers
 @info Village rules: Commune, council, mayoralty, guild, theocracy, monarchy, junta, party state
 @cat Rule
-@see leader, council, hearsay
+@see leader, council, tellers
 A new town starts as [[settlers]] with no rule and no leader. Once enough grown dot-men live there, they settle on a hamlet rule that suits who they are. When the hamlet becomes a village, it chooses a real rule: the townsfolk's traits lean the choice, so does the sitting leader's, and old habits carry over from the hamlet rule. The crier says why it went the way it did. A leader the new rule suits often stays on.
 
 ## Hamlet rules
@@ -795,7 +795,7 @@ A new town starts as [[settlers]] with no rule and no leader. Once enough grown 
 | [[party|Party state]] | Protector | Yes | More patrols |
 
 ## Harsh and gentle
-Harsher rules bring guards, curfews, arrests and rallies, keep the granary shut, and make the leader feared, which changes what reaches the seat (see [[hearsay]]). Gentle rules care more for the sick and the hungry.
+Harsher rules bring guards, curfews, arrests and rallies, keep the granary shut and make the leader feared. Gentle rules care more for the sick and the hungry.
 
 ## Rules change
 Coups, revolutions, army takeovers, strongmen and collapses can change the rule, usually in a crisis: sickness, hunger, a lost war, ruins or empty coffers. The crier names the cause.
@@ -929,7 +929,7 @@ A general rules with curfew and patrols. Guards stand at every counter in a shor
 @info Granary: Shut, ration cards
 @info Motto: The Party thanks you
 @cat Rule, Village rules
-@see rules, guards, hearsay
+@see rules, guards, tellers
 A protector rules through curfew, patrols, informers and rallies. Ration cards are issued, one meal a head. Arrests are common, and a feared protector hears little bad news. A party state can collapse, and the town usually turns to a [[commune]] or [[rulecouncil|council]].
 
 == leader | The leader | Rule
@@ -940,9 +940,9 @@ A protector rules through curfew, patrols, informers and rallies. Ration cards a
 @see leaderhealth, council, pals, roll
 The leader is one of the townsfolk, chosen in the rule's own way: elected, inherited, appointed, or simply the one who rose. They keep their own name and traits, and after a day in office they earn an epithet from their nature, such as "the Honest". A proud leader always gets a statue.
 
-The leader's traits shape the town: how happy it is, how often they arrest, how they care for the sick, how the treasury fares, how likely a plot, a revolt or a scandal is. They also shape what the leader hears (see [[hearsay]]) and the colour of their [[messenger|Messenger]].
+The leader's traits shape the town: how happy it is, how often they arrest, how they care for the sick, how the treasury fares, how likely a plot, a revolt or a scandal is. They also shape the colour of their [[messenger|Messenger]].
 
-A reign ends with death, an assassination, a coup, a lost election, a rule change or stepping down. The seat passes, and so does your view: the new leader has their own friends, enemies and blind spots. A former leader who stays in town keeps their title as "former". Every reign is kept on the [[roll|roll of leaders]].
+A reign ends with death, an assassination, a coup, a lost election, a rule change or stepping down. The seat passes, and so does your view: the new leader has their own friends and enemies. A former leader who stays in town keeps their title as "former". Every reign is kept on the [[roll|roll of leaders]].
 
 The government band shows the leader's traits, age and health. Hover it for more.
 
@@ -967,19 +967,19 @@ The leader and every former leader still in town have a body that is followed cl
 They age, and age brings complaints: a weak heart, a growth the physician may cut out, a stroke, frailty, falls, a bad back, failing eyes. Wounds sit on a body part, bleed until tended, may fester, and can leave a scar, a limp or a lost hand.
 
 ## Attempts on the leader's life
-An assassination is an attempt, and it can fail. It may be a knife, a crossbow, a club or poison, and the weapon leans by the rule. A dot-man with a deep grudge against the leader may be the one who tries; the line says where the grudge began. The assassin is usually caught, or flees to a sister town. A survived attempt shakes things loose: for a while afterwards people speak plainly to the leader (see [[hearsay]]). Under a harsh rule a crackdown follows.
+An assassination is an attempt, and it can fail. It may be a knife, a crossbow, a club or poison, and the weapon leans by the rule. A dot-man with a deep grudge against the leader may be the one who tries; the line says where the grudge began. The assassin is usually caught, or flees to a sister town. Under a harsh rule a crackdown follows.
 
 The government band shows a word for the leader's health. Hover it for the full chart.
 
 == mood | Mood | Rule
 @info Shown: The Townsfolk bar
 @info Words: Angry, uneasy, content, joyful
-@info Is: The leader's belief
+@info Is: The town's true mood
 @cat Rule, Interface
-@see hearsay, rules
-The Townsfolk bar in the government band shows how the leader believes the town feels, from angry through uneasy and content to joyful. It is the leader's belief, not the truth (see [[hearsay]]).
+@see tellers, rules
+The Townsfolk bar in the government band shows how the town feels, from angry through uneasy and content to joyful.
 
-Every rule has its own usual level. On top of that, many things lift or weigh on the mood: hunger, illness, sealed houses, fires and ruins, war, a festival, market day, walks in the grove, an omen in the sky, the leader's own nature. Hover the bar to see the reasons as they were told, who told them and when.
+Every rule has its own usual level. On top of that, many things lift or weigh on the mood: hunger, illness, sealed houses, fires and ruins, war, a festival, market day, walks in the grove, an omen in the sky, the leader's own nature. Hover the bar to see every reason with how much it weighs, and who told the leader and when.
 
 Mood matters. An unhappy town has fewer weddings and more emigrants, and is more likely to see plots, coups and revolutions. A liked leader sways the town more when it chooses its rule.
 
@@ -988,7 +988,7 @@ Mood matters. An unhappy town has fewer weddings and more emigrants, and is more
 @info In a hamlet: Two elders
 @info Meets: Once a day at the seat
 @cat Rule
-@see hearsay, rules, hall
+@see tellers, rules, hall
 > For the gentle village rule, see [[rulecouncil|Council (rule)]].
 
 From the village on, the leader rules with four councillors, each a real dot-man with a seat and a job.
@@ -1005,33 +1005,31 @@ A hamlet has two elders who share the jobs. Settlers have no council.
 The [[rules|rule]] decides how seats are filled. A monarchy favours friends and kin, a theocracy the pious, a guild the greedy and thrifty, a junta and party state the hard, and elders the eldest. Communes and councils vote their councillors in by friendship. Some rules seat councillors for life; under others each new leader reshuffles, keeping those they like. When a revolution or a coup brings in a new rule and a new leader, the old council stands down and the new rule fills every seat; a leader who stays on under a new title keeps theirs. A dot-man passed over or put out of the council may bear a grudge.
 
 ## Why it matters
-Councillors are where most of the leader's news comes from. A skilled councillor on good terms with the leader reports truly; a poor one, or one who resents the leader, misses or bends bad news. New councillors take a few days to find their feet. See [[hearsay]].
+Councillors are where most of the leader's news comes from: the steward tells of stores and coffers, the physician of the sick, the spymaster of what people say. The tips name them under what they told. See [[tellers]].
 
 Each councillor has their own chat in the Council group of the [[messenger|Messenger]]. Once a day the council walks to the seat to meet.
 
-== hearsay | Hearsay | Rule
-@info Shows: What reached the leader
+== tellers | Who tells the leader | Rule
+@info Shows: Where the news came from
 @info Tellers: Councillors, friends, the chronicler, market talk, letters
-@info Worse under: A feared leader
+@info News is: True and on time
 @cat Rule, Interface
 @see witness, council, mood
-What the tips show is what reached the leader, not the truth. The Townsfolk bar, the mood tip, the sister tips and what you know about strangers are all hearsay.
+Everything the tips, the crier and the chronicle say is true, and it comes as it happens. Under each reason in the mood and sister tips, in grey, is who told the leader and when.
 
 ## Who tells the leader what
-| News | Told by | Arrives |
-| Weather, fires, war, floods, the comet, the rule | Anyone can see it | At once, and true |
-| Hunger, panic, crowding, the coffers | The steward | A few hours late |
-| The sick | The physician | A few hours late |
-| How the town feels about the leader | The spymaster, a friend, the chronicler, market talk | Hours to a day or more |
-| The sister towns | Letters and travellers | Late and patchy |
+| News | Told by |
+| Weather, fires, war, floods, the comet, the rule | Anyone can see it |
+| Hunger, panic, crowding, the coffers | The steward |
+| The sick | The physician |
+| How the town feels about the leader, feuds | The spymaster, else a friend, the chronicler or market talk |
+| The sister towns' rulers | Travellers |
+| The rest of the sister towns' news | Their letters |
 
-Each reason in a tip shows how much it weighs in words, who told it and how long ago.
-
-## Dread
-The more the leader is feared, the less bad news reaches them. A harsh rule, or a cruel, proud or vengeful leader, makes people stay silent or soften what they say, and a well-wisher may report praise nobody sings. Good news grows in the telling. A humble, tolerant or merciful leader hears more. Friends tell it straight. A survived attempt on the leader's life makes people speak plainly for a while.
+When a seat on the [[council]] is empty, its news comes as gossip instead.
 
 ## When the seat passes
-A new leader starts knowing nothing and hears everything afresh, with their own blind spots.
+A new leader hears everything at once; the tellers change with them (a friend of the old leader is no friend of the new one).
 
 == guards | Guards and arrests | Rule
 @info Kept by: Harsher rules
@@ -1209,7 +1207,7 @@ Everyone types in their own hand, shaped by their traits: some neatly, some in l
 @info File: chronicle.txt in the save folder
 @info Slant: The chronicler's own
 @cat The Messenger
-@see crier, hearsay
+@see crier, tellers
 The chronicle is the town's history: changes of size and rule, elections, leaders' deaths and coups, wars, harvests, famines and plagues, great fires, the first of each kind of public building, and dealings with the sister towns. Everyday deaths and small news stay out.
 
 It is kept by a dot-man, the chronicler, in their own voice. A gloomy chronicler notes burials, a cheerful one weddings, a curious one strangers. A chronicler who likes the leader praises them and leaves out some arrests; one with a grudge sneers. When the chronicler dies, leaves or rises to lead, the pen passes on.

@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.98.0";
+    const string Version = "Dotburg 0.99.1";
 
     [STAThread]
     static void Main(string[] args)
@@ -151,8 +151,6 @@ public partial class Program
                 else if (args[i] == "--inspect-tab" && i + 1 < args.Length) testTab = int.Parse(args[++i]);   // ...on this tab (0 General to 2 Health; -1 closed, ring kept)
                 else if (args[i] == "--inspect-gone") testGone = true;   // screenshot the short page of the last townsman to go
                 else if (args[i] == "--pick" && i + 1 < args.Length) testPick = int.Parse(args[++i]);   // screenshot the who-is-here list for lot N (0-based)
-                else if (args[i] == "--truth") Sim.Truth = true;   // tips show the real numbers, not hearsay (Hearsay.cs)
-                else if (args[i] == "--dread") Sim.ForceDread = 0.8;   // every leader feared (Hearsay.cs), to measure the feared band
             }
             // --seed N with --soak: the same town (or the same run on from a save) every time, so a fix can be compared before and after (0.97.1).
             { int sa = Array.IndexOf(args, "--seed"); if (soak > 0 && sa >= 0 && sa + 1 < args.Length) sim = new Sim(int.Parse(args[sa + 1])); }
@@ -377,7 +375,7 @@ public partial class Program
                 string.Join("\n", sim.SayLog!.Where(l => Illness.Any(k => l.Contains(k)))) +
                 $"\n--- sister rulers ---\n{sim.SayLog!.Count(Sim.RulerDeathLine)} ruler deaths in {ticks * Sim.TickMs / Sim.DayMs:F0} days\n" +
                 string.Join("\n", sim.SayLog!.Where(Sim.RulerDeathLine).Take(30)));
-            File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "soak.txt"), $"\n--- hearsay ---\n{sim.HearsayLine()}\n--- leaders ---\n{sim.ReignsLine()}\n--- council ---\n{sim.CouncilLine()}\n--- notables ---\n{sim.KeepersLine()}\n--- life stories ---\n{sim.StoriesLine()}\nremembered endings: {string.Join(", ", sim.Dead.GroupBy(m => string.Join(' ', m.H.Split(' ').Take(2))).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}"))}; with a raw tag {sim.Dead.Count(m => m.H.Contains('#'))} (should be 0); with no ending {sim.Dead.Count(m => m.H == $"Left {sim.Name}")} (should be 0); {string.Join(", ", sim.Dead.Where(m => m.H.StartsWith("Went while")).Select(m => m.H))}\n--- town record ---\n{sim.TalliesLine()}\n--- town story ---\n{sim.StoryRecordLine()}\n{string.Join("\n", sim.SayLog!.Where(l => l.Contains("council") || l.Contains("elders of")).TakeLast(25))}\n");
+            File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "soak.txt"), $"\n--- sources ---\n{sim.SourcesLine()}\n--- leaders ---\n{sim.ReignsLine()}\n--- council ---\n{sim.CouncilLine()}\n--- notables ---\n{sim.KeepersLine()}\n--- life stories ---\n{sim.StoriesLine()}\nremembered endings: {string.Join(", ", sim.Dead.GroupBy(m => string.Join(' ', m.H.Split(' ').Take(2))).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}"))}; with a raw tag {sim.Dead.Count(m => m.H.Contains('#'))} (should be 0); with no ending {sim.Dead.Count(m => m.H == $"Left {sim.Name}")} (should be 0); {string.Join(", ", sim.Dead.Where(m => m.H.StartsWith("Went while")).Select(m => m.H))}\n--- town record ---\n{sim.TalliesLine()}\n--- town story ---\n{sim.StoryRecordLine()}\n{string.Join("\n", sim.SayLog!.Where(l => l.Contains("council") || l.Contains("elders of")).TakeLast(25))}\n");
             // How chatty the Messenger is: lines per town day over the last 10 days, by kind of chat, and a sample.
             double days = Math.Min(10, Math.Max(1, sim.Age / Sim.DayMs));
             var kinds = sim.Convos.GroupBy(c => c.Kind).Select(g =>

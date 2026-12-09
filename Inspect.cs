@@ -33,12 +33,14 @@ partial class Sim
     // The town pixel a dot-man is at (their dot, or their building's door when indoors), and whether they are indoors.
     public (int x, int y, bool inside) DotSpot(Walker w) => (Ox + w.X, Oy + w.Y, w.Mode == Mode.Inside);
 
-    // "39, a yellow dot-man of Coldwell"; a dotlet's age is in days.
-    public string DotSubtitle(Walker w)
+    // "39, a yellow dot-man of Coldwell"; a dotlet gives the day they were born. Brief leaves out the town (and the
+    // time of day), for a page too narrow for the whole line.
+    public string DotSubtitle(Walker w, bool brief = false)
     {
         string colour = Content.DotNames[Math.Clamp(w.C, 0, Content.DotNames.Length - 1)];
-        if (w.Kid != 0) return $"A {colour} dotlet of {Name}, born {WhenWords(w.Born).ToLowerInvariant()}";
-        return $"{YearsOfDot(w)}, {An(colour)} dot-man of {Name}";
+        if (w.Kid != 0) return brief ? $"A {colour} dotlet, born day {(int)Math.Floor(w.Born / DayMs) + 1}"
+            : $"A {colour} dotlet of {Name}, born {WhenWords(w.Born).ToLowerInvariant()}";
+        return brief ? $"{YearsOfDot(w)}, {An(colour)} dot-man" : $"{YearsOfDot(w)}, {An(colour)} dot-man of {Name}";
     }
 
     // What they are doing this moment.

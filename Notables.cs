@@ -69,16 +69,6 @@ partial class Sim
         if (changed) TrimOffline();
     }
 
-    // A flatterer for a feared leader: a friend of theirs, else a councillor; null when there is nobody.
-    Walker? Flatterer()
-    {
-        var lw = LeaderWalker;
-        if (lw == null) return null;
-        var friend = Walkers.Where(w => !w.Gone && !w.Lead && w.Kid == 0 && BondOf(w, lw.Id, "friend") != null)
-            .OrderByDescending(w => BondOf(w, lw.Id, "friend")!.Str).ThenBy(w => w.Id).FirstOrDefault();
-        return friend ?? Council.Select(s => ById(s.Id)).FirstOrDefault(w => w != null);
-    }
-
     // Soak summary: who holds each job now, and every notable chat ever opened.
     public string KeepersLine() =>
         string.Join(", ", new[] { "baker", "grocer", "ringleader" }.Select(r => $"{r}: {(NotableOf(r) is { } w ? CitizenName(w) + " #" + w.Id : "nobody")}"))

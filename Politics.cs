@@ -576,7 +576,6 @@ partial class Sim
         }
         if (dead) { lw.End = $"{LastKillEnd} by {who ?? "an assassin"}"; Murdered(lw, line); Feud(); return; }
         Nudge(-0.05, "an attempt on the leader");
-        HearCrisis();   // the leader learns what was kept from them (Hearsay.cs, 0.87.2)
         Say(line);
         Note(line);
         Feud();

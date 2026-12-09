@@ -267,34 +267,20 @@ partial class Sim
 
     // Who a dot-man loves, likes and hates, for the hover tip: the spouse, the closest friend and the deepest grudge,
     // each shown (until 0.86 only the single strongest bond was, which was nearly always a grudge).
-    // For a stranger (known false) only what gossip carries: the spouse (weddings are public), a close friendship and a
-    // deep grudge (Hearsay.cs).
-    string Feelings(Walker w, bool known = true)
+    string Feelings(Walker w)
     {
         var parts = new List<string>();
         var sp = SpouseOf(w);
         if (sp != null) parts.Add($"loves {NameOfId(sp.Id)}, their spouse");
         var friend = w.Bonds.Where(b => b.Kind == "friend" && (sp == null || b.Who != sp.Id)).OrderByDescending(b => b.Str).FirstOrDefault();
-        if (friend != null && (known || friend.Str >= 0.6)) parts.Add($"{(friend.Str >= 0.6 ? "close to" : friend.Str >= 0.3 ? "friends with" : "fond of")} {NameOfId(friend.Who)}");
+        if (friend != null) parts.Add($"{(friend.Str >= 0.6 ? "close to" : friend.Str >= 0.3 ? "friends with" : "fond of")} {NameOfId(friend.Who)}");
         var foe = w.Bonds.Where(b => b.Kind == "grudge").OrderByDescending(b => b.Str).FirstOrDefault();
-        if (foe != null && (known || foe.Str >= 0.5)) parts.Add($"{(foe.Str >= 0.5 ? "hates" : "has words with")} {NameOfId(foe.Who)} ({foe.Why})");
+        if (foe != null) parts.Add($"{(foe.Str >= 0.5 ? "hates" : "has words with")} {NameOfId(foe.Who)} ({foe.Why})");
         return parts.Count == 0 ? "" : "; " + string.Join("; ", parts);
     }
 
-    // What anyone could see of a stranger (0.87.2): what they are at right now, and where they live.
-    string Seen(Walker w, int rank)
-    {
-        var p = new List<string>();
-        if (w.Goal == Goal.Build) p.Add("works on the building site");
-        else if (w.Good >= 0) p.Add($"carries {((Good)w.Good).ToString().ToLowerInvariant()}");
-        int h = HomeOf(w);
-        if (h == rank) p.Add("lives here");
-        else if (h >= 0) p.Add($"lives in the {Content.Label(Built[h])} on lot {h + 1}");
-        return string.Join("; ", p);
-    }
-
-    // Lines for a building's hover tip: who is in or at it. People the leader knows show their traits and feelings;
-    // strangers show what is said of them (Hearsay.cs).
+    // Lines for a building's hover tip: who is in or at it, each with their traits and feelings, and how the leader
+    // knows them when they do. (Until 0.99 strangers showed only what was said of them, sometimes wrongly.)
     public IEnumerable<string> PeopleAt(int rank)
     {
         int n = 0;
@@ -304,17 +290,9 @@ partial class Sim
             if (++n > 4) yield break;
             string how = KnownAs(w);
             string who = w.Lead ? LeaderTitle : w.Kid != 0 ? $"{CitizenName(w)} (a dotlet)" : $"{CitizenName(w)}, {YearsOfDot(w)}";
-            if (how is not ("" or "known" or "you")) who += $" ({how})";
-            if (how != "")
-            {
-                var tr = TraitsOf(w);
-                yield return $"{who}: {string.Join(", ", tr.Where(Traits.Exists).Select(k => Traits.Get(k).Name))}{Feelings(w)}.";
-            }
-            else
-            {
-                string body = string.Join("; ", new[] { Repute(w), Seen(w, rank) }.Where(s => s != "")) + Feelings(w, false);
-                yield return body == "" ? $"{who}." : $"{who}: {body.TrimStart(';', ' ')}.";
-            }
+            if (how is not ("" or "you")) who += $" ({how})";
+            string body = string.Join(", ", TraitsOf(w).Where(Traits.Exists).Select(k => Traits.Get(k).Name)) + Feelings(w);
+            yield return body == "" ? $"{who}." : $"{who}: {body.TrimStart(';', ' ')}.";
         }
     }
 }

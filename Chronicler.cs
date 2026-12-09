@@ -4,8 +4,7 @@ namespace Dotburg;
 
 // The chronicler (0.69): the chronicle is written by a dot-man of the town, not by the app. Their traits decide how
 // it reads: a remark in their voice after a line, what they choose to write down beyond the major events, and how
-// they write about the leader (a friend flatters, an enemy sneers, and a friend of the leader quietly leaves out
-// the arrests). Each line is signed "~Name (Trait)" so the Messenger can show it in their font and colour, and the
+// they write about the leader (a friend flatters, an enemy sneers; nothing true is left out since 0.99). Each line is signed "~Name (Trait)" so the Messenger can show it in their font and colour, and the
 // chronicle changes hands (and looks) when they die, leave or are raised to lead. All choices use chatRng, so the
 // chronicler never changes what happens in the town.
 partial class Sim
@@ -68,8 +67,8 @@ partial class Sim
         ChronicleQueue.Add($"- {d:yyyy-MM-dd HH:mm} | {Name}, day {DayNumber}, {SeasonNow.Name} | {text}{sign}");
     }
 
-    // A line about to be chronicled, as the chronicler would put it: maybe left out, maybe with a remark after it.
-    // Returns null when they leave it out.
+    // A line about to be chronicled, as the chronicler would put it: maybe with a remark after it. Returns null when
+    // they leave it out (nothing does since 0.99).
     string? Pen(string text)
     {
         var w = Chronicler;
@@ -83,8 +82,7 @@ partial class Sim
             hate = BondOf(w, lw.Id, "grudge")?.Str ?? 0;
         }
         string kind = KindOf(text);
-        // A friend of the leader would rather not write down the leader's arrests and crackdowns.
-        if (love >= 0.3 && Regex.IsMatch(text, @"taken away|arrest|crackdown|rounded up", RegexOptions.IgnoreCase) && chatRng.NextDouble() < 0.6) return null;
+        // (Until 0.99 a friend of the leader left out 60% of the arrests; since hearsay went nothing true is left out.)
 
         string? remark = null;
         string lead = Leader?.Name ?? "";

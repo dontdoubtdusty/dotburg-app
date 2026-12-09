@@ -300,7 +300,7 @@ partial class Sim
         StepBrigade(Daylight());
         StepVisitors();
         if (TickNo % 27 == 0) StepPals();   // the leader's own contacts and the chronicler's pen, every 3 s or so
-        if (TickNo % 27 == 13) StepHearsay();   // what reaches the leader (Hearsay.cs), also every 3 s or so
+        if (TickNo % 27 == 13) StepSources();   // who told the leader what (Sources.cs), also every 3 s or so
         if (TickNo % 27 == 20) StepCouncil();   // who sits on the council (Council.cs)
         if (TickNo % 27 == 22) StepKeepers();   // who keeps the shops and who stirs trouble (Notables.cs)
         StepTally();   // the town's record for the overview page (History.cs)

@@ -1,0 +1,30 @@
+{
+  "archived": false,
+  "checklist": [
+    {
+      "completed": false,
+      "id": "inspect-hone-0",
+      "text": "Keep the tab when switching dot-men"
+    },
+    {
+      "completed": false,
+      "id": "inspect-hone-1",
+      "text": "Links in InspectSummary and leader story lines"
+    },
+    {
+      "completed": false,
+      "id": "inspect-hone-2",
+      "text": "Clicks checked live by hand"
+    }
+  ],
+  "columnId": "test",
+  "createdAt": 1796817600000,
+  "description": "Plan step 1. Built in 0.95 to 0.96.2. Waiting for the owner to use it, then a hone from the list in the plan.",
+  "order": 10,
+  "priority": "",
+  "tags": [
+    "Hone"
+  ],
+  "title": "Hone: the dot-man page",
+  "updatedAt": 1796817600000
+}

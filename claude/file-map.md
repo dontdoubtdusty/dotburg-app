@@ -77,6 +77,7 @@ Line counts are rough (refreshed Nov 14, 2026, version 0.86.0; Hearsay.cs added 
 |---|---|
 | `CLAUDE.md` | Rules, run and test, gotchas. Loaded every session; kept short. |
 | `claude/` | This folder: file map, session log, vision (plus `voices-vision.md`, the planned dialogue generator), systems (`systems.md`, how each system works, read by section), next-session plan, versioning rules (a copy of the GitHub root's), instructions slot, checkup results (`checkup.md`: baseline numbers, open list, log), and the mechanics tool (`design-doc.html`, data block inside; update it with every feature, see CLAUDE.md). |
+| `Board.bat` | Rebuilds the read-only task board (`claude/board/dotburg/`, one card per plan step; shared kit `../claude/kit/board/`) into `claude/board.html` and opens it. Claude keeps the cards in step with `next-session-plan.md`, which holds the detail. |
 | `Build Dotburg.bat` | Publishes Release to `..\Dotburg Town` and makes the Desktop and Start menu shortcuts. Run after meaningful changes (close the app first). |
 | `DotburgApp.csproj` | .NET 10, Raylib-cs 8, ImGui.NET, rlImgui-cs; copies `resources/`. |
 | `resources/voices.txt` | The Voices phrase file: tagged hand-written parts (format at its top). Check it with `--voices`. |

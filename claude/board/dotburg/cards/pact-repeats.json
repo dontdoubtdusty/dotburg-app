@@ -1,0 +1,14 @@
+{
+  "archived": false,
+  "checklist": [],
+  "columnId": "ideas",
+  "createdAt": 1796817600000,
+  "description": "The same pair of sisters signs a trade agreement every few days (four times in 18 days in the real save): the roll has no memory. A fix (remember pacts, or a lapse line) is a design change.",
+  "order": 20,
+  "priority": "",
+  "tags": [
+    "Design question"
+  ],
+  "title": "Question: sister trade agreements repeat",
+  "updatedAt": 1796817600000
+}

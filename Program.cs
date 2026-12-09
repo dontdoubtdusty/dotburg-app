@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.99.1";
+    const string Version = "Dotburg 0.99.2";
 
     [STAThread]
     static void Main(string[] args)
@@ -368,7 +368,7 @@ public partial class Program
             File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "soak.txt"),
                 $"rule {sim.G.Name}, {sim.LeaderTitle}, mood {sim.Mood:F2}; weather {sim.WxWord}; {ticks} ticks = {sim.Age / Sim.DayMs:F1} days: {sim.Name}, {Sim.TierNames[sim.Tier - 1]}, {sim.Walkers.Count} dot-men, {sim.Built.Count} buildings, pool {sim.Pool:F1}, founded {sim.Founded}, gold {sim.Gold:F0}\n" +
                 $"land: {string.Join(", ", sim.Land.Select(l => $"{Sim.LandKinds[l.K]} ({l.Tx},{l.Ty})"))}; {string.Join(", ", sim.LandTally.Select(t => $"{t.Key} {t.Value}"))}\n" +
-                $"builders: {sim.SitesDone} sites finished, {(sim.SiteTicks == 0 ? 0 : 100.0 * sim.IdleSiteTicks / sim.SiteTicks):F0}% of site time idle, avg {(sim.SitesDone == 0 ? 0 : sim.SiteTicks * Sim.TickMs / 1000.0 / sim.SitesDone):F0} s a site open, {sim.GrowWaits} growth steps held back; newcomers let in short of food {sim.ShortSettlers} (should be 0); {sim.SayLog!.Count(l => l.Contains("fall from the scaffolding"))} scaffold falls\n" +
+                $"builders: {sim.SitesDone} sites finished, {(sim.SiteTicks == 0 ? 0 : 100.0 * sim.IdleSiteTicks / sim.SiteTicks):F0}% of site time idle, avg {(sim.SitesDone == 0 ? 0 : sim.SiteTicks * Sim.TickMs / 1000.0 / sim.SitesDone):F0} s a site open, {sim.GrowWaits} growth steps held back; newcomers let in short of food {sim.ShortSettlers} (should be 0); {sim.SayLog!.Count(l => l.Contains("fall from the scaffolding"))} scaffold falls; guards vanished off the gate {sim.GuardsVanished} (should be 0)\n" +
                 string.Join("\n", sim.Sisters.Select(s => $"sister {s.Name} {s.Total}/{s.Cap} {s.Gov} rel {sim.RelOf(s):F2} gold {sim.GoldOf(s):F0}")) + "\n" +
                 string.Join("\n", sim.ChronicleQueue.Take(40)) + "\n--- region lines ---\n" +
                 string.Join("\n", sim.SayLog!.Where(l => Regions.Any(k => l.Contains(k))).Take(120)) + "\n--- illness and leaders ---\n" +

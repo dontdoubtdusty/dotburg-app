@@ -20,6 +20,8 @@ partial class Sim
     public Dictionary<string, int> Regnal = new();  // how many sovereigns have borne each name
     double polClock;
     readonly List<Walker> guards = new();           // patrols and escorts: not citizens, not saved
+    readonly List<Walker> guardsBefore = new();     // last tick's guards, to catch any that vanish
+    public int GuardsVanished;                      // soak: guards gone from the picture anywhere but the west gate (should be 0)
 
     public Gov G => Govs.Get(GovKey);
     // An event moves the mood at once; why is kept for the mood tooltip.
@@ -161,7 +163,7 @@ partial class Sim
         Honoured = 0;
         Regnal = new();
         Reigns.Clear();   // the roll of leaders belongs to the old town
-        guards.Clear();
+        guards.Clear(); guardsBefore.Clear();   // the old town goes with its guards
         Bodies.Clear(); // the old town's people of note stay with the old town
         ClearCouncil();
         foreach (var w in Walkers) w.Lead = false;
@@ -375,7 +377,9 @@ partial class Sim
         LastElection = Age;
         if (!keep || LeaderWalker == null) Appoint(null);
         else if (k == "crown" && Leader != null) Regnal[Leader.Name] = Leader.Gen = (Regnal.TryGetValue(Leader.Name, out var n) ? n : 0) + 1;
-        guards.RemoveAll(g => g.Goal is not (Goal.Taken or Goal.Fetch));
+        // The old rule's patrols walk out by the west gate (they used to vanish where they stood); escorts with a
+        // prisoner finish the job. The new rule's guards walk in at the next step.
+        foreach (var g in guards) if (g.Goal is Goal.Stroll or Goal.Visit) StandDown(g);
         if (keep) RetitleReign();
         StaticDirty = true;
         if (line != "") Say(line);   // "": the caller says it, once the new leader is known
@@ -772,6 +776,8 @@ partial class Sim
     // them out of the west gate.
     void StepGuards()
     {
+        // The picture-only-shows-what-happens check: a guard who left the list since last tick must have reached the gate.
+        foreach (var g in guardsBefore) if (!guards.Contains(g) && (g.X, g.Y) != Entrance()) GuardsVanished++;
         int want = Lots.Count > 0 ? G.Guards : 0;
         var patrol = guards.Where(g => g.Goal is Goal.Stroll or Goal.Visit).ToList();
         for (int i = want; i < patrol.Count; i++) StandDown(patrol[i]);   // walk out, not vanish (0.87.2)
@@ -827,6 +833,7 @@ partial class Sim
             }
         }
         guards.RemoveAll(g => g.Gone);
+        guardsBefore.Clear(); guardsBefore.AddRange(guards);
     }
 
     // A guard who reached the prisoner's spot: once the prisoner stands there, both walk to the west gate, the guard

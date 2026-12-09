@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.99.2 (2026-12-09)
+- When the town changes how it is ruled, the old guards walk out through the gate instead of vanishing where they stood.
+
 ## 0.99.1 (2026-12-08)
 - Fixed: when two townsfolk held the same grudge against the leader (two councillors put out together), their "I haven't forgotten" messages popped up over and over. Each enemy now says it once.
 

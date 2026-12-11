@@ -80,7 +80,7 @@ public partial class Program
             float bx = a.X + (w - (bw * 2 + 12)) / 2;
             if (XpPush(fg, Px(bx, y), new Vector2(bw, bh), "Start over")) { askRestart = false; Restart(); }
             if (XpPush(fg, Px(bx + bw + 12, y), new Vector2(bw, bh), "Keep my town", true)) askRestart = false;
-            if (Raylib.IsKeyPressed(KeyboardKey.Escape)) askRestart = false;
+            if (Raykit.Input.IsKeyPressed(KeyboardKey.Escape)) askRestart = false;
         }
 
         // XpWindow drawn onto any draw list (the confirm box uses the foreground one).

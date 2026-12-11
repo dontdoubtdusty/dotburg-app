@@ -42,6 +42,7 @@ public partial class Program
         // it in the default browser, on the page being read.
         void OpenWikiInBrowser()
         {
+            if (Raykit.Harness.Active) return;   // a tool run (chaos clicks Help) never opens another program
             string path = Path.Combine(AppContext.BaseDirectory, "Dotburg Wiki.html");
             try { Wiki.WriteHtml(path, Version); }
             catch { path = Path.Combine(Path.GetTempPath(), "Dotburg Wiki.html"); Wiki.WriteHtml(path, Version); }
@@ -57,8 +58,8 @@ public partial class Program
             float sw = Raylib.GetScreenWidth(), sh = Raylib.GetScreenHeight();
             float line = ImGui.GetTextLineHeight();
             if (helpZoom.Length > 0) { HelpZoomBox(sw, sh, line); return; }
-            if (Raylib.IsKeyPressed(KeyboardKey.Escape)) { helpOpen = false; return; }
-            if (Raylib.IsKeyPressed(KeyboardKey.Backspace) && helpBack.Count > 0) { helpPage = helpBack.Pop(); helpTop = true; }
+            if (Raykit.Input.IsKeyPressed(KeyboardKey.Escape)) { helpOpen = false; return; }
+            if (Raykit.Input.IsKeyPressed(KeyboardKey.Backspace) && helpBack.Count > 0) { helpPage = helpBack.Pop(); helpTop = true; }
 
             ImGui.SetNextWindowPos(Vector2.Zero);
             ImGui.SetNextWindowSize(new Vector2(sw, sh));
@@ -124,7 +125,7 @@ public partial class Program
             const string hint = "Click anywhere or press Esc to close";
             dl.AddText(Px((sw - ImGui.CalcTextSize(hint).X) / 2, at.Y + h + line * 0.8f), U(0xb8a888), hint);
 
-            if (ImGui.IsMouseReleased(ImGuiMouseButton.Left) || Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsKeyPressed(KeyboardKey.Backspace))
+            if (ImGui.IsMouseReleased(ImGuiMouseButton.Left) || Raykit.Input.IsKeyPressed(KeyboardKey.Escape) || Raykit.Input.IsKeyPressed(KeyboardKey.Backspace))
                 helpZoom = "";
             ImGui.End();
         }

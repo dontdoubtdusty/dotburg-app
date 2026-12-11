@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.99.3 (2026-12-11)
+- Nothing new to see: behind the scenes Dotburg can now test itself (a quick town check, fixed pictures, speed runs and random clicking), so mistakes are caught before a version reaches you.
+
 ## 0.99.2 (2026-12-09)
 - When the town changes how it is ruled, the old guards walk out through the gate instead of vanishing where they stood.
 

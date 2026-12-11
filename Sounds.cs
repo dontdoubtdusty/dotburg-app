@@ -75,7 +75,7 @@ public partial class Program
             heardTick = now; heardNudge = sim.NudgeTick; heardChron = chronLast;
 
             if (!audioOn || muted) return;
-            double t = Raylib.GetTime();
+            double t = Raykit.Input.GetTime();
             if (nudge) Play(Sfx.Nudge);
             else if (online) Play(Sfx.Online);
             else if (message && t - lastMsgSound > 1.2) { Play(Sfx.Message); lastMsgSound = t; }

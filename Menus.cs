@@ -77,7 +77,7 @@ public partial class Program
         // window should ignore the mouse.
         void MenuLayer()
         {
-            if (Raylib.IsKeyPressed(KeyboardKey.F1) && !helpOpen && !askRestart && !aboutOpen && !todayOpen && !leadersOpen) OpenHelp();
+            if (Raykit.Input.IsKeyPressed(KeyboardKey.F1) && !helpOpen && !askRestart && !aboutOpen && !todayOpen && !leadersOpen) OpenHelp();
             if (menuOpen != 0) OpenMenu();
             if (aboutOpen) AboutBox();
             if (todayOpen) TodayBox();
@@ -115,7 +115,7 @@ public partial class Program
                 if (shot >= 0 && ImGui.IsMouseReleased(ImGuiMouseButton.Left)) { sub[shot].Do?.Invoke(); menuOpen = 0; return; }
             }
             if (hot >= 0 && rows[hot].Do != null && ImGui.IsMouseReleased(ImGuiMouseButton.Left)) { rows[hot].Do!(); menuOpen = 0; return; }
-            if ((!over && ImGui.IsMouseClicked(ImGuiMouseButton.Left)) || Raylib.IsKeyPressed(KeyboardKey.Escape)) menuOpen = 0;
+            if ((!over && ImGui.IsMouseClicked(ImGuiMouseButton.Left)) || Raykit.Input.IsKeyPressed(KeyboardKey.Escape)) menuOpen = 0;
         }
 
         // One drop-down at its top-left corner: white, a thin edge and a soft shadow, the hovered row in XP blue.
@@ -199,7 +199,7 @@ public partial class Program
                 y += line + 2;
             }
             y += Pad;
-            if (XpPush(fg, Px(a.X + (w - bw) / 2, y), new Vector2(bw, bh), "OK", true) || Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsKeyPressed(KeyboardKey.Enter))
+            if (XpPush(fg, Px(a.X + (w - bw) / 2, y), new Vector2(bw, bh), "OK", true) || Raykit.Input.IsKeyPressed(KeyboardKey.Escape) || Raykit.Input.IsKeyPressed(KeyboardKey.Enter))
                 aboutOpen = false;
         }
     }

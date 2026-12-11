@@ -117,7 +117,7 @@ public partial class Program
                         break;
                 }
             }
-            if (!working && Raylib.IsKeyPressed(KeyboardKey.Escape))
+            if (!working && Raykit.Input.IsKeyPressed(KeyboardKey.Escape))
             {
                 if (updatedNote != "") updatedNote = ""; else { updateBox = false; updateDismissed = true; }
             }

@@ -411,8 +411,8 @@ public partial class Program
         void Messenger(ImDrawListPtr bg, Vector2 a, Vector2 b)
         {
             // An urgent message shakes the window for a moment, like a nudge.
-            if (sim.NudgeTick != lastNudge) { lastNudge = sim.NudgeTick; nudgeAt = Raylib.GetTime(); }
-            double t = Raylib.GetTime() - nudgeAt;
+            if (sim.NudgeTick != lastNudge) { lastNudge = sim.NudgeTick; nudgeAt = Raykit.Input.GetTime(); }
+            double t = Raykit.Input.GetTime() - nudgeAt;
             if (t < 0.6) { var d = new Vector2(MathF.Round(MathF.Sin((float)t * 70) * 5 * (1 - (float)t / 0.6f)), 0); a += d; b += d; }
 
             float line = ImGui.GetTextLineHeight();
@@ -433,7 +433,7 @@ public partial class Program
             // At launch, MSN's "Signing in..." page for a moment (with the start-up sound), then the contact list.
             if (signInOn)
             {
-                double nowT = Raylib.GetTime();
+                double nowT = Raykit.Input.GetTime();
                 if (signInUntil == 0) { signInUntil = nowT + 2.6; Play(Sfx.Startup); }
                 // It stays up while the time away is played through (Work offline, Offline.cs).
                 if (nowT < signInUntil || catchLeft > 0) { SigningIn(bg, new Vector2(a.X + Bd, top), new Vector2(b.X - Bd, b.Y - Bd), nowT); return; }
@@ -782,7 +782,7 @@ public partial class Program
         // and opens View > Leaders.
         void DrawToasts(ImDrawListPtr dl)
         {
-            double now = Raylib.GetTime();
+            double now = Raykit.Input.GetTime();
             if (catchLeft > 0) sim.Toasts.Clear();   // the time away is read in the chats, not as a pile of toasts
             foreach (var t in sim.Toasts) toasts.Add(new Shown { T = t, Born = now });
             sim.Toasts.Clear();

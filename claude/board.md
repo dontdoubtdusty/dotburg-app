@@ -1,0 +1,34 @@
+# Dotburg board
+
+## Doing
+
+## Needs testing
+- **Hone: the dot-man page** [Hone]: Plan step 1. Built in 0.95 to 0.96.2. Waiting for the owner to use it, then a hone from the list in the plan.
+  - [ ] Keep the tab when switching dot-men
+  - [ ] Links in InspectSummary and leader story lines
+  - [ ] Clicks checked live by hand
+- **Hone: town overview Story and Faces** [Hone]: Plan step 2. Built in 0.98.0. Waiting for the owner to use it; the owner may change the drafted chapter titles. Design-pass items (name who died, food panic depth and dryness, day 0 to 1, the owner's window size) are in the plan.
+- **Messenger 3a: hearsay out** [Build]: Built in 0.99.0. Tips show true amounts with who told it and when. Not checked: the tips live by hand. Noticed: a sister at war can still read "cordial".
+
+## Up next
+- **Playtest with the crew** [Playtest]: Not playtested by the personas yet (2026-12-09). Run the seven in `claude/kit/playtest/` at the root ("playtest as <persona>"); reports to `claude/playtests/`. The soaks already cover most of Stress Test. Start with Lost Larry and Refund Randy, then Min-Max Max, Chaos Chick, Contrast Connie, Jimmy Reddit.
+- **Messenger 3b: news strip and the Book** [High, Build]: Plan step 3b. A strip under the town picture (newest line with its source; click or ^ opens News), a News tab beside Story, Faces and Record, the window renamed "<town> Book". Contacts, chats, friends and blocked lists, the ringleader, small talk and typing quirks go; real-event news and sister letters stay.
+  - [ ] News strip under the picture
+  - [ ] News tab beside Story, Faces, Record
+  - [ ] Window renamed "<town> Book"
+  - [ ] Contacts, chats, ringleader, small talk and quirks removed
+  - [ ] Old saves drop chat history and still load
+- **Messenger 3c: the look** [Build]: Plan step 3c. Pixel emoticons drawn by Claude (happy, sad, angry, worried, love, grief, surprise, a bird, an original green ogre) replace the 66 MSN ones; pixel display pictures instead of photos; the XP frame stays, the inside takes the town colours and flat icons.
+- **Catch-up within a minute (C8)** [Build]: Part of plan step 3: a check-in shows what happened since I last looked within a minute, with no scrolling, also after plain background running. Includes the overview's "since you last looked" mark and line. Toasts and sounds only for major news; toasts must not stack over the picture.
+- **Bigger town and the picture pass** [Build]: Plan step 4. First settle the clash with the pitch (the town lives in a corner of the screen), then size and window fit with the owner, then build. Display only.
+  - [ ] Settle size, scale and window fit
+  - [ ] House signs (herbs, black ribbon, washing line, no smoke)
+  - [ ] Every house its own
+  - [ ] Worn paths
+  - [ ] Readable fires
+- **First release to friends** [Release]: Plan step 5. `Release Dotburg.bat`; publish only when the owner says.
+
+## Ideas
+- **Question: newcomers arrive in a wave** [Design question]: Growth held back by food piles up and is spent at once when food recovers. Options: spend one step per tick, or cap the pool. Owner to decide.
+- **Question: sister trade agreements repeat** [Design question]: The same pair of sisters signs a trade agreement every few days (four times in 18 days in the real save): the roll has no memory. A fix (remember pacts, or a lapse line) is a design change.
+- **Question: what is not readable by a click** [Design question]: Dryness, curfew and youth brigade, council accuracy, food panic depth. Owner picked food panic depth and dryness for the overview hone.

@@ -112,7 +112,7 @@ public partial class Program
         void InspectClick()
         {
             if (modal || toastHot || !ImGui.IsMouseClicked(ImGuiMouseButton.Left)) return;
-            var m = Raylib.GetMousePosition();
+            var m = Raykit.Input.GetMousePosition();
             if (m.X < townRect.X || m.Y < townRect.Y || m.X >= townRect.X + townRect.Width || m.Y >= townRect.Y + townRect.Height) return;
             if (hoverDot != null) { OpenInspect(hoverDot); return; }
             if (hoverRank >= 0)
@@ -170,7 +170,7 @@ public partial class Program
                 return yy;
             });
             float bh = line + 12, cw = ImGui.CalcTextSize("Cancel").X + 40;
-            if (XpPush(dl, Px(x1 - cw, fb.Y - Bd - Pad - bh), new Vector2(cw, bh), "Cancel", true) || Raylib.IsKeyPressed(KeyboardKey.Escape)) pickRank = -1;
+            if (XpPush(dl, Px(x1 - cw, fb.Y - Bd - Pad - bh), new Vector2(cw, bh), "Cancel", true) || Raykit.Input.IsKeyPressed(KeyboardKey.Escape)) pickRank = -1;
             ImGui.End();
             if (chosen != null) OpenInspect(chosen);
         }
@@ -210,7 +210,7 @@ public partial class Program
             var mem = w == null ? sim.MemoryOf(inspectId) : null;   // someone gone, remembered (0.96.2)
             string name = w != null ? sim.DotName(w) : inspectName;
             int unread = Contacts().Sum(r => r.Unread);
-            bool back = live && Raylib.IsKeyPressed(KeyboardKey.Escape);
+            bool back = live && Raykit.Input.IsKeyPressed(KeyboardKey.Escape);
 
             // Who they are, where the leader sits: their colour, name and doing, age and colour; Contacts on the right.
             y = PageTop(dl, x0, x1, y, sk, live, (pdl, at, sq) =>

@@ -138,7 +138,7 @@ public partial class Program
                         ? "Nothing to catch up on. This window opens after Dotburg plays through time you were away; turn that on in File > Work offline."
                         : "Nothing to catch up on yet. This window opens the next time Dotburg plays through time you were away.", Ink));
                 float bh0 = line + 12, ok0 = ImGui.CalcTextSize("OK").X + 60;
-                if (XpPush(dl, Px(fb.X - Bd - Pad - ok0, fb.Y - Bd - Pad - bh0), new Vector2(ok0, bh0), "OK", true) || Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsKeyPressed(KeyboardKey.Enter))
+                if (XpPush(dl, Px(fb.X - Bd - Pad - ok0, fb.Y - Bd - Pad - bh0), new Vector2(ok0, bh0), "OK", true) || Raykit.Input.IsKeyPressed(KeyboardKey.Escape) || Raykit.Input.IsKeyPressed(KeyboardKey.Enter))
                     todayOpen = false;
                 ImGui.End();
                 return;
@@ -176,7 +176,7 @@ public partial class Program
             float bh = line + 12, by = fb.Y - Bd - Pad - bh;
             float okW = ImGui.CalcTextSize("OK").X + 60, allW = ImGui.CalcTextSize("All leaders").X + 30;
             if (XpPush(dl, Px(fa.X + Bd + Pad, by), new Vector2(allW, bh), "All leaders")) OpenLeaders();
-            else if (XpPush(dl, Px(fb.X - Bd - Pad - okW, by), new Vector2(okW, bh), "OK", true) || Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsKeyPressed(KeyboardKey.Enter))
+            else if (XpPush(dl, Px(fb.X - Bd - Pad - okW, by), new Vector2(okW, bh), "OK", true) || Raykit.Input.IsKeyPressed(KeyboardKey.Escape) || Raykit.Input.IsKeyPressed(KeyboardKey.Enter))
                 todayOpen = false;
             ImGui.End();
         }
@@ -206,7 +206,7 @@ public partial class Program
                 return y;
             });
             float bh = line + 12, by = fb.Y - Bd - Pad - bh, okW = ImGui.CalcTextSize("Close").X + 40;
-            if (XpPush(dl, Px(fb.X - Bd - Pad - okW, by), new Vector2(okW, bh), "Close", true) || Raylib.IsKeyPressed(KeyboardKey.Escape))
+            if (XpPush(dl, Px(fb.X - Bd - Pad - okW, by), new Vector2(okW, bh), "Close", true) || Raykit.Input.IsKeyPressed(KeyboardKey.Escape))
                 leadersOpen = false;
             ImGui.End();
         }

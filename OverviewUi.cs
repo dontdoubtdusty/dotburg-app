@@ -63,7 +63,7 @@ public partial class Program
         string OverviewPage(ImDrawListPtr dl, float x0, float x1, float y, float bottom, MsnScheme sk, bool live, bool boxed = false)
         {
             float line = ImGui.GetTextLineHeight();
-            bool back = live && Raylib.IsKeyPressed(KeyboardKey.Escape);
+            bool back = live && Raykit.Input.IsKeyPressed(KeyboardKey.Escape);
             var ts = sim.Tallies.Append(sim.TallyNow()).ToList();
             var now = ts[^1];
 

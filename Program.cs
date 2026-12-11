@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.99.2";
+    const string Version = "Dotburg 0.99.3";
 
     [STAThread]
     static void Main(string[] args)
@@ -63,8 +63,14 @@ public partial class Program
         bool signInOn;               // the MSN "Signing in..." screen at launch (off in screenshots unless --signin)
         double signInUntil;          // when it ends (GetTime), set on the first frame
 
+        bool testing;        // a screenshot, bench or tool run: never touches the saved town, no update check, no sounds
+        int fps = 60;        // the frame rate the window is paced at now (PaceWindow)
+
         public unsafe void Run(string[] args)
         {
+            // --run <mode>: a tool run in the shared kit format (ToolRuns.cs: smoke, shots, bench, chaos, replay).
+            if (Raykit.Harness.RequestedMode(args) != null) { RunTool(args); return; }
+
             string? shot = null;
             int preTicks = 0;
             double preUnits = 0;
@@ -156,7 +162,7 @@ public partial class Program
             { int sa = Array.IndexOf(args, "--seed"); if (soak > 0 && sa >= 0 && sa + 1 < args.Length) sim = new Sim(int.Parse(args[sa + 1])); }
             soakFromSave = args.Contains("--from-save");
             if (soak > 0) { Soak(soak, preUnits); SoakTraits(); if (args.Contains("--ill")) SoakIllness(preUnits > 0 ? preUnits : 150); if (args.Contains("--fires")) SoakFires(preUnits > 0 ? preUnits : 150); if (args.Contains("--wars")) SoakWars(preUnits > 0 ? preUnits : 1500, soak); if (args.Contains("--health")) SoakHealth(preUnits > 0 ? preUnits : 1500, soak); if (args.Contains("--food")) SoakFood(soak); if (args.Contains("--rules")) SoakRules(150); if (args.Contains("--events")) SoakEvents(preUnits > 0 ? preUnits : 400, soak); return; }
-            bool testing = shot != null || bench > 0;   // screenshot and bench runs never touch the saved town
+            testing = shot != null || bench > 0;   // screenshot and bench runs never touch the saved town
             if (bench > 0) { sim = new Sim(1); if (preUnits == 0) preUnits = 400; }   // the same town every bench
             // --seed N with --shot: the same town every time, so picture changes can be compared before and after (0.94.4).
             int seedAt = Array.IndexOf(args, "--seed");
@@ -202,36 +208,7 @@ public partial class Program
             if (!testing) chronicleView.AddRange(Storage.ReadChronicleTail(200));
             botSeen = chronicleView.Count;
 
-            // Starts hidden: after the first frame (which knows the font sizes) the window is sized to the panels, then shown.
-            Raylib.SetConfigFlags(ConfigFlags.ResizableWindow | ConfigFlags.VSyncHint | ConfigFlags.HiddenWindow);
-            Raylib.InitWindow(1600, 900, Version);
-            Raylib.SetWindowMinSize(MinWinW, MinWinH);
-            Raylib.SetTargetFPS(60);
-            Raylib.SetExitKey(KeyboardKey.Null);
-
-            Image img = Raylib.GenImageColor(Sim.W, Sim.H, Color.Black);
-            tex = Raylib.LoadTextureFromImage(img);
-            Raylib.UnloadImage(img);
-            Raylib.SetTextureFilter(tex, TextureFilter.Point);
-
-            // The icon: on the window and taskbar, and beside the town name in the legend.
-            string iconPath = Path.Combine(AppContext.BaseDirectory, "resources", "dotburg.png");
-            if (File.Exists(iconPath))
-            {
-                Image icon = Raylib.LoadImage(iconPath);
-                Raylib.SetWindowIcon(icon);
-                iconTex = Raylib.LoadTextureFromImage(icon);
-                Raylib.SetTextureFilter(iconTex, TextureFilter.Point);
-                Raylib.UnloadImage(icon);
-            }
-
-            LoadEmoticons();
-            LoadAvatars();
-            if (!testing) InitSounds();
-            rlImGui.BeginInitImGui();
-            LoadFont();
-            rlImGui.EndInitImGui();
-            if (XpText.Paint()) rlImGui.ReloadFonts();   // the GDI glyphs go into the atlas after ImGui packed it
+            OpenWindow();
             // --font-sheet out.png: save the font atlas (every glyph of every font) as black on white, then exit.
             if (Array.IndexOf(args, "--font-sheet") is int fsi && fsi >= 0 && fsi + 1 < args.Length)
             {
@@ -242,59 +219,21 @@ public partial class Program
                 Raylib.ExportImage(sheet, args[fsi + 1]);
                 return;
             }
-            ImGui.GetIO().NativePtr->IniFilename = null;
-            Theme();
 
             int frameNo = 0;
-            int fps = 60;
             while (!Raylib.WindowShouldClose() && !quit)
             {
                 frameNo++;
+                Raykit.Input.NextFrame();   // input is read through Raykit, so tool runs can drive the app (ToolRuns.cs)
                 if (bench > 0) BenchFrameStart(frameNo);
-                // Pace the window by attention: full speed with the mouse over it (hover tips, scrolling), slower in the
-                // background (still above the sim's 9 ticks a second, so nothing is skipped), very slow minimised.
-                int want = testing ? 60 : Raylib.IsWindowMinimized() ? 2 : Raylib.IsCursorOnScreen() ? 60 : Raylib.IsWindowFocused() ? 30 : 15;
-                if (want != fps) { fps = want; Raylib.SetTargetFPS(fps); }
+                PaceWindow();
                 // A long frame (slow pacing, or the window being dragged) is caught up in whole ticks, up to a second.
-                double dt = Math.Min(Raylib.GetFrameTime() * 1000.0, 1000);
-                acc += dt;
-                bool ticked = catchLeft > 0;
-                StepCatchUp();
-                while (acc >= Sim.TickMs)
-                {
-                    ticked = true;
-                    acc -= Sim.TickMs;
-                    long tickStart = bench > 0 ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
-                    sim.Tick(Sim.TickMs);
-                    BenchTick(frameNo, tickStart);
-                    unitAcc += power.Earned(Sim.TickMs);
-                    if (unitAcc >= 1) { sim.Earn(Math.Floor(unitAcc)); unitAcc -= Math.Floor(unitAcc); sim.Grow(); }
-                }
-                saveAcc += dt;
-                flushAcc += dt;
-                if (flushAcc > 1000) { flushAcc = 0; if (!testing) Storage.FlushChronicle(sim, chronicleView); }
-                if (saveAcc > 30_000) { saveAcc = 0; if (!testing) AutoSave(); }
-
-                // The town picture only changes on a tick, so it is rebuilt and sent to the GPU only then.
-                if (ticked || frameNo <= 2)
-                {
-                    sim.Frame();
-                    UploadFrame();
-                }
-
+                double dt = Math.Min(Raykit.Input.GetFrameTime() * 1000.0, 1000);
+                bool ticked = StepTime(dt, frameNo);
+                RefreshPicture(ticked, frameNo);
                 if (UpdateWantsRestart) quit = true;   // an update is installed: save and restart (Updates.cs)
-                if (Raylib.IsKeyPressed(KeyboardKey.H)) panelsOn = !panelsOn;
-                FrameOnMaximize();
-                if (Raylib.IsKeyPressed(KeyboardKey.M)) ToggleMute();
-                ListenForSounds();
-                if (Raylib.IsKeyPressed(KeyboardKey.F)) Raylib.ToggleBorderlessWindowed();
-                Raylib.BeginDrawing();
-                Raylib.ClearBackground(panelsOn ? DeskCol : Color.Black);
-                rlImGui.Begin();
-                DrawUi();
-                rlImGui.End();
-                if (bench > 0) BenchWorkDone(frameNo);
-                Raylib.EndDrawing();
+                HandleKeys();
+                DrawFrame(frameNo);
                 if (bench > 0 && BenchDone(frameNo)) break;
                 if (frameNo == 1)
                 {
@@ -333,6 +272,115 @@ public partial class Program
             Raylib.CloseWindow();
             if (UpdateWantsRestart) Raykit.Updater.Relaunch();
         }
+
+        // The window, its textures, sounds (not in test runs) and ImGui with the app's fonts and theme. It starts hidden:
+        // after the first frame (which knows the font sizes) it is sized to the panels, then shown (the main loop's first frame, or ToolFrame).
+        unsafe void OpenWindow()
+        {
+            Raylib.SetConfigFlags(ConfigFlags.ResizableWindow | ConfigFlags.VSyncHint | ConfigFlags.HiddenWindow);
+            Raylib.InitWindow(1600, 900, Version);
+            Raylib.SetWindowMinSize(MinWinW, MinWinH);
+            Raylib.SetTargetFPS(60);
+            Raylib.SetExitKey(KeyboardKey.Null);
+
+            Image img = Raylib.GenImageColor(Sim.W, Sim.H, Color.Black);
+            tex = Raylib.LoadTextureFromImage(img);
+            Raylib.UnloadImage(img);
+            Raylib.SetTextureFilter(tex, TextureFilter.Point);
+
+            // The icon: on the window and taskbar, and beside the town name in the legend.
+            string iconPath = Path.Combine(AppContext.BaseDirectory, "resources", "dotburg.png");
+            if (File.Exists(iconPath))
+            {
+                Image icon = Raylib.LoadImage(iconPath);
+                Raylib.SetWindowIcon(icon);
+                iconTex = Raylib.LoadTextureFromImage(icon);
+                Raylib.SetTextureFilter(iconTex, TextureFilter.Point);
+                Raylib.UnloadImage(icon);
+            }
+
+            LoadEmoticons();
+            LoadAvatars();
+            if (!testing) InitSounds();
+            rlImGui.BeginInitImGui();
+            LoadFont();
+            rlImGui.EndInitImGui();
+            if (XpText.Paint()) rlImGui.ReloadFonts();   // the GDI glyphs go into the atlas after ImGui packed it
+            ImGui.GetIO().NativePtr->IniFilename = null;
+            Theme();
+        }
+
+        // Pace the window by attention: full speed with the mouse over it (hover tips, scrolling), slower in the
+        // background (still above the sim's 9 ticks a second, so nothing is skipped), very slow minimised.
+        void PaceWindow()
+        {
+            int want = testing ? 60 : Raylib.IsWindowMinimized() ? 2 : Raylib.IsCursorOnScreen() ? 60 : Raylib.IsWindowFocused() ? 30 : 15;
+            if (want != fps) { fps = want; Raylib.SetTargetFPS(fps); }
+        }
+
+        // Turns dt milliseconds of real time into whole sim ticks and growth units, plays any catch-up, and saves now and
+        // then (not in test runs). True when the town changed.
+        bool StepTime(double dt, int frameNo)
+        {
+            acc += dt;
+            bool ticked = catchLeft > 0;
+            StepCatchUp();
+            while (acc >= Sim.TickMs)
+            {
+                ticked = true;
+                acc -= Sim.TickMs;
+                long tickStart = bench > 0 ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+                sim.Tick(Sim.TickMs);
+                BenchTick(frameNo, tickStart);
+                unitAcc += power.Earned(Sim.TickMs);
+                if (unitAcc >= 1) { sim.Earn(Math.Floor(unitAcc)); unitAcc -= Math.Floor(unitAcc); sim.Grow(); }
+            }
+            saveAcc += dt;
+            flushAcc += dt;
+            if (flushAcc > 1000) { flushAcc = 0; if (!testing) Storage.FlushChronicle(sim, chronicleView); }
+            if (saveAcc > 30_000) { saveAcc = 0; if (!testing) AutoSave(); }
+            return ticked;
+        }
+
+        // The town picture only changes on a tick, so it is rebuilt and sent to the GPU only then.
+        void RefreshPicture(bool ticked, int frameNo)
+        {
+            if (!ticked && frameNo > 2) return;
+            sim.Frame();
+            UploadFrame();
+        }
+
+        // The keys that work anywhere: H panels, M mute, F borderless fullscreen; plus the maximise frame and sounds.
+        void HandleKeys()
+        {
+            if (Raykit.Input.IsKeyPressed(KeyboardKey.H)) panelsOn = !panelsOn;
+            FrameOnMaximize();
+            if (Raykit.Input.IsKeyPressed(KeyboardKey.M)) ToggleMute();
+            ListenForSounds();
+            if (Raykit.Input.IsKeyPressed(KeyboardKey.F)) Raylib.ToggleBorderlessWindowed();
+        }
+
+        // Draws one frame: the desk, then every panel through ImGui (fed from Raykit Input). A picture asked for with
+        // CaptureNext is read just before the frame goes to the screen.
+        void DrawFrame(int frameNo)
+        {
+            Raylib.BeginDrawing();
+            Raylib.ClearBackground(panelsOn ? DeskCol : Color.Black);
+            Raykit.ImGuiHost.Begin();
+            DrawUi();
+            Raykit.ImGuiHost.End();
+            if (bench > 0) BenchWorkDone(frameNo);
+            if (captureTo != null)
+            {
+                Rlgl.DrawRenderBatchActive();
+                Image s = Raylib.LoadImageFromScreen();
+                Raylib.ExportImage(s, captureTo);
+                Raylib.UnloadImage(s);
+                captureTo = null;
+            }
+            Raylib.EndDrawing();
+        }
+        string? captureTo;   // where DrawFrame saves the next frame (tool-run pictures, ToolRuns.cs)
 
         // The half-minute save. Two failures in a row are told once in the chronicle (on screen even if its file
         // cannot be written either), and so is the first good save after them (0.97.5).

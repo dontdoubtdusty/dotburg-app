@@ -8,7 +8,7 @@ Session count: 31.
 
 **Testing:** Claude can check by `--soak` numbers and `--shot` screenshots, not by watching the app for hours; the owner's play is the real test. Open bugs are steps in `next-session-plan.md`.
 
-**Committed:** 0.99.2 committed and pushed (Dec 9). **Board:** `Board.bat` (cards in `claude/board/dotburg/`, kept in step with the plan).
+**Committed:** 0.99.2 committed and pushed (Dec 9). **Board:** `claude/board.md` (`Board.bat`), kept in step with the plan.
 
 **Workspace tooling:** `dotnet build -c Release` here; `--shot` works (the PC has a GPU). Tests must not touch the real save: use `--shot` (never saves) or set `DOTBURG_DIR` to a scratch folder. No Python on this PC; use PowerShell or C# for scripts.
 

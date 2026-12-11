@@ -36,6 +36,7 @@ Bump it here and nowhere else. Two-part numbers (`v0.45`) are read as `0.45.0` a
 | Setsmith | `SETSMITH_VERSION` in `CMakeLists.txt` (never `project(... VERSION)`: that is MSE's 2.5.6, written into set files) |
 | hello-bebe | `config/version` in `project.godot` |
 | dustys-imaginarium | `config/version` in `project.godot` |
+| increment-valley | `bundleVersion` in `ProjectSettings/ProjectSettings.asset` |
 | mtg-reskin | `version` in `package.json` |
 | home-finder | `__version__` in `homefinder/__init__.py` |
 | timecard-balancer | `<span class="ver">` in the `h1`, `index.html` |

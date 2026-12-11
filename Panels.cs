@@ -352,8 +352,8 @@ public partial class Program
         // town scale, so a drag grows or shrinks the town a step at a time and never leaves bare space. Top-left stays put.
         void SnapWindow()
         {
-            if (Raylib.IsWindowResized()) resizedAt = Raylib.GetTime();
-            if (resizedAt < 0 || Raylib.GetTime() - resizedAt < 0.3) return;
+            if (Raylib.IsWindowResized()) resizedAt = Raykit.Input.GetTime();
+            if (resizedAt < 0 || Raykit.Input.GetTime() - resizedAt < 0.3) return;
             resizedAt = -1;
             if (!Snappable()) return;
             float w = Raylib.GetScreenWidth(), h = Raylib.GetScreenHeight();
@@ -490,7 +490,7 @@ public partial class Program
                 var b = sim.LotBox(testHover);
                 testMouse = new Vector2(a.X + (b.x + b.w / 2f) * scale, a.Y + (b.y + b.h / 2f) * scale);
             }
-            var m = testMouse ?? Raylib.GetMousePosition();
+            var m = testMouse ?? Raykit.Input.GetMousePosition();
             bool inPicture = m.X >= a.X && m.Y >= a.Y && m.X < a.X + size.X && m.Y < a.Y + size.Y;
             if (inPicture)
             {

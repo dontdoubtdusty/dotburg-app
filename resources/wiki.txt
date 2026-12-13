@@ -45,7 +45,7 @@
 @fact ...that ducks, birds and fireflies are never harmed by anything that happens in town? See [[land]].
 Welcome to the Dotburg wiki, the guide to the little pixel town that grows by itself while its window is open. It starts as one house in a field and can become a city. You do not build it and you do not rule it: you watch from the leader's seat. See [[witness]].
 
-New here? Read [[window]] first, then [[growth]] and [[dotmen]].
+New here? Read [[window]] first, then [[growth]] and [[dotmen]]. What changed in each version is under [[versions]].
 
 == witness | Watching, not ruling | Getting started
 @info Type: The way Dotburg is played
@@ -1233,3 +1233,10 @@ The leader's own friends appear under Friends in the Messenger, and those who ha
 Friends write now and then about their own troubles, the leader's, the town's, or nothing much. An enemy says one last word and is blocked. The list changes as friendships fade and grudges grow.
 
 When the seat passes, the old leader's personal chats go and the new leader signs in to their own list. How the old leader fell becomes a real bond: a coup leaves a grudge, a handover a friendship.
+
+== versions | Version history | About
+@cat About
+@see main
+What changed in each version of Dotburg, newest first. The page is made from the game's own list of changes, so it is always current.
+
+{{changelog}}

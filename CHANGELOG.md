@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.99.4 (2026-12-13)
+- The wiki has a Version history page listing what changed in each version, linked from the main page.
+
 ## 0.99.3 (2026-12-11)
 - Nothing new to see: behind the scenes Dotburg can now test itself (a quick town check, fixed pictures, speed runs and random clicking), so mistakes are caught before a version reaches you.
 

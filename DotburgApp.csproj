@@ -24,6 +24,8 @@
     <None Include="resources\voices.txt" CopyToOutputDirectory="PreserveNewest" />
     <!-- The wiki pages: Help > Dotburg Help and Dotburg Wiki.html (Wiki.cs) -->
     <None Include="resources\wiki.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The wiki's Version history page reads it ({{changelog}}). -->
+    <None Include="CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="resources\wiki-images\*.png" CopyToOutputDirectory="PreserveNewest" />
     <!-- The pixel font used by the side panels -->
     <None Include="resources\fonts\PixelifySans.ttf" CopyToOutputDirectory="PreserveNewest" />

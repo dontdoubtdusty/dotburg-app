@@ -1,17 +1,17 @@
 using System.Numerics;
 using Raylib_cs;
-using Raykit;
+using BirbEngine;
 
 namespace Dotburg;
 
-// Tool runs in the shared kit format (../claude/kit/tools/README.md; Raykit Harness): `Dotburg.exe --run <mode>
+// Tool runs in the shared kit format (../claude/kit/tools/README.md; Birb Engine Harness): `Dotburg.exe --run <mode>
 // [--seed N]` builds a town from the seed, does one job, writes a report ending in a verdict line beside the exe
 // (Reports\<mode>\last.txt) and exits 0 or 1. Every mode keeps its files in a sandbox folder beside its report
 // (DOTBURG_DIR), so nothing reaches the player's town. Tool Runs.bat runs them.
 //   smoke                 20 town days without a window, then checks the town and a save round trip
 //   shots [--scenes a,b]  pictures of named scenes into --out, for the kit's shot-diff.js
 //   bench [--scenes a,b]  frame times of a few towns, for the kit's bench-compare.js (the checkup's --bench N stays as it was)
-//   chaos [--minutes N]   random keys and clicks through Raykit Input; each new error or broken rule is saved to found\
+//   chaos [--minutes N]   random keys and clicks through Birb Engine Input; each new error or broken rule is saved to found\
 //   replay --in <find>    plays a chaos find back (REPRODUCED while the bug is there)
 public partial class Program
 {
@@ -217,7 +217,7 @@ public partial class Program
             Sandbox(run);
             OpenForTool(run);
             Frames(run, 2);    // the window sized and shown before timing
-            var bench = new Raykit.Bench(run,
+            var bench = new BirbEngine.Bench(run,
                 dt => { Input.NextFrame(); toolFrame++; RefreshPicture(StepTime(dt * 1000.0, toolFrame), toolFrame); HandleKeys(); },
                 () => DrawFrame(toolFrame));
             bench.Scene("town", () => NewTown(run, 400));

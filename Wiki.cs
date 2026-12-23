@@ -1,14 +1,14 @@
-global using WikiPage = Raykit.WikiPage;
+global using WikiPage = BirbEngine.WikiPage;
 using System.Text;
 
 namespace Dotburg;
 
-// The Dotburg wiki: pages read from resources/wiki.txt (format at its top) by Raykit's Wiki. The same pages feed the
+// The Dotburg wiki: pages read from resources/wiki.txt (format at its top) by Birb Engine's Wiki. The same pages feed the
 // in-app Help window (HelpUi.cs) and Dotburg Wiki.html (WriteHtml), so the two never disagree. This file holds only
 // what is Dotburg's own: the name, the colors, buildings drawn from their sprites, and picture sizes for Help.
 public static class Wiki
 {
-    static readonly Raykit.Wiki book = new(new Raykit.WikiOptions
+    static readonly BirbEngine.Wiki book = new(new BirbEngine.WikiOptions
     {
         App = "Dotburg",
         LogoFile = "dotburg.png",
@@ -22,10 +22,10 @@ public static class Wiki
     public static WikiPage? Find(string id) => book.Find(id);
     public static List<string> Groups => book.Groups;
     public static IEnumerable<WikiPage> InGroup(string g) => book.InGroup(g);
-    public static string[] Cells(string row) => Raykit.Wiki.Cells(row);
+    public static string[] Cells(string row) => BirbEngine.Wiki.Cells(row);
     public static List<(string Text, string? Link)> Runs(string text) => book.Runs(text);
     public static string Plain(string text) => book.Plain(text);
-    public static List<string> Headings(WikiPage p) => Raykit.Wiki.Headings(p);
+    public static List<string> Headings(WikiPage p) => BirbEngine.Wiki.Headings(p);
 
     // Writes the whole wiki as one web page and returns the problems found (broken links, missing pictures).
     public static List<string> WriteHtml(string path, string version) => book.WriteHtml(path, version);
@@ -89,7 +89,7 @@ public static class Wiki
 
     // ---------- the look ----------
 
-    // What differs from Raykit's built-in layout: no brass lines, a pixel-art logo and pictures, a slightly narrower
+    // What differs from Birb Engine's built-in layout: no brass lines, a pixel-art logo and pictures, a slightly narrower
     // infobox, sprites at 60% width, smaller portal pictures, and a brown lightbox.
     const string ExtraCss = """
 .top { border-bottom:none; }

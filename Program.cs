@@ -69,7 +69,7 @@ public partial class Program
         public unsafe void Run(string[] args)
         {
             // --run <mode>: a tool run in the shared kit format (ToolRuns.cs: smoke, shots, bench, chaos, replay).
-            if (Raykit.Harness.RequestedMode(args) != null) { RunTool(args); return; }
+            if (BirbEngine.Harness.RequestedMode(args) != null) { RunTool(args); return; }
 
             string? shot = null;
             int preTicks = 0;
@@ -224,11 +224,11 @@ public partial class Program
             while (!Raylib.WindowShouldClose() && !quit)
             {
                 frameNo++;
-                Raykit.Input.NextFrame();   // input is read through Raykit, so tool runs can drive the app (ToolRuns.cs)
+                BirbEngine.Input.NextFrame();   // input is read through Birb Engine, so tool runs can drive the app (ToolRuns.cs)
                 if (bench > 0) BenchFrameStart(frameNo);
                 PaceWindow();
                 // A long frame (slow pacing, or the window being dragged) is caught up in whole ticks, up to a second.
-                double dt = Math.Min(Raykit.Input.GetFrameTime() * 1000.0, 1000);
+                double dt = Math.Min(BirbEngine.Input.GetFrameTime() * 1000.0, 1000);
                 bool ticked = StepTime(dt, frameNo);
                 RefreshPicture(ticked, frameNo);
                 if (UpdateWantsRestart) quit = true;   // an update is installed: save and restart (Updates.cs)
@@ -270,7 +270,7 @@ public partial class Program
             if (avatarTex.Id != 0) Raylib.UnloadTexture(avatarTex);
             CloseSounds();
             Raylib.CloseWindow();
-            if (UpdateWantsRestart) Raykit.Updater.Relaunch();
+            if (UpdateWantsRestart) BirbEngine.Updater.Relaunch();
         }
 
         // The window, its textures, sounds (not in test runs) and ImGui with the app's fonts and theme. It starts hidden:
@@ -353,22 +353,22 @@ public partial class Program
         // The keys that work anywhere: H panels, M mute, F borderless fullscreen; plus the maximise frame and sounds.
         void HandleKeys()
         {
-            if (Raykit.Input.IsKeyPressed(KeyboardKey.H)) panelsOn = !panelsOn;
+            if (BirbEngine.Input.IsKeyPressed(KeyboardKey.H)) panelsOn = !panelsOn;
             FrameOnMaximize();
-            if (Raykit.Input.IsKeyPressed(KeyboardKey.M)) ToggleMute();
+            if (BirbEngine.Input.IsKeyPressed(KeyboardKey.M)) ToggleMute();
             ListenForSounds();
-            if (Raykit.Input.IsKeyPressed(KeyboardKey.F)) Raylib.ToggleBorderlessWindowed();
+            if (BirbEngine.Input.IsKeyPressed(KeyboardKey.F)) Raylib.ToggleBorderlessWindowed();
         }
 
-        // Draws one frame: the desk, then every panel through ImGui (fed from Raykit Input). A picture asked for with
+        // Draws one frame: the desk, then every panel through ImGui (fed from Birb Engine Input). A picture asked for with
         // CaptureNext is read just before the frame goes to the screen.
         void DrawFrame(int frameNo)
         {
             Raylib.BeginDrawing();
             Raylib.ClearBackground(panelsOn ? DeskCol : Color.Black);
-            Raykit.ImGuiHost.Begin();
+            BirbEngine.ImGuiHost.Begin();
             DrawUi();
-            Raykit.ImGuiHost.End();
+            BirbEngine.ImGuiHost.End();
             if (bench > 0) BenchWorkDone(frameNo);
             if (captureTo != null)
             {

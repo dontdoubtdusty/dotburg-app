@@ -4,7 +4,7 @@ using Raylib_cs;
 
 namespace Dotburg;
 
-// Updates (0.94): a quiet check on GitHub Releases a few seconds after start (Raykit's Updater), then an XP-style
+// Updates (0.94): a quiet check on GitHub Releases a few seconds after start (Birb Engine's Updater), then an XP-style
 // box offering Update / Later / Skip this version. Update downloads the new copy, swaps the files, saves the town and
 // restarts. Only a copy made from a release zip ever installs; screenshot runs and bin\ builds never check.
 public partial class Program
@@ -14,7 +14,7 @@ public partial class Program
 
     partial class App
     {
-        readonly Raykit.Updater updater = new("Dotburg", Repo, NumberOnly);
+        readonly BirbEngine.Updater updater = new("Dotburg", Repo, NumberOnly);
         bool updateBox;          // the box is up (an update was found, or one is installing)
         bool updateDismissed;    // Later or Skip was clicked: no box again this run
         string updatedNote = ""; // "Dotburg is now 0.94.0" after a restart from an update, until OK
@@ -30,25 +30,25 @@ public partial class Program
             {
                 updater.Latest = "9.9.9";
                 updater.Notes = "Example notes: what changed in this version, one or two lines.";
-                updater.State = Raykit.Updater.Status.Available;
+                updater.State = BirbEngine.Updater.Status.Available;
                 return;
             }
-            if (testing || Raykit.Updater.IsDevBuild) return;
-            Raykit.Updater.CleanupSoon();
+            if (testing || BirbEngine.Updater.IsDevBuild) return;
+            BirbEngine.Updater.CleanupSoon();
             updater.Check(5000);
         }
 
         // True when the main loop should end because an update has been installed.
-        bool UpdateWantsRestart => updater.State == Raykit.Updater.Status.Restart;
+        bool UpdateWantsRestart => updater.State == BirbEngine.Updater.Status.Restart;
 
         // The box, drawn last so it sits over everything (like the restart box).
         void UpdateDialog()
         {
-            // Test only: DOTBURG_TEST_INSTALL installs an update as soon as one is found (with RAYKIT_UPDATE_FEED and DOTBURG_DIR).
+            // Test only: DOTBURG_TEST_INSTALL installs an update as soon as one is found (with BIRB_ENGINE_UPDATE_FEED and DOTBURG_DIR).
             if (updater.Available && Environment.GetEnvironmentVariable("DOTBURG_TEST_INSTALL") != null) updater.Install();
             string skipped = File.Exists(SkipPath) ? File.ReadAllText(SkipPath).Trim() : "";
             if (!updateDismissed && updater.Available && updater.Latest != skipped) updateBox = true;
-            bool working = updater.State is Raykit.Updater.Status.Downloading or Raykit.Updater.Status.Installing or Raykit.Updater.Status.Restart;
+            bool working = updater.State is BirbEngine.Updater.Status.Downloading or BirbEngine.Updater.Status.Installing or BirbEngine.Updater.Status.Restart;
             if (!updateBox && updatedNote == "") return;
             if (askRestart) return;   // one box at a time; the restart box wins
             modal = true;
@@ -58,7 +58,7 @@ public partial class Program
             string[] buttons;
             if (updatedNote != "") { lines.AddRange(Wrap(updatedNote, wrapW)); buttons = new[] { "OK" }; }
             else if (working) { lines.Add(updater.StatusText); buttons = Array.Empty<string>(); }
-            else if (updater.State == Raykit.Updater.Status.Failed) { lines.AddRange(Wrap(updater.Error, wrapW)); buttons = new[] { "Close" }; }
+            else if (updater.State == BirbEngine.Updater.Status.Failed) { lines.AddRange(Wrap(updater.Error, wrapW)); buttons = new[] { "Close" }; }
             else
             {
                 lines.Add($"Dotburg {updater.Latest} is out (you have {NumberOnly}).");
@@ -117,7 +117,7 @@ public partial class Program
                         break;
                 }
             }
-            if (!working && Raykit.Input.IsKeyPressed(KeyboardKey.Escape))
+            if (!working && BirbEngine.Input.IsKeyPressed(KeyboardKey.Escape))
             {
                 if (updatedNote != "") updatedNote = ""; else { updateBox = false; updateDismissed = true; }
             }

@@ -10,6 +10,8 @@ Session count: 33.
 
 **Committed:** 0.99.2 committed and pushed (Dec 9). **Board:** `claude/board.md` (`Board.bat`), kept in step with the plan.
 
+**FOCUS (set 2026-11-29):** finish and hone, no new systems; push back on drift. As of 2026-12-13: the town overview hone is next, and the owner watches the real town through its famine. (Moved here from the root log 2026-12-24.)
+
 **Workspace tooling:** `dotnet build -c Release` here; `--shot` works (the PC has a GPU). Tests must not touch the real save: use `--shot` (never saves) or set `DOTBURG_DIR` to a scratch folder. No Python on this PC; use PowerShell or C# for scripts.
 
 ---

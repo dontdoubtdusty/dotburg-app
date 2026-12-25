@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.99.5 (2026-12-25)
+- The wiki page has a new look: windows and a taskbar like the game's own, on a green meadow, with the game's pixel font for headings. The pages and their words are the same.
+
 ## 0.99.4 (2026-12-13)
 - The wiki has a Version history page listing what changed in each version, linked from the main page.
 

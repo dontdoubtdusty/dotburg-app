@@ -11,6 +11,7 @@
 - **Messenger 3a: hearsay out** [Build]: Built in 0.99.0. Tips show true amounts with who told it and when. Not checked: the tips live by hand. Noticed: a sister at war can still read "cordial".
 
 ## Up next
+- **Pop out video over fullscreen** [Low]: Not tested here (2026-12-26). Our other games hid the pop out YouTube video in fullscreen until their window was made one pixel taller than the monitor (Birb Engine 0.32.1). Dotburg uses raylib's `ToggleBorderlessWindowed` (`Program.cs`) instead, so it may have the same problem. Now, in a normal window, the video stays visible.
 - **Playtest with the crew** [Playtest]: Not playtested by the personas yet (2026-12-09). Run the seven in `claude/kit/playtest/` at the root ("playtest as <persona>"); reports to `claude/playtests/`. The soaks already cover most of Stress Test. Start with Lost Larry and Refund Randy, then Min-Max Max, Chaos Chick, Contrast Connie, Jimmy Reddit.
 - **Messenger 3b: news strip and the Book** [High, Build]: Plan step 3b. A strip under the town picture (newest line with its source; click or ^ opens News), a News tab beside Story, Faces and Record, the window renamed "<town> Book". Contacts, chats, friends and blocked lists, the ringleader, small talk and typing quirks go; real-event news and sister letters stay.
   - [ ] News strip under the picture

@@ -35,5 +35,5 @@ the log does not say which version a change was, fold it into the nearest named 
 one last entry, `## Earlier versions`, with a one-line summary. Show the owner the file before moving on.
 
 ## Copies
-The master copy is `GitHub/claude/changelog-format.md`. Whole-file copies live in each project's `claude/` folder, the
+The master copy is `GitHub/claude/changelog-format.md`. Copies: only in cloud projects, the
 same way as `versioning.md` and `readme-format.md`: change the master first, then copy it over every copy.

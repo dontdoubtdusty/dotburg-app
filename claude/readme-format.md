@@ -26,4 +26,4 @@ Keep the same sections; change what Install says.
 Plain language, short sentences, no emojis, no marketing words. Lines wrapped near 120 characters. Keep the whole file to about one screen; detail beyond that belongs in an in-app guide or a separate `GUIDE.md`.
 
 ## Copies
-The master copy is `GitHub/claude/readme-format.md`. Whole-file copies live in each project's `claude/` folder, the same way as `versioning.md`: change the master first, then copy it over every copy. Anything only one project needs goes in that project's `CLAUDE.md`.
+The master copy is `GitHub/claude/readme-format.md`. Copies: only in cloud projects, the same way as `versioning.md`: change the master first, then copy it over every copy. Anything only one project needs goes in that project's `CLAUDE.md`.

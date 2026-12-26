@@ -48,3 +48,16 @@ A standalone C# / .NET 10 / Raylib-cs + ImGui.NET port of the `/town` Claude Cod
 - `claude/design-doc.html` is the design page (shared kit page, kit in the GitHub root `claude/kit/mechanics/`). Mechanics tab: which systems visibly change which (level 1 flavor, 2 nudge, 3 drives), plus ideas that are not built. Design tab: the game kit's areas beyond mechanics, one status each (moved there from `vision.md`). Its data is the JSON block between the MECHANICS DATA markers at the top of the file. A local file only (open it in a browser); it is not published as an artifact.
 - **Keep it updated** (full rule in the kit README): whenever a feature adds, removes or changes a mechanic or a link, edit the data block in the same change (move a finished idea into `links`, add new mechanics and ideas, bump `updated` and `version`); when a build or hone moves an area, update its entry in `areas` and bump `areasUpdated`. Check new feature ideas against it first: prefer ones that add links to existing mechanics. Every idea must also pass the two questions under "The player" in `claude/vision.md` (could the leader know this, and how; does it give the player a lever): no levers unless designed with the owner (open to a few since 2026-12-06, none chosen), and nothing new builds on hearsay (owner, 2026-12-06: it is being phased out over later passes, `decisions.md`).
 
+<!-- CORE RULES START -->
+## Core rules
+A short copy of the owner's shared rules, for a session that has only this repo. Where the full shared rules are loaded, they win over this block; this project's own rules win over both. Don't edit it here (master: `claude/core-rules.md` in the owner's root folder).
+- **Start:** read the last rows of `claude/session-log.md`, plus `claude/decisions.md` and `claude/lessons.md` if they exist. Never re-propose something the decisions list as rejected.
+- **Asking:** ask only what changes the result, as multiple choice with the recommended option first. If it is obvious or easy to change later, decide and say what you chose.
+- **Scope:** change only what was asked. List other problems instead of fixing them; ideas go in `claude/ideas.md`. Never change a test just to make it pass.
+- **Focus:** before starting something new while the current phase is unfinished, say so in one line and ask whether it waits. Push back on a bad or oversized plan before building, not after.
+- **Proof:** find the cause before fixing. Look at screenshots of visual changes. Say which checks ran, what they gave, and what could not be checked.
+- **Git:** commit and push only when asked, unless this project's rules say otherwise. Stage files by name; never `git add -A`, `git add .`, `git commit -a`, amend, `--no-verify` or `git stash`.
+- **Style:** no emojis anywhere (icons are inline SVG). Plain language, and one plain comment per method or block. Don't sugarcoat problems.
+- **Versions:** `claude/versioning.md`, `claude/changelog-format.md` and `claude/readme-format.md`.
+- **Finish:** say in a few lines what changed, why, and which files. On "wrap up": add a row to `claude/session-log.md`, write down decisions and lessons, and list loose ends.
+<!-- CORE RULES END -->

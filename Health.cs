@@ -18,7 +18,7 @@ class Cond
     public double TendAt = -1;   // Age when someone tends it; -1 once tended (or for conditions that need none)
     public double Infect = -1;   // infection severity 0..1 once it festers, else -1
     public double Imm;           // the body's fight against that infection or poison, 0..1
-    public double Since;         // Age it began
+    public double Since;         // Age it began (a scar or lost part: when its wound was dealt)
     public string Why = "";      // how it came about: "an attempt on their life", "the fire at the bakery", "a fall"
     public int By;               // the id of whoever dealt it, 0 if nobody or unknown (0.100)
 }
@@ -89,7 +89,8 @@ partial class Sim
     public double YearsOf(Body b) => Math.Floor((Age - b.Born) / YearMs);
     static bool Has(Body b, string kind) => b.Conds.Any(c => c.Kind == kind);
 
-    // How old a new leader is, by the kind of rule (elders are old; a crown's heir can be young).
+    // How old a sister town's ruler is, by the kind of rule (elders are old; a crown's heir can be young). Our own leaders
+    // are dot-men and keep the age they have (0.100.1).
     double StartAge(string gov, bool heir) => gov switch
     {
         "elders" => 58 + 18 * Chance(),
@@ -103,17 +104,18 @@ partial class Sim
     };
 
     // Give a new leader a body (or reuse theirs if they led before); returns it.
-    Body EnsureBody(Walker w, string name, bool heir)
+    Body EnsureBody(Walker w, string name)
     {
         var b = BodyOf(w);
         if (b != null) { b.Was = ""; return b; }
-        b = new Body { Id = w.Id, Name = name, Born = Age - StartAge(GovKey, heir) * YearMs };
+        // Taking office changes nobody's age. A dotlet, who has no years yet, counts as just short of grown up.
+        if (double.IsNaN(w.Born)) GiveAge(w);
+        b = new Body { Id = w.Id, Name = name, Born = w.Kid != 0 ? Age - (GrownAt - 1) * YearMs : w.Born };
         // Older people bring a few complaints with them.
         double y = YearsOf(b);
         if (y > 40 && Chance() < (y - 40) / 60) b.Conds.Add(new Cond { Kind = "back", Since = Age });
         if (y > 55 && Chance() < (y - 55) / 40) b.Conds.Add(new Cond { Kind = Chance() < 0.5 ? "eyes" : "ears", Since = Age });
         Bodies.Add(b);
-        OneAge(w, b);
         return b;
     }
 
@@ -169,7 +171,7 @@ partial class Sim
     // An assassin strikes (named when we know who). Returns the line for the crier, and whether the leader died on the spot.
     (string line, bool dead) Attempt(Walker lw, string? by = null, int byId = 0)
     {
-        var b = LeaderBody ?? EnsureBody(lw, Leader?.Name ?? "", false);
+        var b = LeaderBody ?? EnsureBody(lw, Leader?.Name ?? "");
         string t = LeaderTitle;
         string weapon = Weighted(new[] { "knife", "bolt", "club", "poison" }, k => k switch
         {
@@ -258,7 +260,7 @@ partial class Sim
     void StepHealth()
     {
         // The sitting leader always has a body (an older save, or a leader appointed some other way).
-        if (LeaderWalker is { } lw0 && Leader != null && BodyOf(lw0) == null) EnsureBody(lw0, Leader.Name, false);
+        if (LeaderWalker is { } lw0 && Leader != null && BodyOf(lw0) == null) EnsureBody(lw0, Leader.Name);
         if (Bodies.Count == 0) return;
         double dt = HealthEvery * TickMs / DayMs;    // days
         double care = Care();
@@ -297,8 +299,9 @@ partial class Sim
                 if (c.Sev <= 0)
                 {
                     b.Conds.Remove(c);
-                    if (c.Peak >= 1 && p.Lost != "") b.Conds.Add(new Cond { Kind = "lost", Part = c.Part, Since = Age, Why = c.Why });
-                    else if (c.Peak >= 0.6) b.Conds.Add(new Cond { Kind = "scar", Part = c.Part, Since = Age, Why = c.Why });
+                    // The mark remembers its wound: who dealt it, how and when (0.100.1).
+                    string mark = c.Peak >= 1 && p.Lost != "" ? "lost" : c.Peak >= 0.6 ? "scar" : "";
+                    if (mark != "") b.Conds.Add(new Cond { Kind = mark, Part = c.Part, Since = c.Since, Why = c.Why, By = c.By });
                 }
             }
             if (death == null)
@@ -485,20 +488,14 @@ partial class Sim
 
     // ---------- shown in the panels ----------
 
-    // One word for the leader's state.
-    public string HealthWord(Body b)
-    {
-        if (b.Blood < 0.5 || b.Conds.Any(c => c.Infect >= 0 || c.Kind == "poison" || (c.Kind == "growth" && c.Sev >= 0.35))) return "gravely ill";
-        if (b.Conds.Any(c => HurtOf(c.Kind) != null)) return "wounded";
-        if (Has(b, "heart") || Has(b, "frail") || Has(b, "stroke")) return "ailing";
-        return "in good health";
-    }
+    // Unwell enough to think of stepping down (Politics.cs): anything but old complaints. The words shown are the Health tab's.
+    static bool Unwell(Body b) => b.Blood < 0.5 || b.Conds.Any(c => HurtOf(c.Kind) != null || c.Kind is "poison" or "heart" or "frail" or "stroke" || (c.Kind == "growth" && c.Sev >= 0.35));
 
     // One line for a hover tip: "67, ailing: a weak heart, a bad back".
-    public string HealthSummary(Body b)
+    string HealthSummary(Walker w, Body b)
     {
         var shown = b.Conds.Where(c => !(c.Kind == "growth" && c.Sev < 0.35)).Select(CondName).Distinct().ToList();
-        return $"{YearsOf(b)}, {HealthWord(b)}{(shown.Count > 0 ? ": " + string.Join(", ", shown) : "")}";
+        return $"{YearsOf(b)}, {LookAt(w).State.ToLowerInvariant()}{(shown.Count > 0 ? ": " + string.Join(", ", shown) : "")}";
     }
 
     // Where the people who matter live, for the hover tip on a building.
@@ -508,26 +505,17 @@ partial class Sim
         {
             var w = Walkers.FirstOrDefault(x => x.Id == b.Id && !x.Gone);
             if (w == null || HomeOf(w) != rank) continue;
-            yield return w.Lead ? $"Health of {LeaderTitle}: {HealthSummary(b)}." : $"Home of {b.Was} ({HealthSummary(b)}).";
+            yield return w.Lead ? $"Health of {LeaderTitle}: {HealthSummary(w, b)}." : $"Home of {b.Was} ({HealthSummary(w, b)}).";
             if (w.Hurt) yield return w.Lead ? "The leader is in bed, being tended." : "They are in bed, being tended.";
         }
     }
 
-    // Every line of a body's chart, for a tooltip: age, blood, then each complaint.
-    public List<string> HealthLines(Body b)
+    // The band's hover chart: who and how old, then the Health tab in short, line for line in its words (0.100.1).
+    public List<string> HealthLines(Body b, HealthLook look)
     {
-        var l = new List<string> { $"{b.Name}, {YearsOf(b)} years old, {HealthWord(b)}." };
-        if (b.Blood < 0.98) l.Add($"Blood: {Math.Round(b.Blood * 100)}%.");
-        foreach (var c in b.Conds)
-        {
-            if (c.Kind == "growth" && c.Sev < 0.35) continue; // not found yet
-            string s = Cap(CondName(c));
-            if (HurtOf(c.Kind) != null) s += $": {Math.Round(c.Sev * 100)}%, {(c.Infect >= 0 ? "infected" : c.TendAt >= 0 ? "untended" : "bandaged")}";
-            if (c.Why != "" && c.Kind is not ("heart" or "frail" or "back" or "eyes" or "ears")) s += $" ({c.Why})";
-            l.Add(s + ".");
-        }
-        if (b.Attacks > 0) l.Add(b.Attacks == 1 ? "Has survived a heart attack." : $"Has survived {b.Attacks} heart attacks.");
-        if (l.Count == 1) l.Add("Nothing troubles them.");
+        var l = new List<string> { $"{b.Name}, {YearsOf(b)} years old. {look.State}.", look.Worry };
+        foreach (var c in look.Can) l.Add($"{c.What}: {c.Word}.");
+        foreach (var r in look.Bad) l.Add($"{r.Where}: {char.ToLowerInvariant(r.What[0])}{r.What[1..]}. {Plain(r.More)}".TrimEnd());
         return l;
     }
 
@@ -582,7 +570,7 @@ partial class Sim
     {
         var lw = LeaderWalker;
         if (lw == null || Leader == null) return;
-        var b = EnsureBody(lw, Leader.Name, false);
+        var b = EnsureBody(lw, Leader.Name);
         SetAge(lw, b, 61);
         b.Conds.Add(new Cond { Kind = "heart", Since = Age });
         Wound(b, "stab", "legl", 0.55, "an attempt on their life");

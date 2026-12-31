@@ -112,9 +112,9 @@ public partial class Program
             ImGui.GetWindowDrawList().AddText(ImGui.GetItemRectMin() + new Vector2(1, 0), U(Ink), text);
         }
 
-        // An XP title-bar button (minimise when open, restore when rolled up): a glossy blue square with a white edge.
-        // True when clicked.
-        static bool CaptionButton(ImDrawListPtr dl, Vector2 a, float s, bool open)
+        // The glossy blue square with a white edge that every title-bar button is drawn on: lighter under the mouse, darker
+        // while pressed. True while the mouse is over it.
+        static bool TitleSquare(ImDrawListPtr dl, Vector2 a, float s)
         {
             var b = a + new Vector2(s, s);
             bool hot = !modal && ImGui.IsMouseHoveringRect(a, b, false);
@@ -123,6 +123,14 @@ public partial class Program
             dl.AddRectFilled(a, b, U(bot), 3);
             Grad(dl, a + new Vector2(2, 2), new Vector2(b.X - 2, a.Y + s * 0.55f), top, bot);
             dl.AddRect(a, b, U(Hi), 3);
+            return hot;
+        }
+
+        // An XP title-bar button (minimise when open, restore when rolled up).
+        // True when clicked.
+        static bool CaptionButton(ImDrawListPtr dl, Vector2 a, float s, bool open)
+        {
+            bool hot = TitleSquare(dl, a, s);
             if (open) dl.AddRectFilled(Px(a.X + s * 0.26f, a.Y + s * 0.66f), Px(a.X + s * 0.58f, a.Y + s * 0.66f + 3), U(Hi));
             else
             {
@@ -550,8 +558,9 @@ public partial class Program
             // The leader's age and health, with the full chart on hover; shortened to the age if the row is tight.
             if (sim.LeaderBody is { } lb)
             {
-                string word = sim.HealthWord(lb);
-                int col = word switch { "gravely ill" => 0xb02a2a, "wounded" => 0xb05a1a, "ailing" => 0x8a6a1a, _ => 0x3a7a3a };
+                var look = sim.LookAt(sim.LeaderWalker!);   // the Health tab's own words and colors (0.100.1)
+                string word = look.State.ToLowerInvariant();
+                int col = HealthInk[look.Level];
                 float room = ImGui.GetWindowWidth() - (labW + barW + wordW + sty.ItemSpacing.X * 2) - (ImGui.GetItemRectMax().X - ImGui.GetWindowPos().X) - 24;
                 string txt = $"{sim.YearsOf(lb)}, {word}";
                 if (ImGui.CalcTextSize(txt).X > room) txt = $"{sim.YearsOf(lb)}";
@@ -559,7 +568,7 @@ public partial class Program
                 {
                     ImGui.SameLine(0, 12);
                     ImGui.TextColored(V(col), txt);
-                    if (ImGui.IsItemHovered() || showHealthTip) Tip(string.Join("\n", sim.HealthLines(lb)));
+                    if (ImGui.IsItemHovered() || showHealthTip) Tip(string.Join("\n", sim.HealthLines(lb, look)));
                 }
             }
             RightAlign(labW + barW + wordW + sty.ItemSpacing.X * 2);

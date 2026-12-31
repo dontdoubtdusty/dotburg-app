@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.100.2 (2026-12-31)
+- Fixed: Dotburg could close by itself when councillors lost an election and nobody in town was free to take their seats.
+
+## 0.100.1 (2026-12-31)
+- A new leader stays the age they were, instead of jumping years in a day. Most rules now lean toward older dot-men, elders most of all.
+- A scar or a lost hand remembers who dealt the wound and on which day, for wounds that heal from now on.
+- The leader's health reads the same everywhere: the band above the town, its hover chart and the Health tab use the same words and colors.
+- Fewer small hitches the first time something happens, and a slightly faster start.
+
 ## 0.100.0 (2026-12-31)
 - A dot-man's Health tab is new: how they are and the biggest worry in plain words, what they do worse than before, and what is wrong part by part beside a small figure. Point at a line and its spot lights up. An infection, poison or illness shows as a race between it and their body. Someone healthy just says so.
 - A leader's wounds name who dealt them, for attacks from now on.

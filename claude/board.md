@@ -3,10 +3,14 @@
 ## Doing
 
 ## Needs testing
+- **Checkup fixes** [High]: 0.100.1, the whole checkup list, and the council election crash (0.100.2).
+  - [ ] Look at the new pictures (`screenshots/check/new`) and say yes, so they become the approved set
+  - [ ] Portraits still look sharp in the Messenger (the file is 40% smaller)
+  - [ ] New wording to approve: "Ada loses a seat on the council of Wrenfield, and nobody is free to take it."
 - **Health page and plain attack news** [High]: 0.100.0, half of Rework 1. Open the leader's page, Health tab.
   - [ ] You can tell in a few seconds how they are and what is wrong
   - [ ] Point at a line: its spot on the figure lights up (only checked with a pretend mouse)
-  - [ ] Tamsin reads 72 and Alice 42 everywhere
+  - [ ] Tamsin and Alice each read one age everywhere (72 and 42 on 2026-12-31)
   - [ ] New wording to approve: "Poisoned, and the physician could not save them." and "Survived the crossbow, but lost too much blood."
 - **Hone: the dot-man page** [Hone]: Plan step 1. Built in 0.95 to 0.96.2. Waiting for the owner to use it, then a hone from the list in the plan.
   - [ ] Keep the tab when switching dot-men

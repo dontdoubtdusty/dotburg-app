@@ -817,7 +817,7 @@ A new town has no rule and no leader. The settlers share what they have. Once en
 @info Motto: Slow and steady
 @cat Rule, Hamlet rules
 @see rules, rulecouncil, temple
-The old lead. Elders are a gentle rule that opens the old granary to the queues. Councillors are the eldest, and they sit for life. When the hamlet becomes a village, old habits lean it toward a [[rulecouncil|council]] or a [[temple|theocracy]].
+The old lead. Elders are a gentle rule that opens the old granary to the queues. The leader is usually one of the older dot-men and the councillors are the eldest, and they sit for life. When the hamlet becomes a village, old habits lean it toward a [[rulecouncil|council]] or a [[temple|theocracy]].
 
 == headman | Headman | Rules
 @info Type: Hamlet rule
@@ -964,14 +964,14 @@ The roll belongs to the town: a new region starts a new one. A town saved before
 @see leader, ageing
 The leader and every former leader still in town have a body that is followed closely, so every death has a clear cause.
 
-They age, and age brings complaints: a weak heart, a growth the physician may cut out, a stroke, frailty, falls, a bad back, failing eyes. Wounds sit on a body part, bleed until tended, may fester, and can leave a scar, a limp or a lost hand.
+Taking office changes nobody's age. They grow older like everyone else, and age brings complaints: a weak heart, a growth the physician may cut out, a stroke, frailty, falls, a bad back, failing eyes. Wounds sit on a body part, bleed until tended, may fester, and can leave a scar, a limp or a lost hand.
 
 ## Attempts on the leader's life
 An assassination is an attempt, and it can fail. It may be a knife, a crossbow, a club or poison, and the weapon leans by the rule. A dot-man with a deep grudge against the leader may be the one who tries; the line says where the grudge began. The assassin is usually caught, or flees to a sister town. Under a harsh rule a crackdown follows.
 
-The news says what was used, how many blows landed and whether help came. Who dealt each wound is on the leader's own page, on the Health tab (see [[inspect]]).
+The news says what was used, how many blows landed and whether help came. Who dealt each wound is on the leader's own page, on the Health tab (see [[inspect]]), and the scar it leaves still tells.
 
-The government band shows a word for the leader's health. Hover it for the full chart.
+The government band shows the leader's age and how they are, in the same words as their Health tab. Hover it for the full chart.
 
 == mood | Mood | Rule
 @info Shown: The Townsfolk bar

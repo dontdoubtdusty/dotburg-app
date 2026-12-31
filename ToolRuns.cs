@@ -65,6 +65,7 @@ public partial class Program
             chronicleView.AddRange(sim.ChronicleQueue);
             botSeen = chronicleView.Count;
             selKey = "bot";    // the chronicle open, as on a fresh start
+            (inspectOpen, inspectId, ringId, hoverDot) = (false, 0, 0, null);    // no page or ring left over from the scene before
             if (tex.Id != 0) { sim.Frame(); UploadFrame(); }
         }
 
@@ -130,6 +131,13 @@ public partial class Program
                 run.Report.Check(name, what == null, what ?? "");
             }
 
+            // Leaders' health, on a town of its own so the checks above and the save below keep theirs (0.100.1).
+            Sim Spare() { var s = new Sim(run.Seed); s.FreshRegion(); s.Quiet = true; s.Earn(150); s.Grow(); s.Quiet = false; s.FreshFood(); s.Tick(Sim.TickMs); return s; }
+            string? marks = Spare().TestMarks(), ownAge = Spare().TestOwnAge(), vote = Spare().TestEmptyVote();
+            run.Report.Check("a scar keeps who dealt the wound and when", marks == null, marks ?? "");
+            run.Report.Check("a new leader keeps their own age", ownAge == null, ownAge ?? "");
+            run.Report.Check("a council vote with nobody free for the seats", vote == null, vote ?? "");
+
             // The save written and read back into a new town gives the same town.
             Storage.Save(sim);
             var copy = new Sim(1);
@@ -147,6 +155,7 @@ public partial class Program
             yield return ("no newcomer let in short of food", () => sim.ShortSettlers == 0 ? null : $"{sim.ShortSettlers}");
             yield return ("no guard vanished off the gate", () => sim.GuardsVanished == 0 ? null : $"{sim.GuardsVanished}");
             yield return ("leaders have one age", () => sim.TwoAges());
+            yield return ("a Health page has no line twice and no red under a calm headline", () => sim.OddPage());
             yield return ("no remembered life with a raw tag", () =>
                 sim.Dead.FirstOrDefault(m => m.H.Contains('#')) is { } m ? m.H : null);
         }

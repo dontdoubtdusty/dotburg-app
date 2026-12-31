@@ -69,7 +69,7 @@ public partial class Program
         static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
         // The dark screen and the see-through window that keeps clicks off the town; returns the draw list.
-        ImDrawListPtr ModalBack(string id, float sw, float sh)
+        ImDrawListPtr ModalBack(string id, float sw, float sh, int col = 0x000000, float dark = 0.35f)
         {
             ImGui.SetNextWindowPos(Vector2.Zero);
             ImGui.SetNextWindowSize(new Vector2(sw, sh));
@@ -80,7 +80,7 @@ public partial class Program
                 ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoScrollWithMouse);
             ImGui.PopStyleVar(2);
             var dl = ImGui.GetWindowDrawList();
-            dl.AddRectFilled(Vector2.Zero, new Vector2(sw, sh), U(0x000000, 0.35f));
+            dl.AddRectFilled(Vector2.Zero, new Vector2(sw, sh), U(col, dark));
             return dl;
         }
 

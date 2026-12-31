@@ -30,7 +30,7 @@ partial class Sim
         if (b != null) foreach (var row in BadRows(b)) look.Bad.Add(row);
         if (w.Sick && w.Dis >= 0)
             look.Bad.Insert(0, new("Illness", Cap(Diseases[w.Dis].Name), "", Whole, w.Sev > 0.7 && w.Imm < w.Sev ? 2 : 1, Clamp(w.Sev, 0, 1), Clamp(w.Imm, 0, 1)));
-        look.Bad = look.Bad.OrderByDescending(r => r.Level).ToList();   // the worst first; equals keep their order
+        look.Bad = look.Bad.OrderByDescending(r => r.Level).ThenByDescending(r => r.Where == "Heart").ToList();   // the worst first, then a weak heart; the rest keep their order
         CanDo(w, b, look.Can);
         (look.State, look.Level, look.Worry) = Verdict(w, b, look);
         look.Foot = $"{BellyWords(w)} {IllnessWords(w)}".Trim();
@@ -92,7 +92,7 @@ partial class Sim
         if (b.Blood < 0.85) can.Add(new("Blood", b.Blood < 0.5 ? "very low" : "low", b.Blood < 0.5 ? 2 : 1));
     }
 
-    // What is wrong, part by part. Wounds of one kind on one part share a row; a growth not found yet is not told.
+    // What is wrong, part by part. Wounds of one kind on one part share a row, and so do marks; a growth not found yet is not told.
     IEnumerable<HealthBad> BadRows(Body b)
     {
         foreach (var g in b.Conds.Where(c => HurtOf(c.Kind) != null).GroupBy(c => (c.Kind, c.Part)))
@@ -112,16 +112,22 @@ partial class Sim
                 case "poison": yield return new("Poison", "In the blood", From(c), Whole, 2, Clamp(c.Sev, 0, 1), Clamp(c.Imm, 0, 1)); break;
                 case "growth" when c.Sev >= 0.35: yield return new(Cap(PartOf(c.Part).Name), "A growth", "It is spreading.", new[] { c.Part }, 2); break;
                 case "heart":
-                    yield return new("Heart", "Weak", b.Attacks == 0 ? "For life. It could give out." : $"For life. Has given out {Times(b.Attacks)} already.", new[] { "heart" }, 2);
+                    yield return new("Heart", "Weak", b.Attacks == 0 ? "For life. It could give out." : $"For life. Has given out {Times(b.Attacks)} already.", new[] { "heart" }, 1);
                     break;
                 case "stroke": yield return new("One side", "Weak since a stroke", since, new[] { "side" }, 1); break;
                 case "frail": yield return new("Whole body", "Frail", since, Whole, 1); break;
                 case "back": yield return new("Back", "Bad back", since, new[] { "back" }, 1); break;
                 case "eyes": yield return new("Eyes", "Cataracts", since, BothEyes, 1); break;
                 case "ears": yield return new("Ears", "Poor hearing", since, BothEars, 1); break;
-                case "lost": yield return new(Cap(PartOf(c.Part).Name), Cap(PartOf(c.Part).Lost), From(c), new[] { c.Part }, 1); break;
-                case "scar": yield return new(Cap(PartOf(c.Part).Name), Cap(PartOf(c.Part).Bad), From(c), new[] { c.Part }, 1); break;
             }
+        }
+        // Marks of one kind on one part share a row too (0.100.1).
+        foreach (var g in b.Conds.Where(c => c.Kind is "lost" or "scar").GroupBy(c => (c.Kind, c.Part)))
+        {
+            var p = PartOf(g.Key.Part);
+            string mark = Cap(g.Key.Kind == "lost" ? p.Lost : p.Bad);
+            if (mark == "Scar" && g.Count() > 1) mark = "Scars";
+            yield return new(Cap(p.Name), mark, string.Join(" ", g.Select(From).Distinct()), new[] { g.Key.Part }, 1);
         }
     }
 
@@ -158,11 +164,58 @@ partial class Sim
         return null;
     }
 
+    // What must hold on every Health page (0.100.1): no line twice, and no red line under a calmer headline. Null while it does.
+    public string? OddPage()
+    {
+        foreach (var b in Bodies)
+        {
+            if (ById(b.Id) is not { } w) continue;
+            var look = LookAt(w);
+            if (look.Bad.GroupBy(r => (r.Where, r.What, r.More)).FirstOrDefault(g => g.Count() > 1) is { } g) return $"{DotName(w)}: twice {g.Key.Where}, {g.Key.What}";
+            if (look.Bad.FirstOrDefault(r => r.Level > look.Level) is { } red) return $"{DotName(w)}: {look.State}, yet {red.Where} {red.What} is worse";
+        }
+        return null;
+    }
+
+    // Test only: two bad wounds from a known attacker heal, and the scar and the lost hand must keep who dealt them and when.
+    // Null when they do.
+    public string? TestMarks()
+    {
+        var two = Walkers.Where(x => !x.Gone && x.Kind == "" && x.Kid == 0).Take(2).ToList();
+        if (two.Count < 2) return "too few dot-men to test with";
+        var b = EnsureBody(two[0], CitizenFirst(two[0]));
+        b.Conds.Clear();
+        double dealt = Age;
+        foreach (var (part, peak) in new[] { ("legl", 0.8), ("legl", 0.8), ("handr", 1.0) })
+            b.Conds.Add(new Cond { Kind = "stab", Part = part, Sev = 0.3, Peak = peak, Since = Age, Why = "an attempt on their life", By = two[1].Id });
+        for (int i = 0; i < 2000 && Bodies.Contains(b) && b.Conds.Any(c => c.Kind == "stab"); i++) StepHealthOnly();
+        if (!Bodies.Contains(b)) return "the patient died first";
+        var marks = b.Conds.Where(c => c.Kind is "scar" or "lost").ToList();
+        if (marks.Count != 3) return $"{marks.Count} marks instead of 3";
+        if (marks.Any(c => c.By != two[1].Id)) return "the attacker is forgotten";
+        if (marks.Any(c => c.Since != dealt)) return "the day moved to when it healed";
+        int rows = LookAt(two[0]).Bad.Count(r => r.Where == Cap(PartOf("legl").Name));
+        return rows == 1 ? null : $"{rows} rows for two scars on one leg";
+    }
+
+    // Test only: ten new leaders in a row, each of whom must be as old in office as the day before. Null when they are.
+    public string? TestOwnAge()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            foreach (var w in Walkers) if (double.IsNaN(w.Born)) GiveAge(w);
+            var ages = Walkers.Where(w => w.Kid == 0).ToDictionary(w => w.Id, YearsOfDot);
+            TestNewLeader();
+            if (LeaderWalker is { Kid: 0 } lw && ages.TryGetValue(lw.Id, out int was) && YearsOfDot(lw) != was) return $"{DotName(lw)}: {was} became {YearsOfDot(lw)}";
+        }
+        return null;
+    }
+
     // Test only: the leader as a patient for a picture of the Health tab (healthy, old or wounded); returns their id.
     public int TestPatient(string kind)
     {
         var w = LeaderWalker ?? Walkers.First(x => !x.Gone && x.Kind == "");
-        var b = EnsureBody(w, Leader?.Name ?? CitizenFirst(w), false);
+        var b = EnsureBody(w, Leader?.Name ?? CitizenFirst(w));
         var foe = Walkers.First(x => !x.Gone && x.Kind == "" && x != w);
         b.Conds.Clear();
         (b.Blood, b.Attacks, w.Hurt, w.Food) = (1, 0, false, 0.9);

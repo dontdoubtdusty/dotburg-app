@@ -1,4 +1,4 @@
-# Builds resources/avatars.png (display pictures, 8 across, 96 x 96 px cells) from the list in avatar-photos/avatars.txt:
+# Builds resources/avatars.png (display pictures, 8 across, 84 x 84 px cells; made at 96 and shrunk, 0.100.1) from the list in avatar-photos/avatars.txt:
 # each line is a photo or a kept cartoon cell, a square crop and a 2005-style treatment (a flash-lit snapshot, a blocky
 # JPEG, a webcam grab, a tilted print, sepia, black and white, oversaturated, a faded print, a digicam date stamp).
 # Usage: powershell -ExecutionPolicy Bypass -File make-photo-avatars.ps1 [out.png]
@@ -118,5 +118,17 @@ foreach ($ln in $lines) {
   $cell = Treat $cell $parts[2]
   $ag.DrawImageUnscaled($cell, ($i % $Across) * $C, [Math]::Floor($i / $Across) * $C); $cell.Dispose(); $i++
 }
-$ag.Dispose(); $atlas.Save($Out, [System.Drawing.Imaging.ImageFormat]::Png); $atlas.Dispose()
+$ag.Dispose()
+# Shrink every cell to the largest size the app draws (AvatarCell in MessengerUi.cs), each on its own so neighbours never mix.
+$S = 84
+$small = New-Object System.Drawing.Bitmap ($Across * $S), ($rows * $S), ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+$sg = Gfx $small
+$ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetWrapMode([System.Drawing.Drawing2D.WrapMode]::TileFlipXY)
+for ($k = 0; $k -lt $i; $k++) {
+  $kx = $k % $Across; $ky = [int][Math]::Floor($k / $Across)
+  $one = $atlas.Clone((New-Object System.Drawing.Rectangle ($kx * $C), ($ky * $C), $C, $C), $atlas.PixelFormat)
+  $sg.DrawImage($one, (New-Object System.Drawing.Rectangle ($kx * $S), ($ky * $S), $S, $S), 0, 0, $C, $C, [System.Drawing.GraphicsUnit]::Pixel, $ia); $one.Dispose()
+}
+$sg.Dispose(); $atlas.Dispose(); $atlas = $small
+$atlas.Save($Out, [System.Drawing.Imaging.ImageFormat]::Png); $atlas.Dispose()
 Write-Host "$i cells -> $Out"

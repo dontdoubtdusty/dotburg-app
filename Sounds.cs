@@ -87,13 +87,7 @@ public partial class Program
         // A small speaker button for a title bar: click to mute or unmute the Messenger's sounds.
         void SpeakerButton(ImDrawListPtr dl, Vector2 a, float s)
         {
-            var b = a + new Vector2(s, s);
-            bool hot = !modal && ImGui.IsMouseHoveringRect(a, b, false);
-            bool down = hot && ImGui.IsMouseDown(ImGuiMouseButton.Left);
-            int top = down ? 0x1a4fc8 : hot ? 0x6aa6ff : 0x3d8cf7, bot = down ? 0x3a7ef0 : hot ? 0x2a74f2 : 0x1659e0;
-            dl.AddRectFilled(a, b, U(bot), 3);
-            Grad(dl, a + new Vector2(2, 2), new Vector2(b.X - 2, a.Y + s * 0.55f), top, bot);
-            dl.AddRect(a, b, U(Hi), 3);
+            bool hot = TitleSquare(dl, a, s);
             // The speaker: a box and a cone, then sound waves, or a cross when muted.
             float cy = a.Y + s / 2;
             dl.AddRectFilled(Px(a.X + s * 0.18f, cy - s * 0.1f), Px(a.X + s * 0.32f, cy + s * 0.1f), U(Hi));

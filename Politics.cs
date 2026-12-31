@@ -118,7 +118,15 @@ partial class Sim
         if (tr.Contains("ambitious")) wt *= 2.5;
         if (tr.Contains("charmer")) wt *= 3;
         if (heir && parent != null && tr.Any(parent.Contains)) wt *= 3;
-        return w.Kid != 0 ? wt * 0.05 : wt;
+        return w.Kid != 0 ? wt * 0.05 : wt * AgeFit(w);
+    }
+
+    // Years count for most rules, and most of all for elders, as in the choice of councillors (0.100.1: a new leader keeps
+    // their own age, so an old leader has to be an old dot-man). A crown takes the heir and a commune anyone.
+    double AgeFit(Walker w)
+    {
+        double pull = GovKey switch { "elders" => 4, "crown" or "commune" or "none" => 0, _ => 2 };
+        return pull == 0 || double.IsNaN(w.Born) ? 1 : Math.Pow(Math.Max(1, YearsOfDot(w)) / 30.0, pull);
     }
 
     // One trait from each of the three groups (and now and then a wildcard), none clashing, leaning by how harsh
@@ -355,6 +363,7 @@ partial class Sim
         var same = prefer == null ? new List<Walker>() : pool.Where(w => w.C == prefer).ToList();
         // Harsh rule raises the cruel and proud, gentle rule the merciful and tolerant: the candidates' own traits
         // are weighed (0.68), an heir who takes after the parent is likelier, and a dotlet hardly ever rules.
+        foreach (var w in pool) if (double.IsNaN(w.Born)) GiveAge(w);   // a town that has not ticked yet: their age counts below
         var chosen = Weighted(same.Count > 0 ? same : pool, w => LeaderFit(w, parent, heir));
         chosen.Lead = true;
         // A former leader called back keeps their own name; anyone else rules under the name the town knows them by.
@@ -363,7 +372,7 @@ partial class Sim
         if (GovKey == "crown") Regnal[nm] = gen = (Regnal.TryGetValue(nm, out var n) ? n : 0) + 1;
         Leader = new Leader { Name = nm, Gen = gen, Since = Age };
         Leader.Traits = CitizenTraits(chosen);
-        EnsureBody(chosen, nm, heir);
+        EnsureBody(chosen, nm);
         OpenReign(chosen);  // the roll of leaders (Reigns.cs)
         StaticDirty = true; // the seat's banner follows the leader's home
         return LeaderTitle;
@@ -520,7 +529,7 @@ partial class Sim
         if (many && Odds(plots + grudge)) { Assassination(lw, motive != null && motive.Str >= 0.3 ? foe : null, motive); return; }
         // Natural death now comes from the leader's body (Health.cs); poor health makes an elected leader step down sooner.
         if (g.Term > 0 && Age - LastElection >= g.Term * DayMs) { Election(); return; }
-        bool ailing = LeaderBody is { } lb && HealthWord(lb) != "in good health";
+        bool ailing = LeaderBody is { } lb && Unwell(lb);
         if (elected && OncePer(ailing ? 6 : 17)) { StepDown(lw, tenure); return; }
         if (elected && Odds(0.04 * TraitMul(t => t.Scandal)))
         {

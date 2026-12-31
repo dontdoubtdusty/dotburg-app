@@ -10,6 +10,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- The exe icon, so the taskbar, Desktop and Start menu shortcuts all show it -->
     <ApplicationIcon>resources/dotburg.ico</ApplicationIcon>
+    <!-- Published copies are compiled ahead (ReadyToRun), so the first use of a feature does not hitch: worst frame 28 to 8.5 ms, 3 MB more (0.100.1) -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
   </PropertyGroup>
 
   <ItemGroup>

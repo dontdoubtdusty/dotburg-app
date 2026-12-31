@@ -178,7 +178,22 @@ partial class Sim
         foreach (var role in SeatRoles)
             if (!Council.Any(s => s.Role == role) && FillSeat(role, lw, false, 0, losers) is { } got && ById(got.Id) is { } nw) won.Add(CitizenFirst(nw));
         Say(lost.Count == 0 ? $"The council of {Name} is voted back in."
+            : won.Count == 0 ? $"{JoinAnd(lost)} {(lost.Count == 1 ? "loses a seat" : "lose their seats")} on the council of {Name}, and nobody is free to take {(lost.Count == 1 ? "it" : "them")}."
             : $"{Name} votes {JoinAnd(won)} onto the council; {JoinAnd(lost)} {(lost.Count == 1 ? "loses a seat" : "lose their seats")}.");
+    }
+
+    // Test only: every councillor stands for a vote in a town with nobody else to take a seat; the vote must still be told
+    // (it crashed until 0.100.2). Null when it is.
+    public string? TestEmptyVote()
+    {
+        TestNewLeader();   // a fresh town has no rule or council yet
+        StepCouncil();
+        if (LeaderWalker is not { } lw) return "no leader to test with";
+        foreach (var w in Walkers) if (w != lw && !Council.Any(s => s.Id == w.Id)) w.Gone = true;
+        SayLog = new();
+        for (int i = 0; i < 200 && Council.Count > 0; i++) Revote(lw);
+        if (Council.Count > 0) return "nobody ever lost a seat";
+        return SayLog.Any(l => l.Contains("nobody is free to take")) ? null : "the empty seats are not told";
     }
 
     // Once a day the leader may put out a councillor they have come to hate (or who hates them). A loyal leader

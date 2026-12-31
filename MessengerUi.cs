@@ -273,11 +273,11 @@ public partial class Program
         }
 
         // ---------- display pictures ----------
-        // About two in three people use a picture from resources/avatars.png (8 across, 96 px cells, 64 of them: 58 real
+        // About two in three people use a picture from resources/avatars.png (8 across, 84 px cells, the largest they are drawn, 64 of them: 58 real
         // photos with 2005-style treatments and 6 kept cartoons, built by make-photo-avatars.ps1), the rest a pixel
         // portrait. Both are chosen from a hash of who they are, so a person keeps their picture.
         Texture2D avatarTex;
-        const int AvatarCell = 96, AvatarAcross = 8;
+        const int AvatarCell = 84, AvatarAcross = 8;
         static readonly int[] Pastels = { 0xcfe3f7, 0xd8f0d0, 0xf7e3c8, 0xf2d4e4, 0xe4dcf4, 0xf4f0c8, 0xd4ecec, 0xe8e8e8 };
         // Everyday clothes for portraits (0.87.1): muted, so they never pass for a dot colour.
         static readonly int[] Clothes = { 0x7a5a3a, 0x34446a, 0x56703a, 0x7a3440, 0x5a6470, 0xa08a3a };

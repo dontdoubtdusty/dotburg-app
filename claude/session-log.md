@@ -1,6 +1,6 @@
 # Session Log
 
-Session count: 37.
+Session count: 40.
 
 **Writing this log:** one row per session, one or two lines: what was built or decided, anything left open. Design decisions go in `vision.md`; the systems themselves are described in `systems.md`.
 
@@ -69,3 +69,6 @@ Session count: 37.
 | 35 | 2026-12-31 | 0.99.5 | First GitHub release, 0.99.5 (built with Birb Engine 0.35.0). Smoke and shots PASS on the release build; updates from a local feed checked (good, bad checksum, stalled download given up after 30 s); the published zip downloaded again and smoke PASS. | Town overview hone. |
 | 36 | 2026-12-31 | 0.99.5 | Planning, no code: the owner has been opening Dotburg without engaging, so the stop rule is met and the next phase is rework; shelve rule added (design page, c9). Mock-ups from a copy of the real save (Bramstead, the murder of Mayor Trygve): pennant, headline, short story page, plain death sentences and a RimWorld-style Health page, picks in decisions.md. Checked in Firefox, partly Edge; the Health page's pointing at a line is untested. Found, not fixed: leaders show two ages. Next: New session: build it (claude/next-session.md). |
 | 37 | 2026-12-31 | 0.99.5 to 0.100.0 | Half of the big moments build: the Health tab as a list with a figure (`HealthPage.cs`), attack news in the owner's wording, who dealt a wound is kept, leaders have one age (the body's, as in the approved mock-up). Seeds 1 and 11 give the same towns as before apart from the words; attack odds unchanged (300 each); SMOKE, SHOTS and CHAOS (2 min) PASS; a copy of the real save loads with one age each. Not checked: pointing at a line by hand. | Pennant, headline and story page (next-session.md). |
+| 38 | 2026-12-31 | 0.100.0 | Checkup of 0.100.0, no code changed: speed level with 0.97.3, build and tests clean. Found: the Health page forgets the attacker once a wound heals (119 of 119 marks), leaders' ages jump on taking office, the band and the page use different words. Real save untouched. Next: New session: fix the whole list (claude/next-session-checkup-fixes.md). |
+| 39 | 2026-12-31 | 0.100.1 | The whole checkup list fixed (what and numbers: `checkup.md`; ages: `systems.md`, Leader health). New smoke checks fail on 0.100.0 and pass now. SMOKE (seeds 1, 2), SHOTS and CHAOS (seed 4242, 1 minute) PASS; a copy of the real save played 60,000 ticks clean. Found, not fixed: a crash at a council election with nobody free. | The crash; the owner approves the pictures; then the rest of big moments. |
+| 40 | 2026-12-31 | 0.100.2 | Fixed the crash when councillors lose an election and nobody is free for the seats (`Revote`). The new smoke check crashes on the old line and passes now; test town 9, which had crashed, plays 90 days. SMOKE (seeds 1, 2) and CHAOS (seed 4242) PASS. The owner is fine with elders of about 50 in a young town. Next: Owner: the pictures and wording on the board. Then the rest of big moments (next-session.md). |

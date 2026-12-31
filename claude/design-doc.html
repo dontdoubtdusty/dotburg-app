@@ -12,7 +12,7 @@
   "accent": { "light": "#3a63b8", "dark": "#8fb0f0" },
   "about": "Mechanic Intersectionality Tool data for Dotburg. Hand-kept: add a mechanic, link or idea here, then reopen the local page (claude/mechanics-page.html; not published). A link means the player can SEE mechanic 'from' change mechanic 'to' (code links with no visible effect do not count). Direct effects only. Levels: 1 flavor (a cosmetic touch), 2 nudge (changes odds or choices), 3 drives (B depends on A). Ideas are proposed links, not built. Summaries checked against claude/systems.md on Nov 13 (0.77): stale trait and age wording fixed. Links are hand-kept per feature and not yet verified line by line against the code. Every idea must pass the two questions in vision.md (The player): could the leader know it, and does it give the player a lever?",
   "updated": "2026-12-31",
-  "version": "0.100.0",
+  "version": "0.100.2",
   "levels": [
     { "level": 0, "name": "None", "percent": 0 },
     { "level": 1, "name": "Flavor", "percent": 33 },
@@ -192,7 +192,7 @@
     { "from": "health", "to": "leader", "level": 3, "why": "Natural death now comes from the body: heart attacks, strokes and growths end reigns, with the cause named; a leader appointed at 50 lives about 15 days, at 70 about 6." },
     { "from": "politics", "to": "health", "level": 3, "why": "An assassination is an attempt: knife, crossbow, club or poison. About 40% kill on the spot, 15% kill later (blood loss, infection, poison) and 45% are survived with wounds and scars." },
     { "from": "health", "to": "politics", "level": 2, "why": "An ailing elected leader steps down about every 6 days instead of 17; a leader killed later by an assassin's wounds still triggers the crackdown or army takeover." },
-    { "from": "gov", "to": "health", "level": 2, "why": "The rule sets a new leader's age (elders 58 to 76, a founding family 45 to 70, shrine keepers 40 to 70, a crown's heir 18 to 45) and the assassin's weapon (poison at court, crossbows under harsh rule)." },
+    { "from": "gov", "to": "health", "level": 2, "why": "The rule leans how old the chosen leader is (elders strongly toward old dot-men, a crown and a commune not at all; 0.100.1) and the assassin's weapon (poison at court, crossbows under harsh rule)." },
     { "from": "health", "to": "illness", "level": 2, "why": "Age, frailty, a weak heart and blood loss slow a leader's immunity, so the old and the wounded die of illness more often." },
     { "from": "illness", "to": "health", "level": 2, "why": "Care (church, commune or council, traits) slows bleeding, infection, poison and growths, and lets the physician cut a growth out." },
     { "from": "fires", "to": "health", "level": 2, "why": "A leader or former leader trapped in a fire is pulled out with burns that may fester, instead of dying on the spot." },

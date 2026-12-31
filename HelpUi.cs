@@ -61,16 +61,7 @@ public partial class Program
             if (BirbEngine.Input.IsKeyPressed(KeyboardKey.Escape)) { helpOpen = false; return; }
             if (BirbEngine.Input.IsKeyPressed(KeyboardKey.Backspace) && helpBack.Count > 0) { helpPage = helpBack.Pop(); helpTop = true; }
 
-            ImGui.SetNextWindowPos(Vector2.Zero);
-            ImGui.SetNextWindowSize(new Vector2(sw, sh));
-            ImGui.SetNextWindowFocus();
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
-            ImGui.Begin("helpBlock", ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoMove |
-                ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoScrollWithMouse);
-            ImGui.PopStyleVar(2);
-            var dl = ImGui.GetWindowDrawList();
-            dl.AddRectFilled(Vector2.Zero, new Vector2(sw, sh), U(0x000000, 0.35f));
+            var dl = ModalBack("helpBlock", sw, sh);
 
             // The window: as large as fits, up to a comfortable reading size.
             float w = MathF.Min(sw - 24, MathF.Max(720, line * 60)), h = MathF.Min(sh - 24, MathF.Max(500, line * 38));
@@ -105,16 +96,7 @@ public partial class Program
         // sprite as large as fits. A click anywhere, Esc or Backspace returns to the help window.
         void HelpZoomBox(float sw, float sh, float line)
         {
-            ImGui.SetNextWindowPos(Vector2.Zero);
-            ImGui.SetNextWindowSize(new Vector2(sw, sh));
-            ImGui.SetNextWindowFocus();
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
-            ImGui.Begin("helpBlock", ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoMove |
-                ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoScrollWithMouse);
-            ImGui.PopStyleVar(2);
-            var dl = ImGui.GetWindowDrawList();
-            dl.AddRectFilled(Vector2.Zero, new Vector2(sw, sh), U(0x0f0a05, 0.9f));
+            var dl = ModalBack("helpBlock", sw, sh, 0x0f0a05, 0.9f);
 
             float aspect = Wiki.Aspect(helpZoom);
             var (nw, _) = helpZoom.StartsWith("shot:") ? Wiki.PngSize(helpZoom) : (99999, 0);

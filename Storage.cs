@@ -50,6 +50,7 @@ static class Storage
         public double Im { get; set; }
         public double Since { get; set; }
         public string Why { get; set; } = "";
+        public int By { get; set; }      // who dealt it (0.100); absent in older saves
     }
     // One reign on the roll of leaders (Reigns.cs).
     class ReignDto
@@ -168,7 +169,7 @@ static class Storage
                 Chats = s.Convos.Select(c => new ConvoDto { Key = c.Key, Kind = c.Kind, Title = c.Title, Role = c.Role, Seen = Math.Min(c.Seen, c.Lines.Count(l => l.Due <= s.TickNo)), Gone = c.Gone, Last = c.Last,
                     Lines = c.Lines.Select(l => new LineDto { F = l.From, T = l.Text, D = l.Day, O = l.Ours, S = l.S, H = l.H }).ToList() }).ToList(),
                 Bodies = s.Bodies.Select(b => new BodyDto { Id = b.Id, Name = b.Name, Was = b.Was, Born = b.Born, Blood = b.Blood, Attacks = b.Attacks,
-                    Conds = b.Conds.Select(c => new CondDto { K = c.Kind, P = c.Part, S = c.Sev, Pk = c.Peak, T = c.TendAt, In = c.Infect, Im = c.Imm, Since = c.Since, Why = c.Why }).ToList() }).ToList(),
+                    Conds = b.Conds.Select(c => new CondDto { K = c.Kind, P = c.Part, S = c.Sev, Pk = c.Peak, T = c.TendAt, In = c.Infect, Im = c.Imm, Since = c.Since, Why = c.Why, By = c.By }).ToList() }).ToList(),
                 Food = FoodOf(s),
                 Feuds = s.Feuds.Count > 0 ? s.Feuds : null,
                 Dead = s.Dead.Count > 0 ? s.Dead : null,
@@ -298,7 +299,8 @@ static class Storage
             // times back to keep everyone the same age.
             double oldYears = d.V < 2 ? Sim.YearMs / Sim.DayMs : 1;
             s.Bodies = (d.Bodies ?? new()).Where(b => s.Walkers.Any(w => w.Id == b.Id)).Select(b => new Body { Id = b.Id, Name = b.Name, Was = b.Was, Born = d.Age - (d.Age - b.Born) * oldYears, Blood = Sim.Clamp(b.Blood, 0.05, 1), Attacks = b.Attacks,
-                Conds = (b.Conds ?? new()).Select(c => new Cond { Kind = c.K, Part = c.P, Sev = c.S, Peak = c.Pk, TendAt = c.T, Infect = c.In, Imm = c.Im, Since = c.Since, Why = c.Why }).ToList() }).ToList();
+                Conds = (b.Conds ?? new()).Select(c => new Cond { Kind = c.K, Part = c.P, Sev = c.S, Peak = c.Pk, TendAt = c.T, Infect = c.In, Imm = c.Im, Since = c.Since, Why = c.Why, By = c.By }).ToList() }).ToList();
+            s.OneAgeEach();
             // Government: an older save has none, so a Village or bigger chooses one now.
             s.GovKey = Govs.Exists(d.Gov) ? d.Gov : "elders";
             s.Mood = Sim.Clamp(d.Mood, 0, 1);

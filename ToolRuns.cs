@@ -146,6 +146,7 @@ public partial class Program
                 : $"gold {sim.Gold}, food {sim.FoodTotal()}, mood {sim.Mood}, age {sim.Age}");
             yield return ("no newcomer let in short of food", () => sim.ShortSettlers == 0 ? null : $"{sim.ShortSettlers}");
             yield return ("no guard vanished off the gate", () => sim.GuardsVanished == 0 ? null : $"{sim.GuardsVanished}");
+            yield return ("leaders have one age", () => sim.TwoAges());
             yield return ("no remembered life with a raw tag", () =>
                 sim.Dead.FirstOrDefault(m => m.H.Contains('#')) is { } m ? m.H : null);
         }
@@ -189,6 +190,21 @@ public partial class Program
                 try { Frames(run, 6); shots.Picture("inspect"); }
                 finally { testInspect = -1; }
             });
+            // The Health tab for a healthy, an old and a wounded leader; the last again with its third line pointed at.
+            foreach (string kind in new[] { "healthy", "old", "wounded" })
+                shots.Scene("health-" + kind, () =>
+                {
+                    NewTown(run, 400);
+                    OpenInspectId(sim.TestPatient(kind));
+                    inspectTab = 2;
+                    try
+                    {
+                        Frames(run, 6);
+                        shots.Picture("health-" + kind);
+                        if (kind == "wounded") { testBadRow = 2; Frames(run, 2); shots.Picture("health-pointed"); }
+                    }
+                    finally { testBadRow = -1; inspectOpen = false; }
+                });
             shots.Scene("no-panels", () =>
             {
                 NewTown(run, 400);

@@ -419,11 +419,117 @@ public partial class Program
 
         float BondsPage(ImDrawListPtr dl, Vector2 o, float W, Walker w) => Notes(dl, o, W, 0, sim.BondRows(w));
 
+        static readonly int[] HealthInk = { 0x2f7d40, 0x8f5c00, 0xc0281a };   // healthy, something wrong, in danger
+        int testBadRow = -1;         // shots: pretend the mouse points at this line of the Health tab
+
+        // Health (0.100): how bad it is and what they can still do beside a small figure, then what is wrong, part by
+        // part. Pointing at a line lights its spot on the figure.
         float HealthPage(ImDrawListPtr dl, Vector2 o, float W, Walker w)
         {
-            float y = Rows(dl, o, W, 0, sim.HealthRows(w)) + 8;
-            dl.AddLine(Px(o.X, o.Y + y), Px(o.X + W, o.Y + y), U(Etch));
-            return Notes(dl, o, W, y + 10, sim.HealthNotes(w));
+            var look = sim.LookAt(w);
+            float line = ImGui.GetTextLineHeight();
+            float cell = MathF.Max(3, MathF.Floor(line / 3.5f)), figW = cell * 16, tx = figW + 16, tw = W - tx;
+
+            // Beside the figure: the state, the biggest worry, then only what they do worse than before.
+            BoldText(dl, Px(o.X + tx, o.Y), HealthInk[look.Level], look.State);
+            float y = line + 4;
+            y += Rich(dl, new Vector2(o.X + tx, o.Y + y), tw, look.Worry, Ink) + 8;
+            if (look.Can.Count > 0)
+            {
+                y += Rich(dl, new Vector2(o.X + tx, o.Y + y), tw, "What they can still do", Navy, true, true) + 2;
+                float cw = look.Can.Max(c => ImGui.CalcTextSize(c.What).X) + 14;
+                foreach (var c in look.Can)
+                {
+                    dl.AddText(Px(o.X + tx, o.Y + y), U(Ink), c.What);
+                    y += Rich(dl, new Vector2(o.X + tx + cw, o.Y + y), tw - cw, c.Word, HealthInk[c.Level]) + 2;
+                }
+            }
+            if (look.Bad.Count == 0) y += 6 + Rich(dl, new Vector2(o.X + tx, o.Y + y + 6), tw, look.Foot, Shade);
+            y = MathF.Max(y, cell * 26) + 10;
+
+            // What is wrong, the worst first.
+            int hot = -1;
+            if (look.Bad.Count > 0)
+            {
+                y = Heading(dl, o, W, y, line, "What is wrong");
+                float lw = MathF.Min(W * 0.4f, look.Bad.Max(r => BoldW(r.Where)) + 14);
+                for (int i = 0; i < look.Bad.Count; i++)
+                {
+                    var r = look.Bad[i];
+                    float h = BadRow(dl, o, W, y, lw, line, r, false);
+                    var ra = Px(o.X - 4, o.Y + y - 2);
+                    var rb = Px(o.X + W + 4, o.Y + y + h + 2);
+                    if (i == testBadRow || ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(ra, rb)) { hot = i; dl.AddRectFilled(ra, rb, U(0xfff1c9)); }
+                    BadRow(dl, o, W, y, lw, line, r, true);
+                    y += h + 6;
+                }
+                y += Rich(dl, new Vector2(o.X, o.Y + y + 2), W, look.Foot, Shade) + 2;
+            }
+            Figure(dl, Px(o.X, o.Y), cell, w, look, hot);
+            return y;
         }
+
+        // One line of what is wrong: where, what, the race if there is one, and more about it. Draw false only measures.
+        float BadRow(ImDrawListPtr dl, Vector2 o, float W, float y, float lw, float line, HealthBad r, bool draw)
+        {
+            float x = o.X + lw, w = W - lw, h = 0;
+            if (draw) BoldText(dl, Px(o.X, o.Y + y), Ink, r.Where);
+            h += Rich(dl, new Vector2(x, o.Y + y), w, r.What, HealthInk[r.Level], draw);
+            if (r.Against >= 0)
+            {
+                string against = r.Where == "Illness" ? "The illness" : r.Where == "Poison" ? "The poison" : "Infection", fight = "Fighting it";
+                float nw = MathF.Max(ImGui.CalcTextSize(against).X, ImGui.CalcTextSize(fight).X) + 10;
+                foreach (var (name, v, col) in new[] { (against, r.Against, HealthInk[2]), (fight, r.Fight, HealthInk[0]) })
+                {
+                    h += 2;
+                    if (draw)
+                    {
+                        dl.AddText(Px(x, o.Y + y + h), U(Shade), name);
+                        var a = Px(x + nw, o.Y + y + h + line * 0.25f);
+                        var b = Px(x + w, o.Y + y + h + line * 0.8f);
+                        dl.AddRectFilled(a, b, U(0xe4e0d4));
+                        dl.AddRectFilled(a, new Vector2(a.X + (b.X - a.X) * (float)v, b.Y), U(col));
+                        dl.AddRect(a, b, U(Etch));
+                    }
+                    h += line;
+                }
+            }
+            if (r.More != "") h += 1 + Rich(dl, new Vector2(x, o.Y + y + h + 1), w, r.More, Shade, draw);
+            return h;
+        }
+
+        // A small dot-man facing us, 16 by 26 cells, in their own colour (their right side is on our left), with each hurt
+        // place marked; the line being pointed at shows white.
+        void Figure(ImDrawListPtr dl, Vector2 at, float s, Walker w, HealthLook look, int hot)
+        {
+            void R(int col, int x, int y, int cw, int ch, float alpha = 1) => dl.AddRectFilled(at + new Vector2(x * s, y * s), at + new Vector2((x + cw) * s, (y + ch) * s), U(col, alpha));
+            int shirt = Content.DotColors[Math.Clamp(w.C, 0, Content.DotColors.Length - 1)];
+            const int Skin = 0xe8b98a, Hair = 0x5a3a22, Eye = 0x2b1a10, Legs = 0x4a3a2c, Shoe = 0x1d140c;
+            R(Hair, 5, 1, 6, 2); R(Skin, 5, 3, 6, 5); R(Skin, 4, 5, 1, 1); R(Skin, 11, 5, 1, 1); R(Eye, 6, 4, 1, 1); R(Eye, 9, 4, 1, 1);
+            R(shirt, 4, 8, 8, 8); R(shirt, 2, 8, 2, 6); R(shirt, 12, 8, 2, 6); R(0x000000, 4, 8, 1, 8, 0.12f); R(0x000000, 11, 8, 1, 8, 0.12f);
+            R(Skin, 2, 14, 2, 2); R(Skin, 12, 14, 2, 2);
+            R(Legs, 5, 16, 6, 8); R(0x3a2c1f, 7, 17, 2, 7); R(Shoe, 4, 24, 4, 1); R(Shoe, 8, 24, 4, 1);
+            // The line pointed at goes last, so a mark beside it never covers it.
+            foreach (int i in Enumerable.Range(0, look.Bad.Count).OrderBy(i => i == hot))
+            {
+                bool on = i == hot;
+                int col = on ? 0xffffff : look.Bad[i].Level == 2 ? 0xe03020 : 0xf0a020, edge = on ? 0xc8301c : 0x4a0a06;
+                foreach (string spot in look.Bad[i].Spots)
+                {
+                    if (spot == "all") { if (on) dl.AddRect(at + new Vector2(s, 0), at + new Vector2(15 * s, 26 * s), U(edge), 0, ImDrawFlags.None, 2); continue; }
+                    if (spot == "side") { float al = on ? 0.75f : 0.3f; R(0x40304a, 8, 8, 6, 8, al); R(0x40304a, 8, 16, 3, 8, al); continue; }
+                    var (x, y) = SpotOn(spot);
+                    R(edge, x - 1, y, 3, 1); R(edge, x, y - 1, 1, 3); R(col, x, y, 1, 1);
+                }
+            }
+        }
+
+        // Where a body part is on the figure.
+        static (int x, int y) SpotOn(string part) => part switch
+        {
+            "head" => (7, 2), "eyel" => (9, 4), "eyer" => (6, 4), "earl" => (12, 5), "earr" => (3, 5), "jaw" => (7, 7), "neck" => (7, 8),
+            "heart" => (9, 10), "lungl" => (10, 10), "lungr" => (5, 10), "liver" => (6, 12), "stomach" => (8, 13), "kidney" => (6, 14), "back" => (8, 14),
+            "arml" => (13, 11), "armr" => (2, 11), "handl" => (13, 15), "handr" => (2, 15), "legl" => (9, 20), "legr" => (6, 20), _ => (8, 11),
+        };
     }
 }

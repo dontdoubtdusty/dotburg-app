@@ -3,6 +3,11 @@
 ## Doing
 
 ## Needs testing
+- **Health page and plain attack news** [High]: 0.100.0, half of Rework 1. Open the leader's page, Health tab.
+  - [ ] You can tell in a few seconds how they are and what is wrong
+  - [ ] Point at a line: its spot on the figure lights up (only checked with a pretend mouse)
+  - [ ] Tamsin reads 72 and Alice 42 everywhere
+  - [ ] New wording to approve: "Poisoned, and the physician could not save them." and "Survived the crossbow, but lost too much blood."
 - **Hone: the dot-man page** [Hone]: Plan step 1. Built in 0.95 to 0.96.2. Waiting for the owner to use it, then a hone from the list in the plan.
   - [ ] Keep the tab when switching dot-men
   - [ ] Links in InspectSummary and leader story lines
@@ -11,6 +16,13 @@
 - **Messenger 3a: hearsay out** [Build]: Built in 0.99.0. Tips show true amounts with who told it and when. Not checked: the tips live by hand. Noticed: a sister at war can still read "cordial".
 
 ## Up next
+- **Rework 1: big moments** [High, Build]: Approved 2026-12-31. What, how and checks: `claude/next-session.md`.
+  - [ ] Pennant on the building, stays until clicked
+  - [ ] Headline under the town, names the new leader
+  - [ ] Short story page with "The full story"
+  - [ ] Owner lives with it for a few days
+- **Rework 2: since you last looked** [Build]: The two or three things that mattered, without opening a panel. After the owner has lived with rework 1.
+- **Rework 3: house signs** [Build]: Herbs for sickness, a black ribbon after a death, a washing line for a new dotlet. Moved up from the picture pass.
 - **Pop out video over fullscreen** [Low]: Not tested here (2026-12-26). Our other games hid the pop out YouTube video in fullscreen until their window was made one pixel taller than the monitor (Birb Engine 0.32.1). Dotburg uses raylib's `ToggleBorderlessWindowed` (`Program.cs`) instead, so it may have the same problem. Now, in a normal window, the video stays visible.
 - **Playtest with the crew** [Playtest]: Not playtested by the personas yet (2026-12-09). Run the seven in `claude/kit/playtest/` at the root ("playtest as <persona>"); reports to `claude/playtests/`. The soaks already cover most of Stress Test. Start with Lost Larry and Refund Randy, then Min-Max Max, Chaos Chick, Contrast Connie, Jimmy Reddit.
 - **Messenger 3b: news strip and the Book** [High, Build]: Plan step 3b. A strip under the town picture (newest line with its source; click or ^ opens News), a News tab beside Story, Faces and Record, the window renamed "<town> Book". Contacts, chats, friends and blocked lists, the ringleader, small talk and typing quirks go; real-event news and sister letters stay.
@@ -23,7 +35,6 @@
 - **Catch-up within a minute (C8)** [Build]: Part of plan step 3: a check-in shows what happened since I last looked within a minute, with no scrolling, also after plain background running. Includes the overview's "since you last looked" mark and line. Toasts and sounds only for major news; toasts must not stack over the picture.
 - **Bigger town and the picture pass** [Build]: Plan step 4. First settle the clash with the pitch (the town lives in a corner of the screen), then size and window fit with the owner, then build. Display only.
   - [ ] Settle size, scale and window fit
-  - [ ] House signs (herbs, black ribbon, washing line, no smoke)
   - [ ] Every house its own
   - [ ] Worn paths
   - [ ] Readable fires

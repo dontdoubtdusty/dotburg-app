@@ -493,7 +493,7 @@ Their name, what they are doing, their age and colour sit above the tabs, where 
 Their spouse, their friends and grudges with how each one began, and any [[feuds|feud]] their family is in. See [[bonds]].
 
 ## Health
-Their age, their body, how full they are and how long the pantry at home will last; then any [[illness]] and how it is going, and an illness they beat lately and cannot catch again for a while.
+How they are in a word or two, and the one thing to worry about most. Beside it stands a small figure of them with every hurt place marked. Then what they do worse than before, such as walking or seeing, and what is wrong, part by part, the worst first: point at a line and its spot on the figure lights up. An infection, a poison or an [[illness]] is drawn as a race between it and their body. Only what is wrong is listed, so a healthy dot-man has a short page. The last line says how full they are, and names an illness they beat lately and cannot catch again for a while. Only the [[leader]] and former leaders are followed closely enough to show wounds (see [[leaderhealth]]).
 
 ## Life story
 Under the tabs, written like a chat with the newest at the bottom: how they came, growing up, a wedding, a dotlet born, falling ill and getting over it, moving house, a seat on the [[council]] or the leader's seat, an arrest, a whole day without food, and every new friend or grudge. The town keeps only the latest lines, but never forgets how they came. Dot-men who came before the town kept life stories start with an empty one.
@@ -968,6 +968,8 @@ They age, and age brings complaints: a weak heart, a growth the physician may cu
 
 ## Attempts on the leader's life
 An assassination is an attempt, and it can fail. It may be a knife, a crossbow, a club or poison, and the weapon leans by the rule. A dot-man with a deep grudge against the leader may be the one who tries; the line says where the grudge began. The assassin is usually caught, or flees to a sister town. Under a harsh rule a crackdown follows.
+
+The news says what was used, how many blows landed and whether help came. Who dealt each wound is on the leader's own page, on the Health tab (see [[inspect]]).
 
 The government band shows a word for the leader's health. Hover it for the full chart.
 

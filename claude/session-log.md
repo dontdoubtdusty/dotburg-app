@@ -1,6 +1,6 @@
 # Session Log
 
-Session count: 34.
+Session count: 37.
 
 **Writing this log:** one row per session, one or two lines: what was built or decided, anything left open. Design decisions go in `vision.md`; the systems themselves are described in `systems.md`.
 
@@ -10,7 +10,7 @@ Session count: 34.
 
 **Committed:** 0.99.2 committed and pushed (Dec 9). **Board:** `claude/board.md` (`Board.bat`), kept in step with the plan.
 
-**FOCUS (set 2026-11-29):** finish and hone, no new systems; push back on drift. As of 2026-12-13: the town overview hone is next, and the owner watches the real town through its famine. (Moved here from the root log 2026-12-24.)
+**FOCUS (set 2026-11-29):** finish and hone, no new systems; push back on drift. As of 2026-12-31: rework, since the stop rule was met (`decisions.md`). Big moments come first (`next-session.md`); the town overview hone, Messenger 3b and the bigger map wait.
 
 **Workspace tooling:** `dotnet build -c Release` here; `--shot` works (the PC has a GPU). Tests must not touch the real save: use `--shot` (never saves) or set `DOTBURG_DIR` to a scratch folder. No Python on this PC; use PowerShell or C# for scripts.
 
@@ -66,3 +66,6 @@ Session count: 34.
 | 32 | 2026-12-11 | 0.99.2 to 0.99.3 | 0.99.3 (built in an unlogged session, birb-box tools plan Phase 12): `ToolRuns.cs`, `Tool Runs.bat` on Raykit Harness: smoke, shots, bench, chaos, replay in a sandbox save folder; input through Raykit `Input`. Board moved to `claude/board.md` (board kit 2.0). Tested 12-11: smoke same twice, shots, bench two runs within 1% (BENCH OK), chaos found nothing. Committed and pushed (3f6e01b). Next: Chaos replay untested on Dotburg (no planted-crash option). Back to the town overview hone (REFOCUS). |
 | 33 | 2026-12-13 | 0.99.3 to 0.99.4 | Wiki Version history page (`== versions`, group About, linked from the main page) filled by Raykit 0.15.0's `{{changelog}}` from `CHANGELOG.md` (now copied to the output). Also Raykit 0.13.1 (15 s update-check timeout). Build: no wiki problems; page checked in Edge headless; SMOKE PASS (seed 1). In-game Help window not looked at. dddsite `dotburg/index.html` rewritten by the build, not committed. | Town overview hone. |
 | 34 | 2026-12-25 | 0.99.4 to 0.99.5 | Wiki page restyled (`Wiki.cs`): meadow, XP windows, taskbar, Pixelify Sans headings, light and dark. Same 99 pages, 1,775 links and words; search, theme, zoom, contrast and phone width checked in Edge (WIKIS OK). SMOKE PASS seed 1, play copy rebuilt, no wiki problems, dddsite `dotburg/index.html` rewritten. Committed and pushed, both. | Owner looks at the wiki. Then the Town overview hone. |
+| 35 | 2026-12-31 | 0.99.5 | First GitHub release, 0.99.5 (built with Birb Engine 0.35.0). Smoke and shots PASS on the release build; updates from a local feed checked (good, bad checksum, stalled download given up after 30 s); the published zip downloaded again and smoke PASS. | Town overview hone. |
+| 36 | 2026-12-31 | 0.99.5 | Planning, no code: the owner has been opening Dotburg without engaging, so the stop rule is met and the next phase is rework; shelve rule added (design page, c9). Mock-ups from a copy of the real save (Bramstead, the murder of Mayor Trygve): pennant, headline, short story page, plain death sentences and a RimWorld-style Health page, picks in decisions.md. Checked in Firefox, partly Edge; the Health page's pointing at a line is untested. Found, not fixed: leaders show two ages. Next: New session: build it (claude/next-session.md). |
+| 37 | 2026-12-31 | 0.99.5 to 0.100.0 | Half of the big moments build: the Health tab as a list with a figure (`HealthPage.cs`), attack news in the owner's wording, who dealt a wound is kept, leaders have one age (the body's, as in the approved mock-up). Seeds 1 and 11 give the same towns as before apart from the words; attack odds unchanged (300 each); SMOKE, SHOTS and CHAOS (2 min) PASS; a copy of the real save loads with one age each. Not checked: pointing at a line by hand. | Pennant, headline and story page (next-session.md). |

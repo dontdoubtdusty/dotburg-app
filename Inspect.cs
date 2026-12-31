@@ -131,41 +131,6 @@ partial class Sim
         return rows;
     }
 
-    // The Health tab: labelled rows, then paragraphs under headings.
-    public List<(string k, string v)> HealthRows(Walker w)
-    {
-        int y = YearsOfDot(w);
-        string stage = w.Kid != 0 ? "a dotlet" : y < 30 ? "young" : y < 50 ? "in their prime" : y < 65 ? "getting on" : "old";
-        var rows = new List<(string, string)> { ("Age", w.Kid != 0 ? "A dotlet" : $"{y}, {stage}") };
-        string body = w.Fading != "" ? $"Fading: {w.Fading}" : w.Sick && w.Dis >= 0 ? $"Ill with the {Diseases[w.Dis].Name}" : w.Hurt ? "Hurt; in bed, being tended" : "Well";
-        rows.Add(("Body", body));
-        string belly = w.Food < WeakAt ? "Starving: weak and slow" : w.Food < HungryAt ? "Hungry, looking for food" : w.Food < 0.7 ? "Fed" : "Full";
-        if (w.Starve > 0.05) belly += $"; empty for {DaysWords(w.Starve)}";
-        rows.Add(("Belly", belly));
-        int h = HomeOf(w);
-        if (h >= 0 && h < Visible && Content.IsHome(Built[h])) rows.Add(("Pantry", PantryWords(h, Stock[h, (int)Good.Meals]).Replace("Pantry: ", "").TrimEnd('.')));
-        return rows;
-    }
-
-    public List<(string head, string body)> HealthNotes(Walker w)
-    {
-        var notes = new List<(string, string)>();
-        if (BodyOf(w) is { } b) notes.Add(("Chart", string.Join(" ", HealthLines(b))));
-        string ill;
-        if (w.Dis >= 0)
-        {
-            var dz = Diseases[w.Dis];
-            ill = !w.Sick ? $"Carries the {dz.Name} without knowing it yet." : w.Imm >= w.Sev ? $"The {dz.Name}: getting the better of it." : w.Sev > 0.7 ? $"The {dz.Name}: gravely ill." : $"The {dz.Name}: the illness has the upper hand for now.";
-        }
-        else ill = "None now.";
-        if (w.ImmDis >= 0 && TickNo < w.ImmUntil) ill += $" Beat the {Diseases[w.ImmDis].Name} lately and cannot catch it again before day {DayNumber + (int)Math.Ceiling((w.ImmUntil - TickNo) * TickMs / DayMs)}.";
-        notes.Add(("Illness", ill));
-        int falls = w.Story.Count(s => s.S.StartsWith("Fell ill"));
-        int starved = w.Story.Count(s => s.S.StartsWith("Went a whole day"));
-        if (falls + starved > 0) notes.Add(("In their story", $"{(falls == 0 ? "" : falls == 1 ? "Has been ill once. " : $"Has been ill {falls} times. ")}{(starved == 0 ? "" : starved == 1 ? "Has gone a whole day without food once." : $"Has gone a whole day without food {starved} times.")}".Trim()));
-        return notes;
-    }
-
     // "half a day", "about 2 days".
     static string DaysWords(double d) => d < 0.4 ? "a few hours" : d < 0.75 ? "half a day" : d < 1.5 ? "about a day" : $"about {Math.Round(d)} days";
 

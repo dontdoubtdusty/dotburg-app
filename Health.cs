@@ -20,6 +20,7 @@ class Cond
     public double Imm;           // the body's fight against that infection or poison, 0..1
     public double Since;         // Age it began
     public string Why = "";      // how it came about: "an attempt on their life", "the fire at the bakery", "a fall"
+    public int By;               // the id of whoever dealt it, 0 if nobody or unknown (0.100)
 }
 
 // The health of someone who matters: every leader, and former leaders while they live in town.
@@ -112,8 +113,19 @@ partial class Sim
         if (y > 40 && Chance() < (y - 40) / 60) b.Conds.Add(new Cond { Kind = "back", Since = Age });
         if (y > 55 && Chance() < (y - 55) / 40) b.Conds.Add(new Cond { Kind = Chance() < 0.5 ? "eyes" : "ears", Since = Age });
         Bodies.Add(b);
+        OneAge(w, b);
         return b;
     }
+
+    // Whoever has a body has one age, the body's: their page, the chronicle and their health all read the same (0.100). A
+    // dotlet keeps their birthday until they grow up.
+    static void OneAge(Walker w, Body b) { if (w.Kid == 0) w.Born = b.Born; }
+
+    // Test only: make them this old.
+    void SetAge(Walker w, Body b, double years) { b.Born = Age - years * YearMs; OneAge(w, b); }
+
+    // After a load: older saves kept two ages for leaders and former leaders.
+    public void OneAgeEach() { foreach (var b in Bodies) if (ById(b.Id) is { } w) OneAge(w, b); }
 
     // A leader leaves office but stays in town: they keep their body and their old title.
     void Retire(Walker w)
@@ -155,7 +167,7 @@ partial class Sim
     string RandomPart(double headMul = 1) => Weighted(Parts, p => p.Size * (p.Key is "head" or "neck" or "jaw" ? headMul : 1)).Key;
 
     // An assassin strikes (named when we know who). Returns the line for the crier, and whether the leader died on the spot.
-    (string line, bool dead) Attempt(Walker lw, string? by = null)
+    (string line, bool dead) Attempt(Walker lw, string? by = null, int byId = 0)
     {
         var b = LeaderBody ?? EnsureBody(lw, Leader?.Name ?? "", false);
         string t = LeaderTitle;
@@ -182,26 +194,51 @@ partial class Sim
                 for (int i = 0; i < m; i++) hits.Add(Wound(b, Chance() < 0.3 ? "break" : "crush", RandomPart(4), 0.45 + 0.75 * Chance(), why, 2.2));
                 break;
             default:
-                b.Conds.Add(new Cond { Kind = "poison", Sev = 0.15 + 0.25 * Chance(), Since = Age, Why = why });
+                b.Conds.Add(new Cond { Kind = "poison", Sev = 0.15 + 0.25 * Chance(), Since = Age, Why = why, By = byId });
                 break;
         }
+        foreach (var h in hits) h.By = byId;
+        string blows = Blows(weapon, hits.Count);
         var fatal = hits.FirstOrDefault(h => h.Sev >= 1 && PartOf(h.Part).Vital);
         if (fatal != null)
         {
             LastKillEnd = KillWord(hits, weapon, true);
-            return ($"{t} is assassinated{(by != null ? " by " + by : "")}: {HowLine(fatal)}.", true);
+            return ($"{t} is assassinated{(by != null ? " by " + by : "")}. {blows}. Help came too late.", true);
         }
         // Blood lost before anyone can tend the wounds: too much, and the leader dies where they fell.
         double lost = hits.Sum(h => h.Sev * HurtOf(h.Kind)!.Bleed * PartOf(h.Part).Bleed * (h.TendAt - Age) / DayMs);
         if (b.Blood - lost <= 0)
         {
             LastKillEnd = KillWord(hits, weapon, false);
-            return ($"{t} is assassinated{(by != null ? " by " + by : "")}: {HowList(hits)}, and bleeds to death before help comes.", true);
+            return ($"{t} is assassinated{(by != null ? " by " + by : "")}. {blows}. Help came too late.", true);
         }
         lw.Until = TickNo;
         return weapon == "poison"
             ? ($"{by ?? "An assassin"} poisons {t}. The physician is sent for.", false)
-            : ($"{by ?? "An assassin"} strikes at {t}: {HowList(hits)}. {t} is carried to bed.", false);
+            : ($"{by ?? "An assassin"} strikes at {t}. {blows}. {t} is carried to bed alive.", false);
+    }
+
+    // The attack in a few words (0.100, the owner's wording): the weapon and how many blows, never a list of body parts.
+    static string Blows(string weapon, int n) => weapon switch
+    {
+        "knife" => n == 1 ? "Knifed" : $"Knifed {Times(n)}",
+        "bolt" => "Shot with a crossbow",
+        "club" => n == 1 ? "Clubbed" : $"Clubbed {Times(n)}",
+        _ => "Poisoned",
+    };
+
+    static string NumberWord(int n) => n is > 0 and < 11 ? new[] { "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten" }[n - 1] : $"{n}";
+    static string Times(int n) => n == 1 ? "once" : n == 2 ? "twice" : $"{NumberWord(n)} times";
+
+    // A death some time after an attack: what got them in the end, and how long it took.
+    string LaterDeath(Cond killer)
+    {
+        string weapon = killer.Kind switch { "stab" => "knife", "bolt" => "crossbow", _ => "club" };
+        string how = killer.Kind == "poison" ? "Poisoned, and the physician could not save them."
+            : $"Survived the {weapon}, but {(killer.Infect >= 1 ? "the wound went bad" : "lost too much blood")}.";
+        double d = (Age - killer.Since) / DayMs;
+        int days = (int)Math.Round(d);
+        return $"{how} Dead {(d < 0.5 ? "within hours" : days <= 1 ? "a day later" : $"{NumberWord(days)} days later")}.";
     }
 
     // Fire reaches someone who matters: burns instead of a sudden death.
@@ -357,19 +394,19 @@ partial class Sim
         string also = Contributing(b, killer, cause);
         string after = killer != null && killer.Why != "" && Age - killer.Since > DayMs * 0.2
             ? $", {DaysWord((Age - killer.Since) / DayMs)} after {killer.Why}" : "";
-        string full = $"{cause}{after}{also}";
+        bool attacked = killer?.Why == "an attempt on their life";
+        string dies = attacked ? $"dies after an attempt on their life. {LaterDeath(killer!)}" : $"dies of {cause}{after}{also}.";
         Bodies.Remove(b);
         w.End = EndOfDeath($"of {cause}");   // for the remembered and the town record (0.97.1: leaders read "Went while Mayor", former leaders "Left")
         if (w.Lead)
         {
-            bool murdered = killer?.Why == "an attempt on their life";
-            Death(w, $"{LeaderTitle}, {years}, dies of {full}.", murdered);
+            Death(w, $"{LeaderTitle}, {years}, {dies}", attacked);
         }
         else
         {
             w.Gone = true;
             Nudge(-0.02, "a former leader died");
-            Say($"{NameOf(b)}, {years}, dies of {full}.", false); // former leaders: the crier tells, the chronicle keeps to the sitting one
+            Say($"{NameOf(b)}, {years}, {dies}", false); // former leaders: the crier tells, the chronicle keeps to the sitting one
         }
         Npc("physician", "leader", false, NameOf(b));
     }
@@ -410,17 +447,6 @@ partial class Sim
         if (h == null) return CondName(c);
         string through = c.Sev >= 1 && h.Key is "stab" or "bolt" ? "through" : "in";
         return $"{h.How} {through} the {p.Name}";
-    }
-
-    static string HowList(List<Cond> hits)
-    {
-        var parts = hits.GroupBy(h => h.Kind).Select(g =>
-        {
-            var names = g.Select(h => PartOf(h.Part).Name).Distinct().ToList();
-            string where = names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and the " + names[^1];
-            return $"{HurtOf(g.Key)!.How} in the {where}";
-        });
-        return string.Join(", ", parts);
     }
 
     public static string CondName(Cond c) => c.Kind switch
@@ -557,7 +583,7 @@ partial class Sim
         var lw = LeaderWalker;
         if (lw == null || Leader == null) return;
         var b = EnsureBody(lw, Leader.Name, false);
-        b.Born = Age - 61 * YearMs;
+        SetAge(lw, b, 61);
         b.Conds.Add(new Cond { Kind = "heart", Since = Age });
         Wound(b, "stab", "legl", 0.55, "an attempt on their life");
         Wound(b, "stab", "arml", 0.3, "an attempt on their life");

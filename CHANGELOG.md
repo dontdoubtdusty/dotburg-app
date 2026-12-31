@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.100.0 (2026-12-31)
+- A dot-man's Health tab is new: how they are and the biggest worry in plain words, what they do worse than before, and what is wrong part by part beside a small figure. Point at a line and its spot lights up. An infection, poison or illness shows as a race between it and their body. Someone healthy just says so.
+- A leader's wounds name who dealt them, for attacks from now on.
+- News of an attack says what matters: the weapon, how many blows and whether help came, not a list of body parts.
+- Fixed: leaders and former leaders had two different ages, one on their page and one in their health.
+
 ## 0.99.5 (2026-12-25)
 - The wiki page has a new look: windows and a taskbar like the game's own, on a green meadow, with the game's pixel font for headings. The pages and their words are the same.
 

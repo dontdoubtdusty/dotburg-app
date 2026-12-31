@@ -566,7 +566,7 @@ partial class Sim
     {
         string? who = by == null ? null : CitizenName(by);
         string title = LeaderTitle;
-        var (line, dead) = Attempt(lw, who);
+        var (line, dead) = Attempt(lw, who, by?.Id ?? 0);
         // The leader's family and a named assassin's are enemies from now on (0.85), said after the attempt.
         void Feud() { if (by != null && why != null) MaybeFeud(lw, by, $"{who} went for {title}", true); }
         // A named assassin: the story behind it, then caught (most often) or fled.

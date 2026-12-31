@@ -126,7 +126,7 @@ partial class Sim
     // Beyond the major events, each voice writes down what catches their eye (at most one such line every half day).
     static readonly Dictionary<string, Regex> Interests = new()
     {
-        ["gloomy"] = new(@"buried in|dies of", RegexOptions.IgnoreCase),
+        ["gloomy"] = new(@"buried in|dies (of|after)", RegexOptions.IgnoreCase),
         ["doomsayer"] = new(@"buried in|crying that|comet|lightning", RegexOptions.IgnoreCase),
         ["pious"] = new(@"buried in|wedding|church|cathedral|baby|welcomes a dotlet", RegexOptions.IgnoreCase),
         ["cheerful"] = new(@"festival|wedding|baby|welcomes a dotlet|dancing|snowman", RegexOptions.IgnoreCase),

@@ -22,7 +22,7 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.99.5";
+    const string Version = "Dotburg 0.100.0";
 
     [STAThread]
     static void Main(string[] args)
@@ -402,7 +402,7 @@ public partial class Program
         {
             // --from-save: carry on the save in DOTBURG_DIR (never written back), noting the notables right after loading.
             if (soakFromSave && Storage.Load(sim) != null)
-                File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "soak-load.txt"), $"loaded {sim.Name}, rule {sim.G.Name}, {sim.Walkers.Count} dot-men\n--- notables on load ---\n{sim.KeepersLine()}\n--- council on load ---\n{sim.CouncilLine()}\n");
+                File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "soak-load.txt"), $"loaded {sim.Name}, rule {sim.G.Name}, {sim.Walkers.Count} dot-men\n--- notables on load ---\n{sim.KeepersLine()}\n--- council on load ---\n{sim.CouncilLine()}\n--- leaders with two ages ---\n{sim.TwoAges() ?? "none"}\n");
             else sim.FreshRegion();
             sim.SayLog = new();
             if (preUnits > 0) { sim.Quiet = true; sim.Earn(preUnits); sim.Grow(); sim.Quiet = false; sim.FreshFood(); }
@@ -560,7 +560,7 @@ public partial class Program
             {
                 int now = 0, later = 0, runs = 300, noLeader = 0;
                 var killEnds = new Dictionary<string, int>();   // how the killed-at-once are remembered (0.97.2)
-                var samples = new List<string>();
+                List<string> samples = new(), lates = new();
                 for (int r = 0; r < runs; r++)
                 {
                     var s = new Sim(5000 + r * 7);
@@ -572,13 +572,13 @@ public partial class Program
                     var o = s.TestAttempt();
                     if (o.now) { now++; killEnds[s.LastKillEnd] = killEnds.GetValueOrDefault(s.LastKillEnd) + 1; }
                     if (o.later) later++;
-                    if (samples.Count < 4 && (o.now || o.later)) samples.Add("    " + o.line);
+                    if (o.now && samples.Count < 3 || o.later && lates.Count < 4) (o.now ? samples : lates).Add("    " + o.line);   // both kinds (0.100)
                 }
                 int tried = runs - noLeader;
                 lines.Add(tried == 0 ? $"{label,-18} NO LEADER in any of {runs} runs: test did not run"
                     : $"{label,-18} killed at once {100.0 * now / tried,3:F0}%  died later {100.0 * later / tried,3:F0}%  survived {100.0 * (tried - now - later) / tried,3:F0}%  ({tried} tried{(noLeader > 0 ? $", {noLeader} had no leader" : "")})");
                 lines.Add($"    remembered as: {string.Join(", ", killEnds.OrderByDescending(e => e.Value).Select(e => $"{e.Key} {100.0 * e.Value / Math.Max(1, now):F0}%"))}");
-                lines.AddRange(samples);
+                lines.AddRange(samples.Concat(lates));
             }
             lines.Add("--- lifespan from age alone (days until death, 200 each; mayor town with a church) ---");
             foreach (double age in new[] { 25.0, 40, 50, 60, 70 })
@@ -596,7 +596,7 @@ public partial class Program
                 lines.Add($"appointed at {age,2:F0}: median {days[days.Count / 2],5:F1}  mean {days.Average(),5:F1}  tenth {days[days.Count / 10],5:F1}");
             }
             // Long runs: how reigns end and sample causes of death.
-            string[] ends = { "dies of", "is assassinated", "An assassin", "steps down", "Election day", "re-elected", "Revolution", "A coup", "takes charge", "survives a heart attack", "survives a stroke", "finds a growth", "is cut from", "takes a fall", "pulled from the fire" };
+            string[] ends = { "dies of", "dies after an attempt", "is assassinated", "An assassin", "steps down", "Election day", "re-elected", "Revolution", "A coup", "takes charge", "survives a heart attack", "survives a stroke", "finds a growth", "is cut from", "takes a fall", "pulled from the fire" };
             var tot = new int[ends.Length];
             var deaths = new List<string>();
             double totDays = 0;
@@ -609,7 +609,7 @@ public partial class Program
                 for (int i = 0; i < ticks; i++) { s.Tick(Sim.TickMs); if (i % 182 == 0) { s.Earn(1); s.Grow(); } }
                 totDays += s.EvClock / Sim.DayMs;
                 for (int k = 0; k < ends.Length; k++) tot[k] += s.SayLog.Count(l => l.Contains(ends[k]));
-                deaths.AddRange(s.SayLog.Where(l => l.Contains("dies of") || l.Contains("assassin") || l.Contains("An assassin")).Take(12));
+                deaths.AddRange(s.SayLog.Where(l => l.Contains("dies of") || l.Contains("dies after an attempt") || l.Contains("assassin") || l.Contains("An assassin")).Take(12));
             }
             lines.Add($"--- 6 regions, {totDays / 6:F0} days each (per 100 days) ---");
             lines.AddRange(ends.Select((k, i) => $"{k,-24} {tot[i] * 100.0 / totDays:F2}"));

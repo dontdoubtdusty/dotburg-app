@@ -40,6 +40,11 @@
   .tray { margin-left: auto; align-self: stretch; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: linear-gradient(#45b2f3, #128be4 20%, #128be4 85%, #0d6cb8); border-left: 1px solid #0c3aa8; }
   .tray button { color: #fff; background: none; border: 1px solid transparent; border-radius: 3px; padding: 4px 8px; white-space: nowrap; }
   .tray button:hover { border-color: #fff8; }
+  /* The speaker, as in the game's title bar: waves when sounds are on, a cross when they are off */
+  #sound { display: flex; }
+  #sound svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+  #sound .cone { fill: #fff; stroke: none; }
+  #sound[aria-pressed="true"] .cross, #sound[aria-pressed="false"] .waves { display: none; }
   #clock { white-space: nowrap; padding: 0 4px; cursor: default; }
 
   #menu { position: absolute; z-index: 4; left: 0; bottom: 0; width: min(440px, 100%); max-height: 100%; overflow: auto; border-radius: 8px 8px 0 0; border: 2px solid #1f55cf; border-bottom: 0; background: #fff; box-shadow: 4px -4px 16px #0006; }
@@ -89,7 +94,7 @@
 <nav>
   <button id="start" aria-expanded="false" aria-controls="menu"><img src="dotburg.png" alt="">start</button>
   <button id="name">Dotburg</button>
-  <div class="tray"><button id="sound">Sound: on</button><button id="full" class="full">Full screen</button><time id="clock"></time></div>
+  <div class="tray"><button id="sound" aria-label="Sounds" aria-pressed="true" title="Sounds are on. Click to mute."><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cone" d="M3 9h4l5-5v16l-5-5H3z"/><path class="waves" d="M15 9q2.5 3 0 6M18 6q5 6 0 12"/><path class="cross" d="M15.5 9l6 6M21.5 9l-6 6"/></svg></button><button id="full" class="full">Full screen</button><time id="clock"></time></div>
 </nav>
 <script>
   const $ = id => document.getElementById(id);
@@ -119,8 +124,9 @@
     const m = says.match(/^town (.+?), tick \d+, (\d+) dot-men, (town alone|windows), (muted|sounds on)/);
     if (!m) return;
     $('name').replaceChildren(m[1], Object.assign(document.createElement('span'), { textContent: `, ${m[2]} dot-${m[2] === '1' ? 'man' : 'men'}` }));
-    const on = m[4] !== 'muted' ? 'on' : 'off';
-    $('sound').textContent = `Sound: ${on}`; $('menu-sound').querySelector('small').textContent = on === 'on' ? 'On' : 'Off';
+    const on = m[4] !== 'muted';
+    $('sound').setAttribute('aria-pressed', on); $('sound').title = on ? 'Sounds are on. Click to mute.' : 'Sounds are off. Click to turn them on.';
+    $('menu-sound').querySelector('small').textContent = on ? 'On' : 'Off';
     $('how-big').hidden = m[3] !== 'windows'; $('how-small').hidden = m[3] === 'windows';
   }
   setInterval(look, 1000);

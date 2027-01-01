@@ -1,5 +1,5 @@
 # Dotburg App File Map
-<!-- file-map.js ran 2027-01-01T16:33:48Z -->
+<!-- file-map.js ran 2027-01-01T17:02:11Z -->
 
 One entry per file: what it does today. Read this first each session, then open only the files the task needs. Update it when a file is added, split, renamed or deleted, and when a file's job changes. Describe the current state only; history lives in the session log.
 
@@ -62,7 +62,7 @@ Line counts are rough (counted by file-map.js, 2027-01-01). Files over ~400 line
 | `Routine.cs` | 169 | Routine voices (0.65): the steward's morning report, the baker and the grocer, daily counts and voice caps, `RoutineSay`. |
 | `Hands.cs` | 278 | Writing hands (0.76): `Hand` (a person's 2006 typing quirks), `HandFor` (rolled from a seed, leaning on traits), `WriteIn` (applies it to a line, bursts, grave lines plainer), `Styled`, `WriterOf`; the shared emoticon codes `Sim.EmoCodes`; `WriteHandSamples` for `--hands`. |
 | `Voices.cs` | 462* | Voices, the dialogue generator (0.79): `VoicePart`, `VoiceBook` (reads `resources/voices.txt`), `Voices` (`Score`, `Pick`, `Message`, `ReplyKey`, `Conversation`, the known tags, events and grave events), the town side (`Book`, `MomentTags`, `SisterTags`, `LeaderTags`, `PostTurns`, `VoiceSister` for `Tell`, `VoiceNpc` for `Npc`, `VoicePal` for the leader's friends and enemies), `WriteVoiceSamples` and `SampleA` for `--voices`. |
-| `Sounds.cs` | 232 | CHECK: Messenger sounds (message, nudge, sign-in, chronicle ding, start-up chord, minimise and restore whooshes): loads `resources/sounds` or makes them in code, picks one per frame (`ListenForSounds`), mute (`ToggleMute`, M, `SpeakerButton`). |
+| `Sounds.cs` | 233 | Messenger sounds (message, nudge, sign-in, chronicle ding, start-up chord, minimise and restore whooshes): loads `resources/sounds` or makes them in code, picks one per frame (`ListenForSounds`), mute (`ToggleMute`, M, `SpeakerButton`). |
 | `Restart.cs` | 121 | CHECK: Restart button in the town title bar, XP confirm dialog, `Restart()` (backup, archived chronicle, new region). |
 | `Updates.cs` | 141 | Auto-updates: the start-up check (Birb Engine `Updater`), the XP update box (Update / Later / Skip), the note after `--updated`, `--update-box` for screenshots. |
 | `Release Dotburg.bat` | 10 | Release zip through the shared release kit (`..\claude\kit\release\`); `-Upload -Notes` publishes. |

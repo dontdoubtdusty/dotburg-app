@@ -3,13 +3,14 @@
 ## Doing
 
 ## Needs testing
-- **Dotburg in the browser** [Web]: 0.101.2, at dontdoubtdusty.com/games/dotburg/play/. Only hidden browsers on the PC tried it so far.
+- **Dotburg in the browser** [Web]: 0.101.3, at dontdoubtdusty.com/games/dotburg/play/. Only hidden browsers on the PC tried it so far.
   - [ ] On your phone: you can read it, and tapping a house shows who lives there
-  - [ ] In Firefox, the Messenger sounds play clean (fixed in 0.101.2: they were chopped and too fast), and the Sound button stops them
+  - [ ] In Firefox, the Messenger sounds play clean (fixed in 0.101.2: they were chopped and too fast), and the speaker button stops them
   - [ ] Close the page, come back the next day: the same town
   - [ ] An iPhone or Safari, if someone has one
   - [ ] Say if the folder `GitHub\Dotburg Web Trial` (the three trial layouts) can go
   - Known: a hitch of about 0.1 s now and then, cause not looked for.
+  - Known: a long town name ("Hollowhaven") does not fit the taskbar on a 360 pixel wide phone, so `web/check.js` fails now and then (the name is random). Sound has 2 or 3 gaps of 3 to 13 ms in 12 s, maybe a faint tick.
 - **Checkup fixes** [High]: 0.100.1, the whole checkup list, and the council election crash (0.100.2).
   - [ ] Look at the new pictures (`screenshots/check/new`) and say yes, so they become the approved set
   - [ ] Portraits still look sharp in the Messenger (the file is 40% smaller)

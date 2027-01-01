@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.101.3 (2027-01-01)
+- In the browser, the sound button is now a speaker: waves when sounds are on, a cross when they are off.
+
 ## 0.101.2 (2027-01-01)
 - Fixed: sounds in the browser came out chopped and twice as fast.
 

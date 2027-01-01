@@ -37,7 +37,9 @@ const big = browser => part(browser, browser, { width: 1500, height: 900 }, asyn
   const tick = t => +t.match(/tick (\d+)/)[1]; await p.sleep(1500); const later = await state(p); ok("the town moves", tick(later) > tick(s));
   await press(p, "start"); ok("the start menu opens", !(await hidden(p, "menu"))); await p.sleep(200); await shot("2-menu");
   await press(p, "menu-how"); ok("How to watch opens", !(await hidden(p, "how")) && await hidden(p, "menu")); await shot("3-how"); await press(p, "how-close");
-  await press(p, "sound"); await p.sleep(200); ok("the Sound button turns sounds off", /muted/.test(await state(p)) && /off/.test(await p.run("document.getElementById('sound').textContent")));
+  const speaker = () => p.run("['waves', 'cross'].filter(c => getComputedStyle(document.querySelector('#sound .' + c)).display !== 'none').join()");
+  ok("the speaker shows waves while sounds are on", /sounds on/.test(await state(p)) && await speaker() === "waves");
+  await press(p, "sound"); await p.sleep(200); ok("the speaker turns sounds off and shows a cross", /muted/.test(await state(p)) && await speaker() === "cross"); await shot("3b-muted");
   const at = await p.run("(() => { const b = document.getElementById('canvas').getBoundingClientRect(); return [b.width, b.height]; })()");
   ok("the picture is sharp", (await state(p)).includes(`screen ${at[0]}x${at[1]},`), at.join("x"));
   // A longer press than a quick click: with several browsers open at once a frame can take over 80 ms

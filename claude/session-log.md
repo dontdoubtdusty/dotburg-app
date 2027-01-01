@@ -1,6 +1,6 @@
 # Session Log
 
-Session count: 42.
+Session count: 44.
 
 **Writing this log:** one row per session, one or two lines: what was built or decided, anything left open. Design decisions go in `vision.md`; the systems themselves are described in `systems.md`.
 
@@ -74,3 +74,5 @@ Session count: 42.
 | 40 | 2026-12-31 | 0.100.2 | Fixed the crash when councillors lose an election and nobody is free for the seats (`Revote`). The new smoke check crashes on the old line and passes now; test town 9, which had crashed, plays 90 days. SMOKE (seeds 1, 2) and CHAOS (seed 4242) PASS. The owner is fine with elders of about 50 in a young town. Next: Owner: the pictures and wording on the board. Then the rest of big moments (next-session.md). |
 | 41 | 2027-01-01 | 0.101.0 | 0.101.0: Dotburg plays in the browser, live at dontdoubtdusty.com/dotburg/play/ (page A with a clock, phones get the town alone). DOTBURG WEB CHECK PASS, SMOKE PASS. Next: Move game and wiki to /games/dotburg/play and /wiki (next-session-website.md, another session). Owner: the browser card on the board. |
 | 42 | 2027-01-01 | 0.101.1 | 0.101.1: game and wiki moved to dontdoubtdusty.com/games/dotburg/play and /wiki, old links forward. Live and checked in Edge; DOTBURG WEB CHECK PASS, SMOKE PASS (seed 1). Next: Big moments build (next-session.md). Owner: the browser card on the board. |
+| 43 | 2027-01-01 | 0.101.2 | 0.101.2: browser sounds were chopped and at double speed because WebHost and InitSounds both opened the sound; now opened once. New sound part in web/check.js fails on 0.101.1, passes now. SMOKE PASS (seed 1). DOTBURG WEB CHECK FAIL only on a long random town name on a 360 px phone (board). Next: Owner listens in Firefox (board). Then the big moments build (next-session.md); a version match is due. |
+| 44 | 2027-01-01 | 0.101.3 | 0.101.3: the browser page's Sound: on button is now a speaker (waves on, cross off); the label read as an action (owner). Two new speaker checks in web/check.js pass in Edge and Firefox. SMOKE PASS (seed 1). DOTBURG WEB CHECK FAIL only on the known long town name on a 360 px phone (board). Next: Big moments build (next-session.md); a version match is due. Owner: the browser card on the board. |

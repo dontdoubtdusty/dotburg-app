@@ -27,7 +27,8 @@ public partial class Program
         // Opens the audio device and loads or makes the four sounds. Screenshot runs stay silent.
         void InitSounds()
         {
-            Raylib.InitAudioDevice();
+            // In the browser WebHost has already opened it; a second one makes every sound chopped and twice as fast
+            if (!Raylib.IsAudioDeviceReady()) Raylib.InitAudioDevice();
             if (!Raylib.IsAudioDeviceReady()) return;
             audioOn = true;
             muted = File.Exists(MutePath);

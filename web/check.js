@@ -1,5 +1,6 @@
 // Plays the browser version in a hidden Edge and Firefox, on a big screen and as a phone, and checks the page around it.
 //   node web/check.js <built folder> [folder for pictures]            ends with DOTBURG WEB CHECK PASS or FAIL
+//   node web/check.js <built folder> --sound                          only the sound part
 //   node web/check.js <built folder> [folder for pictures] --speed    frame times of a grown town, one browser at a time
 // The desktop game's own save (%APPDATA%\Dotburg) is copied in as the "old town", when there is one. It is only read.
 "use strict";
@@ -71,6 +72,19 @@ const phone = (browser, width, height) => part(`${browser} phone ${width}x${heig
   await press(p, "how-close"); await p.leave(); await p.sleep(300); const town = name(s); await p.start(); await p.sleep(500); ok("the same town after coming back", name(await state(p)) === town);
 });
 
+// Counts the sound outputs the page opens, how much sound they ask the game for, and how loud it gets.
+const EAR = `window.ear = { outs: 0, asked: 0, loud: 0 }; { const make = BaseAudioContext.prototype.createScriptProcessor, real = Object.getOwnPropertyDescriptor(ScriptProcessorNode.prototype, "onaudioprocess");
+  BaseAudioContext.prototype.createScriptProcessor = function (...a) { const node = make.apply(this, a); ear.outs++; ear.clock = this;
+    Object.defineProperty(node, "onaudioprocess", { set(f) { real.set.call(node, e => { f(e); ear.asked += e.outputBuffer.duration; for (const v of e.outputBuffer.getChannelData(0)) ear.loud = Math.max(ear.loud, Math.abs(v)); }); } }); return node; }; }`;
+
+// The sound: two outputs at once share one sound between them, so it comes out chopped and at double speed (0.101.2).
+const sound = browser => part(browser + " sound", browser, { width: 1500, height: 900, before: EAR }, async (p, ok) => {
+  await p.start(); await p.click(700, 400); await p.sleep(1000);
+  const now = () => p.run("[ear.asked, ear.clock.currentTime]"), from = await now(); await p.sleep(4000); const to = await now();
+  const outs = await p.run("ear.outs"), loud = await p.run("ear.loud"), pace = (to[0] - from[0]) / (to[1] - from[1]);
+  ok("one sound output", outs === 1, outs); ok("sounds play at normal speed", Math.abs(pace - 1) < 0.1, pace.toFixed(2) + " times"); ok("the start-up sound is heard", loud > 0.05, loud.toFixed(2));
+});
+
 // Frame times over 15 seconds.
 async function speed(browser, software) {
   const p = await open(browser, folder, { width: 1500, height: 900, software });
@@ -85,8 +99,8 @@ async function speed(browser, software) {
   if (process.argv.includes("--speed")) { await speed("edge"); await speed("firefox", true); process.exit(0); }
   const have = fs.existsSync(path.join(OLD, "town.json"));
   // Two at a time, so the PC is not flooded with browsers
-  const all = [];
-  for (const pair of [[() => big("edge"), () => big("firefox")], [() => phone("edge", 390, 780), () => phone("firefox", 360, 640)], [() => phone("edge", 844, 390), ...(have ? [() => old("firefox")] : [])]])
+  const all = [], sounds = [() => sound("edge"), () => sound("firefox")];
+  for (const pair of process.argv.includes("--sound") ? [sounds] : [sounds, [() => big("edge"), () => big("firefox")], [() => phone("edge", 390, 780), () => phone("firefox", 360, 640)], [() => phone("edge", 844, 390), ...(have ? [() => old("firefox")] : [])]])
     all.push(...(await Promise.all(pair.map(f => f()))).flat());
   for (const [good, line] of all) console.log((good ? "ok    " : "FAIL  ") + line);
   if (!have) console.log("skipped: an old town (no desktop save on this PC)");

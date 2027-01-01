@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.101.2 (2027-01-01)
+- Fixed: sounds in the browser came out chopped and twice as fast.
+
 ## 0.101.1 (2027-01-01)
 - The browser game moved to dontdoubtdusty.com/games/dotburg/play/ and the wiki to dontdoubtdusty.com/games/dotburg/wiki/. Old links still work, and your town comes along.
 

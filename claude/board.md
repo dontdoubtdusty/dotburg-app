@@ -3,9 +3,9 @@
 ## Doing
 
 ## Needs testing
-- **Dotburg in the browser** [Web]: 0.101.1, at dontdoubtdusty.com/games/dotburg/play/. Only hidden browsers on the PC tried it so far.
+- **Dotburg in the browser** [Web]: 0.101.2, at dontdoubtdusty.com/games/dotburg/play/. Only hidden browsers on the PC tried it so far.
   - [ ] On your phone: you can read it, and tapping a house shows who lives there
-  - [ ] The Messenger sounds play, and the Sound button stops them
+  - [ ] In Firefox, the Messenger sounds play clean (fixed in 0.101.2: they were chopped and too fast), and the Sound button stops them
   - [ ] Close the page, come back the next day: the same town
   - [ ] An iPhone or Safari, if someone has one
   - [ ] Say if the folder `GitHub\Dotburg Web Trial` (the three trial layouts) can go

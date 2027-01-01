@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dotburg: the desktop</title><link rel="icon" href="img/dotburg.png"><style>
+@font-face { font-family: Pixelify; src: url(img/PixelifySans.ttf); font-display: block; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { font: 18px/1.45 Tahoma, Verdana, sans-serif; color: #1b1d28; }
+h1, h2, .px { font-family: Pixelify, Tahoma, sans-serif; font-weight: normal; }
+button, a.b { font: 17px Tahoma, sans-serif; cursor: pointer; }
+:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+iframe { border: 0; display: block; width: 100%; height: 100%; }
+/* An XP window, in the game's own blue */
+.win { background: #ece9d8; border: 4px solid #0a52dc; border-top: 0; border-radius: 9px 9px 0 0; box-shadow: 0 10px 30px #0a281e66; }
+.win > header { display: flex; align-items: center; gap: 8px; margin: 0 -4px; padding: 5px 8px; border-radius: 8px 8px 0 0; color: #fff; font-weight: bold; text-shadow: 1px 1px 0 #0a2a80; background: linear-gradient(#3f8cf7, #0a52dc 18%, #0a52dc 80%, #0a46c8); }
+.win > header img { width: 22px; image-rendering: pixelated; }
+.win > header button { margin-left: auto; width: 30px; height: 30px; color: #fff; background: linear-gradient(#e98a6c, #c23d1c); border: 1px solid #fff; border-radius: 4px; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 12px 0 0; }
+.keys dt { font-weight: bold; } .keys dd { margin: 0; }
+[hidden] { display: none !important; }
+/* Dot-men out for a walk: a coloured head on a dark body, two big pixels each, as in the town */
+.walk { position: absolute; bottom: 100%; width: 8px; height: 16px; background: linear-gradient(var(--c) 50%, #20222c 50%); animation: stroll var(--t) steps(var(--n)) infinite; animation-delay: var(--d); pointer-events: none; }
+@keyframes stroll { from { transform: translateX(-20px); } to { transform: translateX(100vw); } }
+@media (prefers-reduced-motion: reduce) { .walk { animation: none; left: var(--still); } }
+</style>
+<style>
+  body { height: 100vh; overflow: hidden; display: grid; grid-template-rows: 1fr 46px; background: #5a7edc; }
+  main { position: relative; min-height: 0; }
+  nav { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; color: #fff; background: linear-gradient(#3f7de8, #1f55cf 15%, #1f55cf 85%, #0c3aa8); }
+  #start { align-self: stretch; padding: 0 30px 2px 14px; border: 0; color: #fff; font: 25px Pixelify, Tahoma; text-shadow: 1px 2px 0 #1a4a1d; display: flex; align-items: center; gap: 9px; background: linear-gradient(#6abf66, #2f7d32 22%, #2f7d32 80%, #215a24); border-radius: 0 14px 14px 0; box-shadow: 3px 0 6px #0005; }
+  #start:hover { filter: brightness(1.1); } #start img { width: 28px; image-rendering: pixelated; }
+  .task { padding: 6px 16px; border: 0; color: #fff; border-radius: 4px; background: linear-gradient(#5b95f5, #3c74dd); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .tray { margin-left: auto; align-self: stretch; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: linear-gradient(#45b2f3, #128be4 20%, #128be4 85%, #0d6cb8); border-left: 1px solid #0c3aa8; }
+  .tray button { color: #fff; background: none; border: 1px solid transparent; border-radius: 3px; padding: 4px 8px; } .tray button:hover { border-color: #fff8; }
+  .task { min-width: 0; } @media (max-width: 600px) { #start { padding: 0 18px 2px 8px; } .tray { padding: 0 4px; gap: 0; } #sound { display: none; } }
+  #clock { white-space: nowrap; padding: 0 4px; cursor: default; } @media (max-width: 600px) { #full { display: none; } }
+  nav { overflow-x: clip; min-width: 0; }
+  #menu { position: absolute; z-index: 4; left: 0; bottom: 0; width: min(440px, 100vw); border-radius: 8px 8px 0 0; border: 2px solid #1f55cf; border-bottom: 0; background: #fff; box-shadow: 4px -4px 16px #0006; }
+  #menu header { display: flex; gap: 12px; align-items: center; padding: 10px 12px; color: #fff; border-radius: 6px 6px 0 0; background: linear-gradient(#3f8cf7, #1f55cf 30%); font: 26px Pixelify; }
+  #menu header img { width: 48px; image-rendering: pixelated; border: 2px solid #fff; border-radius: 4px; }
+  #menu a, #menu .i { display: block; width: 100%; text-align: left; padding: 10px 16px; border: 0; background: none; color: #1b1d28; text-decoration: none; font: 17px Tahoma; cursor: pointer; } #menu b { display: block; } #menu small { color: #555c70; font-size: 15px; }
+  #menu a:hover, #menu .i:hover { background: #2b62bd; color: #fff; } #menu a:hover small, #menu .i:hover small { color: #fff; }
+  #how { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, 94vw); } #how div { padding: 16px 20px; }
+</style></head><body>
+<main><iframe id="game" src="game/index.html" title="Dotburg" allow="fullscreen; autoplay"></iframe>
+<section id="how" class="win" hidden><header><img src="img/dotburg.png" alt="">How to watch<button id="howx" aria-label="Close">X</button></header><div>It runs itself. You just watch. Point at a house to see who lives there, click it to meet them, and read the gossip in the Messenger.<dl class="keys"><dt>H</dt><dd>hide or show the windows</dd><dt>M</dt><dd>sounds on or off</dd><dt>F1</dt><dd>help</dd></dl></div></section>
+<section id="menu" hidden><header><img src="img/dotburg.png" alt=""><span>Dotburg</span></header><button class="i" id="mhow"><b>How to watch</b><small>It takes ten seconds</small></button><a href="https://dontdoubtdusty.com/dotburg/" target="_blank"><b>The Dotburg wiki</b><small>Who everyone is and why they riot</small></a><button class="i" id="mfull"><b>Full screen</b><small>Esc brings you back</small></button><a href="https://dontdoubtdusty.com/games.html" target="_blank"><b>More fresh games</b><small>Back to the fridge</small></a></section></main>
+<nav><button id="start" aria-expanded="false"><img src="img/dotburg.png" alt="">start</button><button class="task" id="name">Dotburg</button><div class="tray"><button id="sound">Sound</button><button id="full">Full screen</button><time id="clock"></time></div></nav>
+<script src="shared.js"></script><script>
+  const menu = on => { $('menu').hidden = !on; $('start').setAttribute('aria-expanded', on); };
+  $('start').onclick = () => menu($('menu').hidden); $('mhow').onclick = () => { menu(false); $('how').hidden = false; }; $('howx').onclick = () => $('how').hidden = true;
+  $('full').onclick = $('mfull').onclick = () => { menu(false); full(); }; $('sound').onclick = () => press('M', 77); $('name').onclick = () => town().focus();
+  addEventListener('keydown', e => { if (e.key === 'Escape') { menu(false); $('how').hidden = true; } }); addEventListener('blur', () => menu(false));
+  // The time, as on XP: the computer's own clock in the player's own style, and the date when pointed at
+  const tick = () => { const d = new Date(); $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); $('clock').title = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); setTimeout(tick, 60000 - d % 60000 + 20); };
+  tick();
+  watch((n, c) => $('name').textContent = `${n}, ${c} dot-${c === 1 ? 'man' : 'men'}`); walkers(document.querySelector('nav'));
+</script></body></html>

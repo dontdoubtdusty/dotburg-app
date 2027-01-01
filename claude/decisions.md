@@ -57,3 +57,5 @@ Decisions and rejections, newest last. Earlier ones (before 2026-11-29) live in 
 2026-12-31 Decided (Claude, easy to change, 0.100.1): since a new leader keeps their own age, older dot-men are likelier to be chosen under most rules, and much likelier under elders; a crown and a commune do not look at age. Rejected: ageing the chosen one (the owner asked for that to stop) and changing nothing (elders would be as young as anyone). Replaces the age part of the 0.100.0 entry above.
 
 2026-12-31 Decided (owner, "yes to the elders question"): elders of about 50 in a young town are fine. Nobody there is older, and they grow older with the town.
+
+2027-01-01 Decided (owner, "A, also show the time in the corner"): the website page for the browser version is layout A, the game filling the page as an XP desktop with a start button and taskbar, with a clock in the corner (the player's own time; Claude's reading). Not picked: a game page like itch.io's, and the town alone. Claude's suggestion to show the town alone on phones is not answered yet. Trial: `claude/next-session-website.md`.

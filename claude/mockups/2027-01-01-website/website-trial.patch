@@ -1,0 +1,750 @@
+diff --git orig/birb-engine/web/BirbEngine.Web.csproj new/birb-engine/web/BirbEngine.Web.csproj
+index 5e3e843..6ccbbf3 100644
+--- orig/birb-engine/web/BirbEngine.Web.csproj
++++ new/birb-engine/web/BirbEngine.Web.csproj
+@@ -22,6 +22,7 @@
+        the same raylib 6.0. -->
+   <ItemGroup>
+     <PackageReference Include="Raylib-cs" Version="8.1.0" />
++    <PackageReference Include="ImGui.NET" Version="1.91.6.1" />
+   </ItemGroup>
+ 
+   <!-- Left out: the crash box, window handling (AppWindow.cs here replaces it), video, ImGui, single instance, updates,
+@@ -29,8 +30,8 @@
+   <ItemGroup>
+     <Compile Include="*.cs" />
+     <Compile Include="..\src\*.cs" LinkBase="src" />
+-    <Compile Remove="..\src\App.cs;..\src\AppWindow.cs;..\src\BugReport.cs;..\src\Checklist.cs;..\src\ClipRecorder.cs;..\src\ImGuiHost.cs" />
+-    <Compile Remove="..\src\Mp4Writer.cs;..\src\SingleInstance.cs;..\src\Updater.cs;..\src\Wiki.cs;..\src\Tofu.cs;..\src\NoteBox.cs;..\src\ColorPairs.cs;..\src\TextSize.cs" />
++    <Compile Remove="..\src\App.cs;..\src\AppWindow.cs;..\src\BugReport.cs;..\src\Checklist.cs;..\src\ClipRecorder.cs" />
++    <Compile Remove="..\src\Mp4Writer.cs;..\src\SingleInstance.cs;..\src\Tofu.cs;..\src\NoteBox.cs;..\src\ColorPairs.cs;..\src\TextSize.cs" />
+   </ItemGroup>
+ 
+   <!-- The logo and the font, as in the desktop engine. -->
+diff --git new/birb-engine/web/RlImGui.cs new/birb-engine/web/RlImGui.cs
+new file mode 100644
+index 0000000..309e970
+--- /dev/null
++++ new/birb-engine/web/RlImGui.cs
+@@ -0,0 +1,67 @@
++using System.Runtime.CompilerServices;
++using System.Runtime.InteropServices;
++using BirbEngine;
++using ImGuiNET;
++using Raylib_cs;
++
++namespace rlImGui_cs;
++
++// The browser's stand-in for the rlImGui package, with the same names, so ImGuiHost and the games compile unchanged. The
++// package hands ImGui ordinary C# methods to call back, which a browser refuses, and makes four calls into raylib for
++// every corner it draws, which is slow there. Here the drawing is one call (native/rlimgui_draw.cpp).
++public static unsafe class rlImGui
++{
++    static IntPtr context;
++    static Texture2D fontTexture;
++    static IntPtr clipboard;
++
++    [DllImport("cimgui")] static extern int birbDrawImGui();
++
++    public static void BeginInitImGui() => ImGui.SetCurrentContext(context = ImGui.CreateContext());
++
++    public static void EndInitImGui()
++    {
++        ImGui.SetCurrentContext(context);
++        ImGuiIOPtr io = ImGui.GetIO();
++        if (io.Fonts.Fonts.Size == 0) io.Fonts.AddFontDefault();
++        io.BackendFlags |= ImGuiBackendFlags.HasMouseCursors;
++        ImGuiPlatformIOPtr platform = ImGui.GetPlatformIO();
++        platform.Platform_SetClipboardTextFn = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, byte*, void>)&SetClip;
++        platform.Platform_GetClipboardTextFn = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, byte*>)&GetClip;
++        ReloadFonts();
++    }
++
++    // Sends the letters' picture to the graphics card again.
++    public static void ReloadFonts()
++    {
++        ImGui.SetCurrentContext(context);
++        ImGuiIOPtr io = ImGui.GetIO();
++        io.Fonts.GetTexDataAsRGBA32(out byte* pixels, out int width, out int height, out int _);
++        Image image = new() { Data = pixels, Width = width, Height = height, Mipmaps = 1, Format = PixelFormat.UncompressedR8G8B8A8 };
++        if (fontTexture.Id != 0) Raylib.UnloadTexture(fontTexture);
++        fontTexture = Raylib.LoadTextureFromImage(image);
++        io.Fonts.SetTexID((IntPtr)fontTexture.Id);
++    }
++
++    public static void Begin(float dt = -1) => throw new NotSupportedException("In a browser ImGui gets its input from Birb Engine's Input: call Input.NextFrame() each frame.");
++
++    public static void End()
++    {
++        ImGui.SetCurrentContext(context);
++        ImGui.Render();
++        birbDrawImGui();
++    }
++
++    public static void Shutdown() { Raylib.UnloadTexture(fontTexture); ImGui.DestroyContext(); }
++
++    // Copy and paste inside the game only: a page may not read the real clipboard without asking.
++    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
++    static void SetClip(IntPtr ctx, byte* text)
++    {
++        Marshal.FreeCoTaskMem(clipboard);
++        clipboard = Marshal.StringToCoTaskMemUTF8(Marshal.PtrToStringUTF8((IntPtr)text) ?? "");
++    }
++
++    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
++    static byte* GetClip(IntPtr ctx) => (byte*)clipboard;
++}
+diff --git orig/birb-engine/web/Web.props new/birb-engine/web/Web.props
+index 2e864db..a2b7f30 100644
+--- orig/birb-engine/web/Web.props
++++ new/birb-engine/web/Web.props
+@@ -38,6 +38,7 @@
+ 
+   <ItemGroup>
+     <ProjectReference Include="$(MSBuildThisFileDirectory)BirbEngine.Web.csproj" />
++    <NativeFileReference Include="$(MSBuildThisFileDirectory)native\cimgui.a" />
+   </ItemGroup>
+ 
+   <!-- Hands the game's files to the .NET browser build, and writes later.json, the list birb-engine.js downloads from. -->
+diff --git new/birb-engine/web/native/build-cimgui.sh new/birb-engine/web/native/build-cimgui.sh
+new file mode 100644
+index 0000000..8ad939d
+--- /dev/null
++++ new/birb-engine/web/native/build-cimgui.sh
+@@ -0,0 +1,24 @@
++# Compiles cimgui (same version as the desktop's) into one library for .NET's browser build.
++S=SCRATCH_FOLDER
++PK=D:/Dev/dotnet-web/packs; V=3.1.56
++SDK=$(ls -d $PK/Microsoft.NET.Runtime.Emscripten.$V.Sdk.win-x64/*)
++export DOTNET_EMSCRIPTEN_LLVM_ROOT=$SDK/tools/bin DOTNET_EMSCRIPTEN_BINARYEN_ROOT=$SDK/tools
++export DOTNET_EMSCRIPTEN_NODE_JS=$(ls $PK/Microsoft.NET.Runtime.Emscripten.$V.Node.win-x64/*/tools/bin/node.exe)
++export EM_CACHE=$(ls -d $PK/Microsoft.NET.Runtime.Emscripten.$V.Cache.win-x64/*/tools/emscripten/cache)
++PY=$(ls $PK/Microsoft.NET.Runtime.Emscripten.$V.Python.win-x64/*/tools/python.exe)
++EM=$SDK/tools/emscripten
++export EM_FROZEN_CACHE=1 PYTHONUTF8=1
++cd $S/dl/cimgui
++# The varargs functions get a fixed shape: C# calls them with the text alone, and a browser refuses a call whose shape differs.
++"$PY" -I $S/fix-varargs.py cimgui.cpp cimgui.h $S/work/ || exit 1
++cp -r imgui $S/work/ 2>/dev/null; cp cimconfig.h $S/work/
++cd $S/work
++O=(); rm -f $S/native/*.o
++for f in cimgui imgui/imgui imgui/imgui_draw imgui/imgui_tables imgui/imgui_widgets imgui/imgui_demo rlimgui_draw; do
++  o=$S/native/$(basename $f).o
++  "$PY" -E "$EM/em++.py" -c -O2 -fno-exceptions -fno-rtti -msimd128 -DIMGUI_DISABLE_OBSOLETE_FUNCTIONS=1 -DImTextureID=uintptr_t -include stdint.h -I. -Iimgui $f.cpp -o $o &
++  O+=($o)
++done
++wait
++for o in "${O[@]}"; do [ -s $o ] || exit 1; done
++rm -f $S/native/cimgui.a; "$SDK/tools/bin/llvm-ar.exe" rcs $S/native/cimgui.a "${O[@]}" && ls -la $S/native
+diff --git new/birb-engine/web/native/fix-varargs.py new/birb-engine/web/native/fix-varargs.py
+new file mode 100644
+index 0000000..87bac6a
+--- /dev/null
++++ new/birb-engine/web/native/fix-varargs.py
+@@ -0,0 +1,21 @@
++import re,sys
++cpp,h,out=sys.argv[1:4]
++c=open(cpp,encoding='utf8').read(); t=open(h,encoding='utf8').read()
++n=0
++# header: drop ", ..." from declarations
++t,nh=re.subn(r'(CIMGUI_API [^;\n]*?),\s*\.\.\.\)',r'\1)',t)
++# source: body calls the V version with va_list; call it with an empty list instead
++def body(m):
++    global n; n+=1
++    return m.group(0)
++pat=re.compile(r'(CIMGUI_API [^;{\n]*?),\s*\.\.\.\)(\s*\{)(.*?)(\n\})',re.S)
++def rep(m):
++    global n; n+=1
++    b=m.group(3)
++    b=re.sub(r'va_list args;','va_list args = nullptr;',b)
++    b=re.sub(r'va_start\([^)]*\);','',b); b=re.sub(r'va_end\(args\);','',b)
++    return m.group(1)+')'+m.group(2)+b+m.group(4)
++c=pat.sub(rep,c)
++left=[l for l in c.splitlines() if '...)' in l]
++print('header',nh,'source',n,'left',left)
++open(out+'cimgui.cpp','w',encoding='utf8',newline='\n').write(c); open(out+'cimgui.h','w',encoding='utf8',newline='\n').write(t)
+diff --git new/birb-engine/web/native/rlimgui_draw.cpp new/birb-engine/web/native/rlimgui_draw.cpp
+new file mode 100644
+index 0000000..2336122
+--- /dev/null
++++ new/birb-engine/web/native/rlimgui_draw.cpp
+@@ -0,0 +1,47 @@
++// Draws ImGui's picture with raylib. In C++ because C# would need four calls into here for every corner of every triangle.
++#include "imgui.h"
++extern "C" {
++void rlBegin(int mode); void rlEnd(void); void rlSetTexture(unsigned int id); void rlVertex2f(float x, float y); void rlTexCoord2f(float x, float y);
++void rlColor4ub(unsigned char r, unsigned char g, unsigned char b, unsigned char a); void rlEnableScissorTest(void); void rlDisableScissorTest(void);
++void rlScissor(int x, int y, int width, int height); void rlDrawRenderBatchActive(void); bool rlCheckRenderBatchLimit(int vCount);
++void rlDisableBackfaceCulling(void); void rlEnableBackfaceCulling(void);
++
++// Returns the number of corners drawn. User callbacks are skipped (no app here uses them).
++int birbDrawImGui(void)
++{
++    ImDrawData* data = ImGui::GetDrawData();
++    if (!data) return 0;
++    int corners = 0;
++    rlDrawRenderBatchActive();
++    rlDisableBackfaceCulling();
++    for (ImDrawList* list : data->CmdLists)
++        for (const ImDrawCmd& cmd : list->CmdBuffer)
++        {
++            if (cmd.UserCallback || cmd.ElemCount < 3) continue;
++            float x = cmd.ClipRect.x - data->DisplayPos.x, y = cmd.ClipRect.y - data->DisplayPos.y, w = cmd.ClipRect.z - cmd.ClipRect.x, h = cmd.ClipRect.w - cmd.ClipRect.y;
++            if (w <= 0 || h <= 0) continue;
++            rlEnableScissorTest();
++            rlScissor((int)x, (int)data->DisplaySize.y - (int)(y + h), (int)w, (int)h);
++            unsigned int texture = (unsigned int)cmd.GetTexID();
++            rlBegin(4); rlSetTexture(texture);
++            for (unsigned int i = 0; i + 2 < cmd.ElemCount; i += 3)
++            {
++                if (rlCheckRenderBatchLimit(3)) { rlBegin(4); rlSetTexture(texture); }
++                for (int k = 0; k < 3; k++)
++                {
++                    const ImDrawVert& v = list->VtxBuffer[cmd.VtxOffset + list->IdxBuffer[cmd.IdxOffset + i + k]];
++                    rlColor4ub(v.col & 255, (v.col >> 8) & 255, (v.col >> 16) & 255, v.col >> 24);
++                    rlTexCoord2f(v.uv.x, v.uv.y);
++                    rlVertex2f(v.pos.x, v.pos.y);
++                }
++            }
++            rlEnd();
++            rlDrawRenderBatchActive();
++            corners += cmd.ElemCount;
++        }
++    rlSetTexture(0);
++    rlDisableScissorTest();
++    rlEnableBackfaceCulling();
++    return corners;
++}
++}
+diff --git new/birb-engine/web-imgui/ImGuiTest.csproj new/birb-engine/web-imgui/ImGuiTest.csproj
+new file mode 100644
+index 0000000..897937e
+--- /dev/null
++++ new/birb-engine/web-imgui/ImGuiTest.csproj
+@@ -0,0 +1,5 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup><AssemblyName>ImGuiTest</AssemblyName><RootNamespace>ImGuiTest</RootNamespace></PropertyGroup>
++  <Import Project="..\web\Web.props" />
++  <ItemGroup><WebPage Include="page\**\*" /></ItemGroup>
++</Project>
+diff --git new/birb-engine/web-imgui/Program.cs new/birb-engine/web-imgui/Program.cs
+new file mode 100644
+index 0000000..391de11
+--- /dev/null
++++ new/birb-engine/web-imgui/Program.cs
+@@ -0,0 +1,39 @@
++using System.Numerics;
++using BirbEngine;
++using ImGuiNET;
++using Raylib_cs;
++
++unsafe static class Program
++{
++    static int clicks; static bool box; static float slide = 0.5f; static string text = "type here"; static string sizes = ""; static Vector2 button, field;
++    static void Main() => WebHost.Run(new WebGame
++    {
++        Title = "ImGui test", ShowSplash = false,
++        Start = () =>
++        {
++            ImGuiHost.Setup();
++            // Do C#'s picture of ImGui's data and the compiled one agree? ImGui's own check, with C#'s sizes.
++            sizes = $"io {sizeof(ImGuiIO)} style {sizeof(ImGuiStyle)} vert {sizeof(ImDrawVert)} cmd {sizeof(ImDrawCmd)} ok " +
++                ImGuiNative.igDebugCheckVersionAndDataLayout(ImGuiNative.igGetVersion(), (uint)sizeof(ImGuiIO), (uint)sizeof(ImGuiStyle), (uint)sizeof(Vector2), (uint)sizeof(Vector4), (uint)sizeof(ImDrawVert), 2);
++        },
++        Frame = () =>
++        {
++            Input.NextFrame();
++            Raylib.BeginDrawing(); Raylib.ClearBackground(new Color(40, 60, 90, 255));
++            ImGuiHost.Begin();
++            ImGui.SetNextWindowPos(new Vector2(40, 40), ImGuiCond.FirstUseEver); ImGui.SetNextWindowSize(new Vector2(420, 380), ImGuiCond.FirstUseEver);
++            ImGui.Begin("A real ImGui window");
++            ImGui.Text("Plain text"); ImGui.TextColored(new Vector4(1, .8f, .2f, 1), "Colored text"); ImGui.TextDisabled("Disabled"); ImGui.TextWrapped("Wrapped text that is long enough to need a second line in this window, hopefully.");
++            if (ImGui.Button("Click me")) clicks++;
++            button = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) / 2;
++            ImGui.SameLine(); ImGui.Text($"{clicks} clicks");
++            ImGui.Checkbox("A box", ref box); ImGui.SliderFloat("Slide", ref slide, 0, 1);
++            ImGui.InputText("Text", ref text, 100); field = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) / 2 - new Vector2(60, 0);
++            if (ImGui.BeginTable("t", 2, ImGuiTableFlags.Borders)) { for (int i = 0; i < 4; i++) { ImGui.TableNextColumn(); ImGui.Text("cell " + i); } ImGui.EndTable(); }
++            ImGui.GetWindowDrawList().AddRectFilled(ImGui.GetCursorScreenPos(), ImGui.GetCursorScreenPos() + new Vector2(80, 20), 0xff3060ff, 6);
++            ImGui.End();
++            ImGuiHost.End(); Raylib.EndDrawing();
++        },
++        State = () => [$"clicks {clicks} text {text} button {button.X:0} {button.Y:0} field {field.X:0} {field.Y:0}", sizes],
++    });
++}
+diff --git new/birb-engine/web-imgui/page/index.html new/birb-engine/web-imgui/page/index.html
+new file mode 100644
+index 0000000..1ac54b9
+--- /dev/null
++++ new/birb-engine/web-imgui/page/index.html
+@@ -0,0 +1,23 @@
++<!DOCTYPE html>
++<html lang="en">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>ImGui test</title>
++<style>
++  html, body { margin: 0; height: 100%; background: #18121e; color: #fff0d6; font: 18px system-ui, sans-serif; overflow: hidden; }
++  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
++  #loading, #crash, #busy { position: fixed; inset: 0; display: grid; place-content: center; }
++  #loading div { width: 300px; height: 12px; background: #3a2c46; }
++  #bar { width: 0; height: 100%; background: #ffb03b; display: block; }
++  [hidden] { display: none !important; }
++</style>
++</head>
++<body>
++<canvas id="canvas" tabindex="0"></canvas>
++<div id="loading"><div><i id="bar"></i></div></div>
++<div id="busy" hidden><p>Open in another tab.</p><button id="busy-play">Play here</button></div>
++<div id="crash" hidden><pre id="crash-text"></pre></div>
++<script type="module" src="./birb-engine.js"></script>
++</body>
++</html>
+diff --git orig/dotburg-app/Panels.cs new/dotburg-app/Panels.cs
+index 21d2dcc..f371fd4 100644
+--- orig/dotburg-app/Panels.cs
++++ new/dotburg-app/Panels.cs
+@@ -354,7 +354,7 @@ public partial class Program
+         [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hwnd, int cmd);
+ 
+         // Is the window free to be snapped (not maximised, minimised or full screen)?
+-        static bool Snappable() => !Raylib.IsWindowMaximized() && !Raylib.IsWindowMinimized() && !Raylib.IsWindowState(ConfigFlags.BorderlessWindowMode);
++        static bool Snappable() => !InBrowser && !Raylib.IsWindowMaximized() && !Raylib.IsWindowMinimized() && !Raylib.IsWindowState(ConfigFlags.BorderlessWindowMode);
+ 
+         // After the user resizes the window (and has stopped for a moment), snaps it to the fitted size of the nearest
+         // town scale, so a drag grows or shrinks the town a step at a time and never leaves bare space. Top-left stays put.
+@@ -1047,6 +1047,16 @@ public partial class Program
+             var io = ImGui.GetIO();
+             string fonts = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Fonts");
+             string[] tries = { Path.Combine(fonts, "tahoma.ttf"), Path.Combine(fonts, "lucon.ttf"), Path.Combine(fonts, "segoeui.ttf"), Path.Combine(AppContext.BaseDirectory, "resources", "fonts", "PixelifySans.ttf") };
++#if BIRB_WEB
++            // No Windows fonts in a browser: every letter comes from resources/xp-text.bin, drawn by Windows beforehand
++            foreach (string face in XpText.Baked())
++            {
++                ImFontPtr font = XpText.AddBaked(face);
++                if (face == "tahomabd") { boldFont = font; hasBold = true; }
++                if (Sim.ChatFaces.Contains(face)) chatFonts[face] = font;
++            }
++            return;
++#endif
+             string? path = tries.FirstOrDefault(File.Exists);
+             if (path == null) { io.Fonts.AddFontDefault(); io.FontGlobalScale = 1.5f; return; }
+             // Each font is drawn by Windows' GDI renderer when it can be (XpText, XP-style crisp text), else by ImGui.
+diff --git orig/dotburg-app/Program.cs new/dotburg-app/Program.cs
+index f7ee4ae..652d8db 100644
+--- orig/dotburg-app/Program.cs
++++ new/dotburg-app/Program.cs
+@@ -1,4 +1,4 @@
+-﻿using System.Numerics;
++using System.Numerics;
+ using ImGuiNET;
+ using Raylib_cs;
+ using rlImGui_cs;
+@@ -24,6 +24,7 @@ public partial class Program
+     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
+     const string Version = "Dotburg 0.100.2";
+ 
++#if !BIRB_WEB   // a page starts in web/Web.cs
+     [STAThread]
+     static void Main(string[] args)
+     {
+@@ -35,6 +36,7 @@ public partial class Program
+             throw;
+         }
+     }
++#endif
+ 
+     partial class App
+     {
+@@ -277,11 +279,13 @@ public partial class Program
+         // after the first frame (which knows the font sizes) it is sized to the panels, then shown (the main loop's first frame, or ToolFrame).
+         unsafe void OpenWindow()
+         {
++#if !BIRB_WEB   // the page has opened the window already
+             Raylib.SetConfigFlags(ConfigFlags.ResizableWindow | ConfigFlags.VSyncHint | ConfigFlags.HiddenWindow);
+             Raylib.InitWindow(1600, 900, Version);
+             Raylib.SetWindowMinSize(MinWinW, MinWinH);
+             Raylib.SetTargetFPS(60);
+             Raylib.SetExitKey(KeyboardKey.Null);
++#endif
+ 
+             Image img = Raylib.GenImageColor(Sim.W, Sim.H, Color.Black);
+             tex = Raylib.LoadTextureFromImage(img);
+@@ -357,7 +361,7 @@ public partial class Program
+             FrameOnMaximize();
+             if (BirbEngine.Input.IsKeyPressed(KeyboardKey.M)) ToggleMute();
+             ListenForSounds();
+-            if (BirbEngine.Input.IsKeyPressed(KeyboardKey.F)) Raylib.ToggleBorderlessWindowed();
++            if (BirbEngine.Input.IsKeyPressed(KeyboardKey.F)) ToggleFull();
+         }
+ 
+         // Draws one frame: the desk, then every panel through ImGui (fed from Birb Engine Input). A picture asked for with
+diff --git orig/dotburg-app/Sounds.cs new/dotburg-app/Sounds.cs
+index bf715aa..f94e296 100644
+--- orig/dotburg-app/Sounds.cs
++++ new/dotburg-app/Sounds.cs
+@@ -134,7 +134,13 @@ public partial class Program
+             float peak = buf.Max(MathF.Abs);
+             short* data = (short*)Marshal.AllocHGlobal(buf.Length * 2);
+             for (int i = 0; i < buf.Length; i++) data[i] = (short)(buf[i] / MathF.Max(peak, 1e-4f) * 0.8f * short.MaxValue);
+-            var w = new Wave { SampleCount =(uint)buf.Length, SampleRate = Rate, SampleSize = 16, Channels = 1, Data = data };
++            var w = new Wave { 
++#if BIRB_WEB
++                FrameCount
++#else
++                SampleCount
++#endif
++                = (uint)buf.Length, SampleRate = Rate, SampleSize = 16, Channels = 1, Data = data };
+             var snd = Raylib.LoadSoundFromWave(w);
+             Marshal.FreeHGlobal((IntPtr)data);
+             return snd;
+diff --git orig/dotburg-app/XpText.cs new/dotburg-app/XpText.cs
+index c9d6b1a..8cfbc34 100644
+--- orig/dotburg-app/XpText.cs
++++ new/dotburg-app/XpText.cs
+@@ -10,10 +10,10 @@ namespace Dotburg;
+ // glyph. Like XP's "Standard" font smoothing, a font's gasp table decides per size: grid-fitted black and white
+ // pixels at text sizes, grey smoothing only where the font asks for it.
+ // Use: Add() while the fonts are loaded (between rlImGui.BeginInitImGui and EndInitImGui), Paint() after.
+-static class XpText
++public static class XpText
+ {
+     // One glyph waiting to be copied into the atlas once ImGui has packed it.
+-    record Pending(int Rect, int W, int H, byte[] Alpha);
++    record Pending(int Rect, int W, int H, byte[] Alpha, int Char = 0, float Advance = 0, Vector2 Offset = default);
+     static readonly List<Pending> pending = new();
+     static readonly List<IntPtr> keep = new();   // glyph range arrays ImGui reads at build time
+ 
+@@ -90,7 +90,7 @@ static class XpText
+                 // GDI measures the glyph from the baseline upwards; ImGui places it from the top of the line.
+                 var offset = new Vector2(gm.GlyphOriginX, tm.Ascent - gm.GlyphOriginY);
+                 int rect = io.Fonts.AddCustomRectFontGlyph(font, (ushort)ch, w, h, gm.CellIncX, offset);
+-                pending.Add(new Pending(rect, w, h, alpha));
++                pending.Add(new Pending(rect, w, h, alpha, ch, gm.CellIncX, offset));
+             }
+             return font;
+         }
+@@ -124,6 +124,72 @@ static class XpText
+         return true;
+     }
+ 
++    // ---------- Letters drawn beforehand, for the browser ----------
++    record Letter(ushort Char, int W, int H, float Advance, Vector2 Offset, byte[] Alpha);
++    record Face(string Name, float Size, float Ascent, float Descent, List<Letter> Letters);
++    static readonly List<Face> baked = new();
++    static readonly List<(ImFontPtr Font, Face Face)> bakedFonts = new();
++
++    // Every face in the file, the main font first.
++    public static IEnumerable<string> Baked()
++    {
++        using var r = new BinaryReader(new System.IO.Compression.GZipStream(File.OpenRead(Path.Combine(AppContext.BaseDirectory, "resources", "xp-text.bin")), System.IO.Compression.CompressionMode.Decompress));
++        for (int n = r.ReadInt32(); n > 0; n--)
++        {
++            var f = new Face(r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), new());
++            for (int m = r.ReadInt32(); m > 0; m--)
++            {
++                ushort c = r.ReadUInt16(); int w = r.ReadUInt16(), h = r.ReadUInt16(); float adv = r.ReadSingle(); var off = new Vector2(r.ReadSingle(), r.ReadSingle());
++                f.Letters.Add(new Letter(c, w, h, adv, off, r.ReadBytes(w * h)));
++            }
++            baked.Add(f);
++        }
++        return baked.Select(f => f.Name).ToList();
++    }
++
++    // Like Add, with the letters from the file. The stand-in font underneath only has to exist; AfterBuild gives it the real line height.
++    public static unsafe ImFontPtr AddBaked(string face)
++    {
++        Face f = baked.First(b => b.Name == face);
++        IntPtr ranges = Marshal.AllocHGlobal(3 * sizeof(ushort));
++        ((ushort*)ranges)[0] = 0x20ac; ((ushort*)ranges)[1] = 0x20ac; ((ushort*)ranges)[2] = 0;
++        keep.Add(ranges);
++        var io = ImGui.GetIO();
++        ImFontPtr font = io.Fonts.AddFontFromFileTTF(Path.Combine(AppContext.BaseDirectory, "resources", "fonts", "PixelifySans.ttf"), f.Size, null, ranges);
++        foreach (Letter l in f.Letters)
++            pending.Add(new Pending(io.Fonts.AddCustomRectFontGlyph(font, l.Char, l.W, l.H, l.Advance, l.Offset), l.W, l.H, l.Alpha));
++        bakedFonts.Add((font, f));
++        return font;
++    }
++
++    public static unsafe void AfterBuild() { foreach (var (font, f) in bakedFonts) { font.NativePtr->Ascent = f.Ascent; font.NativePtr->Descent = f.Descent; } }
++
++    // On Windows: draws every face once and writes the file (web/bake).
++    public static unsafe void Bake(string path, string fonts, params string[] faces)
++    {
++        ImGui.SetCurrentContext(ImGui.CreateContext());
++        var made = new List<(string Name, ImFontPtr Font, List<(ushort Char, Pending P)> Letters)>();
++        foreach (string face in faces)
++        {
++            int from = pending.Count;
++            if (Add(Path.Combine(fonts, face + ".ttf"), 18, face == "impact" ? 17 : 18) is not { } font) { Console.WriteLine("missing: " + face); continue; }
++            made.Add((face, font, pending.Skip(from).Select(p => ((ushort)0, p)).ToList()));
++        }
++        var atlas = ImGui.GetIO().Fonts;
++        atlas.GetTexDataAsRGBA32(out byte* _, out int _, out int _);
++        using var w = new BinaryWriter(new System.IO.Compression.GZipStream(File.Create(path), System.IO.Compression.CompressionLevel.SmallestSize));
++        w.Write(made.Count);
++        foreach (var (name, font, letters) in made)
++        {
++            w.Write(name); w.Write(font.FontSize); w.Write(font.Ascent); w.Write(font.Descent); w.Write(letters.Count);
++            foreach (var (_, p) in letters)
++            {
++                w.Write((ushort)p.Char); w.Write((ushort)p.W); w.Write((ushort)p.H); w.Write(p.Advance); w.Write(p.Offset.X); w.Write(p.Offset.Y); w.Write(p.Alpha);
++            }
++            Console.WriteLine($"{name}: {letters.Count} letters, size {font.FontSize}, ascent {font.Ascent}, descent {font.Descent}");
++        }
++    }
++
+     // XP's "Standard" smoothing: grey edges only at sizes where the font's gasp table sets the gray flag.
+     static unsafe bool WantsGray(IntPtr dc, int ppem)
+     {
+diff --git new/dotburg-app/web/Dotburg.Web.csproj new/dotburg-app/web/Dotburg.Web.csproj
+new file mode 100644
+index 0000000..4e67380
+--- /dev/null
++++ new/dotburg-app/web/Dotburg.Web.csproj
+@@ -0,0 +1,20 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <!-- Dotburg on a web page: the same code as the desktop game, started by web/Web.cs. -->
++  <PropertyGroup>
++    <AssemblyName>Dotburg</AssemblyName>
++    <RootNamespace>Dotburg</RootNamespace>
++    <EnableDefaultItems>false</EnableDefaultItems>
++    <DefineConstants>$(DefineConstants);BIRB_WEB</DefineConstants>
++  </PropertyGroup>
++  <Import Project="..\..\birb-engine\web\Web.props" />
++  <ItemGroup>
++    <Compile Include="Web.cs" />
++    <Compile Include="..\*.cs" LinkBase="src" />
++    <WebPage Include="page\**\*" />
++    <WebPage Include="..\resources\dotburg-512.png" />
++    <WebFile Include="..\resources\dotburg.png;..\resources\emoticons.png;..\resources\avatars.png;..\resources\voices.txt;..\resources\wiki.txt;..\resources\xp-text.bin" Folder="resources" />
++    <WebFile Include="..\resources\fonts\PixelifySans.ttf" Folder="resources\fonts" />
++    <WebFile Include="..\resources\sounds\*" Folder="resources\sounds" />
++    <WebFile Include="..\CHANGELOG.md" Folder="." />
++  </ItemGroup>
++</Project>
+diff --git new/dotburg-app/web/Web.cs new/dotburg-app/web/Web.cs
+new file mode 100644
+index 0000000..f69b492
+--- /dev/null
++++ new/dotburg-app/web/Web.cs
+@@ -0,0 +1,92 @@
++using System.Diagnostics;
++using BirbEngine;
++using ImGuiNET;
++using Raylib_cs;
++
++namespace Dotburg;
++
++// Dotburg on a web page: WebHost opens the window and calls one frame at a time. The save lives in the browser's storage.
++// Left out against the desktop: tool runs, updates, window snapping.
++public partial class Program
++{
++    static void Main()
++    {
++        App app = null!;
++        WebHost.Run(new WebGame
++        {
++            Title = "Dotburg",
++            Start = () =>
++            {
++                Environment.SetEnvironmentVariable("DOTBURG_DIR", WebSaves.Open("dotburg"));   // before Storage is first touched
++                app = new App();
++                app.WebStart();
++            },
++            Frame = () => app.WebFrame(),
++            Hidden = () => app.WebSave(),
++            State = () => app == null ? [] : app.WebState(),
++        });
++    }
++
++    partial class App
++    {
++        const bool InBrowser = true;
++        static void ToggleFull() => AppWindow.ToggleFullscreen();
++        int webFrame;
++        double tickMs, tickWorst, pictureMs, pictureWorst, drawMs, drawWorst; int ticks, pictures, draws;   // for the speed check
++
++        // Loads the town, or founds a new one, then the pictures, the sounds and the letters.
++        public void WebStart()
++        {
++            string test = Path.Combine(Storage.Dir, "test");   // speed check: a grown town from a fixed seed, never saved
++            TimeSpan? away = null;
++            if (File.Exists(test))
++            {
++                testing = true;
++                sim = new Sim(1); sim.FreshRegion();
++                sim.Quiet = true; sim.Earn(double.Parse(File.ReadAllText(test))); sim.Grow(); sim.Quiet = false; sim.FreshFood();
++            }
++            else
++            {
++                away = Storage.Load(sim);
++                if (away == null) { sim = new Sim(Environment.TickCount); sim.FreshRegion(); }
++                LoadOffline(); PlanCatchUp(away);
++                chronicleView.AddRange(Storage.ReadChronicleTail(200));
++            }
++            signInOn = !testing;
++            sim.Tick(0);
++            botSeen = chronicleView.Count;
++            OpenWindow();
++            XpText.AfterBuild();
++        }
++
++        public void WebFrame()
++        {
++            webFrame++;
++            Input.NextFrame();
++            double dt = Math.Min(Input.GetFrameTime() * 1000.0, 1000), before = saveAcc;
++            long t = sim.TickNo; var w = Stopwatch.StartNew();
++            bool ticked = StepTime(dt, webFrame);
++            if (ticked) Note(w, ref tickMs, ref tickWorst, ref ticks);
++            if (!testing && saveAcc < before) WebSaves.Keep();
++            w.Restart(); RefreshPicture(ticked, webFrame); if (ticked) Note(w, ref pictureMs, ref pictureWorst, ref pictures);
++            HandleKeys();
++            w.Restart(); DrawFrame(webFrame); Note(w, ref drawMs, ref drawWorst, ref draws);
++        }
++        void Note(Stopwatch w, ref double sum, ref double worst, ref int n)
++        {
++            if (webFrame < 60) return;
++            double ms = w.Elapsed.TotalMilliseconds; sum += ms; n++; worst = Math.Max(worst, ms);
++        }
++
++        public void WebSave()
++        {
++            if (testing) return;
++            Storage.FlushChronicle(sim, chronicleView); Storage.Save(sim); WebSaves.Keep();
++        }
++
++        public unsafe IEnumerable<string> WebState() => [
++            $"town {sim.Name}, tick {sim.TickNo}, {sim.Walkers.Count} dot-men, {sim.Built.Count} buildings, founded {sim.Founded}, frame {webFrame}",
++            $"ms average/worst: town tick {tickMs / Math.Max(1, ticks):0.0}/{tickWorst:0.0}, town picture {pictureMs / Math.Max(1, pictures):0.0}/{pictureWorst:0.0}, panels {drawMs / Math.Max(1, draws):0.0}/{drawWorst:0.0}",
++            $"save ok {Storage.SaveFails == 0} {Storage.SaveError}, storage {WebSaves.Working}, modal {modal}, picked {selKey}, letters {ImGui.GetFont().FindGlyphNoFallback('a').NativePtr != null} a={(ImGui.GetFont().FindGlyphNoFallback('a').NativePtr != null ? ImGui.GetFont().GetCharAdvance('a') : 0)}"];
++    }
++}
+diff --git new/dotburg-app/web/bake/Bake.csproj new/dotburg-app/web/bake/Bake.csproj
+new file mode 100644
+index 0000000..ce2df74
+--- /dev/null
++++ new/dotburg-app/web/bake/Bake.csproj
+@@ -0,0 +1,4 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
++  <ItemGroup><PackageReference Include="ImGui.NET" Version="1.91.6.1" /><Compile Include="..\..\XpText.cs" /></ItemGroup>
++</Project>
+diff --git new/dotburg-app/web/bake/Program.cs new/dotburg-app/web/bake/Program.cs
+new file mode 100644
+index 0000000..600d81f
+--- /dev/null
++++ new/dotburg-app/web/bake/Program.cs
+@@ -0,0 +1,2 @@
++// Draws Dotburg's letters with Windows and writes them to resources/xp-text.bin for the browser version.
++Dotburg.XpText.Bake(args[0], @"C:\Windows\Fonts", ["tahoma", "tahomabd", .. args[1].Split(',').Except(["tahoma", "tahomabd"])]);
+diff --git new/dotburg-app/web/checks/check-dotburg.js new/dotburg-app/web/checks/check-dotburg.js
+new file mode 100644
+index 0000000..2dda9bf
+--- /dev/null
++++ new/dotburg-app/web/checks/check-dotburg.js
+@@ -0,0 +1,37 @@
++// node check-dotburg.js <bundle>           plays it in Edge and Firefox at once
++// node check-dotburg.js <bundle> --speed    frame times, one browser at a time (Firefox without the graphics card)
++"use strict";
++const { open } = require("GITHUB_FOLDER/birb-engine/web/browser.js"), path = require("path");
++const folder = process.argv[2], W = 1510, H = 860, state = p => p.run("birbEngine.state()"), shot = (p, n) => p.picture(path.join(__dirname, `dot-${p.name}-${n}.png`));
++const KEEP = "birb-engine/dotburg/";
++async function play(b) {
++  const r = [], ok = (n, g, s) => r.push([!!g, `${b}: ${n} (${s})`]); const p = await open(b, folder, { width: W, height: H });
++  try {
++    const ms = await p.start(); await p.sleep(1500); await shot(p, "1-signin"); await p.sleep(5000);
++    let s = await state(p); ok("starts", /^town \w/.test(s), `${ms} ms, ${(p.server.sent.bytes / 1e6).toFixed(1)} MB`); await shot(p, "2-hamlet");
++    const t1 = +s.match(/tick (\d+)/)[1]; await p.sleep(2000); const t2 = +(await state(p)).match(/tick (\d+)/)[1]; ok("the town moves", t2 > t1, `tick ${t1} to ${t2}`);
++    const name = s.match(/^town (.+?), tick/)[1];
++    await p.leave(); await p.sleep(400);
++    const kept = await p.run(`Object.keys(localStorage).map(k => k + " " + localStorage.getItem(k).length).join("; ")`); ok("saved on leaving", /town\.json \d{3,}/.test(kept), kept);
++    await p.start(); await p.sleep(1000); s = await state(p); ok("the same town after a reload", s.startsWith(`town ${name},`), name);
++    await p.leave(); await p.sleep(300); await p.run(`(localStorage.clear(), localStorage.setItem("${KEEP}test", "400"), 1)`);
++    await p.start(); await p.sleep(3000); await shot(p, "3-grown"); ok("grown town", true, (await state(p)).split("\n").slice(0, 2).join(" | "));
++    for (const [x, y, n] of [[420, 420, "4-click-town"], [30, 18, "5-click-corner"]]) { await p.move(x, y); await p.sleep(400); await shot(p, n + "-hover"); await p.click(x, y); await p.sleep(500); await shot(p, n); }
++    const last = await state(p); ok("letters are there", /letters True/.test(last), last);
++    const bad = p.log.filter(l => l.startsWith("error")); ok("no errors, no missing files", !bad.length && !p.server.sent.missing.filter(m => !/favicon/.test(m)).length, [...bad, ...p.server.sent.missing].join("; ").slice(0, 600) || "none");
++  } catch (e) { ok("runs", false, e.message.slice(0, 1500)); await shot(p, "fail").catch(() => {}); }
++  await p.close(); return r;
++}
++async function time(b, software) {
++  const p = await open(b, folder, { width: W, height: H, software });
++  await p.go("empty-page.html"); await p.sleep(300); await p.run(`(localStorage.setItem("${KEEP}test", "400"), 1)`); await p.start(); await p.sleep(3000);
++  const f = await p.run(`new Promise(ok => { const g = []; let last = performance.now(); const end = last + 20000; const f = t => { const n = performance.now(); g.push(n - last); last = n; n < end ? requestAnimationFrame(f) : ok(g.slice(1)); }; requestAnimationFrame(f); })`);
++  f.sort((a, c) => a - c); const q = x => f[Math.min(f.length - 1, Math.floor(f.length * x))].toFixed(1);
++  console.log(`${b}${software ? " without graphics card" : ""}: ${(f.length / 20).toFixed(1)} frames a second, half under ${q(.5)} ms, 99% under ${q(.99)}, worst ${q(1)}\n  ${(await state(p)).split("\n").slice(0, 2).join("\n  ")}`);
++  await p.close();
++}
++(async () => {
++  if (process.argv.includes("--speed")) { await time("edge"); await time("firefox", true); process.exit(0); }
++  const all = (await Promise.all([play("edge"), play("firefox")])).flat(); for (const [g, l] of all) console.log((g ? "ok    " : "FAIL  ") + l);
++  console.log(all.every(r => r[0]) ? "DOTBURG WEB CHECK PASS" : "DOTBURG WEB CHECK FAIL"); process.exit(0);
++})();
+diff --git new/dotburg-app/web/checks/check-imgui.js new/dotburg-app/web/checks/check-imgui.js
+new file mode 100644
+index 0000000..47a2fd6
+--- /dev/null
++++ new/dotburg-app/web/checks/check-imgui.js
+@@ -0,0 +1,11 @@
++const { open } = require("GITHUB_FOLDER/birb-engine/web/browser.js");
++(async () => { let good = true;
++  await Promise.all(["edge", "firefox"].map(async b => {
++    const p = await open(b, process.argv[2], { width: 900, height: 600 });
++    try { const ms = await p.start(); await p.sleep(400); let s = await p.run("birbEngine.state()"); console.log(b, ms + " ms", (p.server.sent.bytes / 1e6).toFixed(1) + " MB", s);
++      const m = s.match(/button (\d+) (\d+) field (\d+) (\d+)/).slice(1).map(Number);
++      await p.click(m[0], m[1]); await p.sleep(300); await p.click(m[0], m[1]); await p.sleep(300); s = await p.run("birbEngine.state()"); console.log(b, s.split("\n")[0]); good &&= /clicks 2/.test(s) && /ok 1/.test(s);
++      await p.picture(`${__dirname}/imgui-${b}.png`);
++    } catch (e) { good = false; console.log(b, "FAIL", e.message); }
++    console.log(b, p.log.slice(0, 12).join("\n")); await p.close(); }));
++  console.log(good ? "IMGUI CHECK PASS" : "IMGUI CHECK FAIL"); process.exit(good ? 0 : 1); })();
+diff --git new/dotburg-app/web/checks/check-pages.js new/dotburg-app/web/checks/check-pages.js
+new file mode 100644
+index 0000000..307196f
+--- /dev/null
++++ new/dotburg-app/web/checks/check-pages.js
+@@ -0,0 +1,13 @@
++const { open } = require("GITHUB_FOLDER/birb-engine/web/browser.js"); const F = "GITHUB_FOLDER/Dotburg Web Trial";
++const alive = "(() => { try { return document.getElementById('game').contentWindow.birbEngine.state().split('\\n')[0] } catch { return '' } })()";
++async function one(b, w, h, tag) { const out = []; const p = await open(b, F, { width: w, height: h });
++  const pic = n => p.picture(`${__dirname}/page-${tag}-${n}.png`), ok = (n, g) => out.push(`${g ? "ok  " : "FAIL"} ${tag} ${n}`);
++  try {
++    await p.go("a.html"); await p.until(alive, 30); await p.sleep(6500); await pic("a"); await p.run("($('start').click(), 1)"); await p.sleep(400); await pic("a-menu"); ok("a runs, menu opens, name shown", await p.run("!$('menu').hidden && /dot-m/.test($('name').textContent)"));
++    await p.go("b.html"); await p.sleep(1200); await pic("b"); await p.run("($('cover').click(), 1)"); await p.until(alive, 30); await p.sleep(6500); await pic("b-on"); ok("b runs after the button", true);
++    await p.run("(scrollTo(0, 900), 1)"); await p.sleep(500); await pic("b-below");
++    await p.go("c.html"); await p.until(alive, 30); await p.sleep(7000); await pic("c"); ok("c runs", true);
++    for (const x of ["a", "b", "c"]) { await p.go(x + ".html"); await p.sleep(800); ok(x + " does not scroll sideways", await p.run("document.documentElement.scrollWidth <= innerWidth")); }
++    const miss = p.server.sent.missing.filter(m => !/favicon/.test(m)), bad = p.log.filter(l => l.startsWith("error")); ok("nothing missing, no errors " + [...miss, ...bad].join("; ").slice(0, 300), !miss.length && !bad.length);
++  } catch (e) { ok("runs: " + e.message.slice(0, 600), false); } await p.close(); return out; }
++(async () => { const all = (await Promise.all([one("edge", 1500, 900, "edge"), one("firefox", 1500, 900, "firefox"), one("edge", 390, 780, "small")])).flat(); console.log(all.join("\n")); console.log(all.every(l => l.startsWith("ok")) ? "PAGES PASS" : "PAGES FAIL"); process.exit(0); })();
+diff --git new/dotburg-app/web/page/index.html new/dotburg-app/web/page/index.html
+new file mode 100644
+index 0000000..493d5ae
+--- /dev/null
++++ new/dotburg-app/web/page/index.html
+@@ -0,0 +1,23 @@
++<!DOCTYPE html>
++<html lang="en">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Dotburg</title>
++<style>
++  html, body { margin: 0; height: 100%; background: #18121e; color: #fff0d6; font: 18px system-ui, sans-serif; overflow: hidden; }
++  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
++  #loading, #crash, #busy { position: fixed; inset: 0; display: grid; place-content: center; }
++  #loading div { width: 300px; height: 12px; background: #3a2c46; }
++  #bar { width: 0; height: 100%; background: #ffb03b; display: block; }
++  [hidden] { display: none !important; }
++</style>
++</head>
++<body>
++<canvas id="canvas" tabindex="0"></canvas>
++<div id="loading"><div><i id="bar"></i></div></div>
++<div id="busy" hidden><p>Open in another tab.</p><button id="busy-play">Play here</button></div>
++<div id="crash" hidden><pre id="crash-text"></pre></div>
++<script type="module" src="./birb-engine.js"></script>
++</body>
++</html>

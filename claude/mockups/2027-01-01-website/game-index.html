@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotburg</title>
+<link rel="icon" href="../img/dotburg.png">
+<style>
+  @font-face { font-family: Pixelify; src: url(../img/PixelifySans.ttf); font-display: block; }
+  html, body { margin: 0; height: 100%; background: #5a7edc; color: #fff; font: 20px Pixelify, Tahoma, sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+  #loading, #crash, #busy { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center; background: linear-gradient(#5a7edc, #7ba2e7); }
+  #loading img { width: 96px; image-rendering: pixelated; animation: hop .9s steps(3) infinite alternate; }
+  @keyframes hop { to { transform: translateY(-12px); } }
+  @media (prefers-reduced-motion: reduce) { #loading img { animation: none; } }
+  .box { width: 260px; height: 16px; padding: 3px; background: #fff; border: 1px solid #0a46c8; border-radius: 4px; }
+  /* The game's own green progress blocks */
+  #bar { display: block; width: 0; height: 100%; background: repeating-linear-gradient(90deg, #3fbf3f 0 9px, #fff 9px 11px); }
+  button { font: inherit; padding: 8px 18px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Dotburg, a tiny town that runs itself"></canvas>
+<div id="loading"><img src="../img/dotburg.png" alt=""><span>The dot-men are waking up</span><div class="box" role="progressbar" aria-label="Loading"><i id="bar"></i></div></div>
+<div id="busy" hidden><p>Your town is open in another tab.</p><button id="busy-play">Watch it here instead</button></div>
+<div id="crash" hidden><p>The town stopped. Your last save is kept.</p><pre id="crash-text"></pre></div>
+<script type="module" src="./birb-engine.js"></script>
+</body>
+</html>

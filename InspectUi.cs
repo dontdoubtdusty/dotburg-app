@@ -130,7 +130,7 @@ public partial class Program
             if (hoverDot == null) return;
             ImGui.BeginTooltip();
             BoldItem(sim.DotName(hoverDot));
-            ImGui.TextUnformatted(panelsOn ? "Click to see their page in the Messenger." : "Click to ring them; their page shows with the panels (H).");
+            if (!TownAlone) ImGui.TextUnformatted(panelsOn ? "Click to see their page in the Messenger." : "Click to ring them; their page shows with the panels (H).");
             ImGui.EndTooltip();
         }
 

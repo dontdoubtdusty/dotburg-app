@@ -1,6 +1,6 @@
 # Session Log
 
-Session count: 40.
+Session count: 42.
 
 **Writing this log:** one row per session, one or two lines: what was built or decided, anything left open. Design decisions go in `vision.md`; the systems themselves are described in `systems.md`.
 
@@ -72,3 +72,5 @@ Session count: 40.
 | 38 | 2026-12-31 | 0.100.0 | Checkup of 0.100.0, no code changed: speed level with 0.97.3, build and tests clean. Found: the Health page forgets the attacker once a wound heals (119 of 119 marks), leaders' ages jump on taking office, the band and the page use different words. Real save untouched. Next: New session: fix the whole list (claude/next-session-checkup-fixes.md). |
 | 39 | 2026-12-31 | 0.100.1 | The whole checkup list fixed (what and numbers: `checkup.md`; ages: `systems.md`, Leader health). New smoke checks fail on 0.100.0 and pass now. SMOKE (seeds 1, 2), SHOTS and CHAOS (seed 4242, 1 minute) PASS; a copy of the real save played 60,000 ticks clean. Found, not fixed: a crash at a council election with nobody free. | The crash; the owner approves the pictures; then the rest of big moments. |
 | 40 | 2026-12-31 | 0.100.2 | Fixed the crash when councillors lose an election and nobody is free for the seats (`Revote`). The new smoke check crashes on the old line and passes now; test town 9, which had crashed, plays 90 days. SMOKE (seeds 1, 2) and CHAOS (seed 4242) PASS. The owner is fine with elders of about 50 in a young town. Next: Owner: the pictures and wording on the board. Then the rest of big moments (next-session.md). |
+| 41 | 2027-01-01 | 0.101.0 | 0.101.0: Dotburg plays in the browser, live at dontdoubtdusty.com/dotburg/play/ (page A with a clock, phones get the town alone). DOTBURG WEB CHECK PASS, SMOKE PASS. Next: Move game and wiki to /games/dotburg/play and /wiki (next-session-website.md, another session). Owner: the browser card on the board. |
+| 42 | 2027-01-01 | 0.101.1 | 0.101.1: game and wiki moved to dontdoubtdusty.com/games/dotburg/play and /wiki, old links forward. Live and checked in Edge; DOTBURG WEB CHECK PASS, SMOKE PASS (seed 1). Next: Big moments build (next-session.md). Owner: the browser card on the board. |

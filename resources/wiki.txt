@@ -45,7 +45,7 @@
 @fact ...that ducks, birds and fireflies are never harmed by anything that happens in town? See [[land]].
 Welcome to the Dotburg wiki, the guide to the little pixel town that grows by itself while its window is open. It starts as one house in a field and can become a city. You do not build it and you do not rule it: you watch from the leader's seat. See [[witness]].
 
-New here? Read [[window]] first, then [[growth]] and [[dotmen]]. What changed in each version is under [[versions]].
+New here? Read [[window]] first, then [[growth]] and [[dotmen]]. It plays on a web page too, see [[browser]]. What changed in each version is under [[versions]].
 
 == witness | Watching, not ruling | Getting started
 @info Type: The way Dotburg is played
@@ -98,6 +98,21 @@ Click a dot-man on the picture, or a building and then a name, to turn the Messe
 | F1 | Open this help |
 | Esc | Close this help, a menu or the new-region question, or go back from a dot-man's page or the town overview to the contacts |
 | Backspace | Back, in this help |
+
+== browser | In the browser | Getting started
+@info Where: dontdoubtdusty.com
+@info Install: Nothing
+@info Saves: In that browser
+@cat Getting started, Interface
+@see window, clock, offline
+Dotburg also plays on a web page, with nothing to install. It is the same town with the same windows, standing on a taskbar with a start menu, a sound button, full screen and a clock that shows your own time.
+
+The town is kept in the browser you opened it in. Another browser, another device or the desktop Dotburg has a town of its own. Clearing the browser's site data clears the town too. Only one tab plays at a time; a second one offers to take over.
+
+Browsers stop a page whose tab is hidden, so the town waits while you look at another tab.
+
+## On a phone
+There is no room for the windows, so you see the town alone. Tap a building to see who lives there, and watch for the calls that rise over the picture.
 
 == clock | Time and saving | Getting started
 @image shot:night

@@ -2,7 +2,7 @@
 Asked 2027-01-01 (owner): "look at games on itch.io and other similar sites for inspo on what the finished dotman page should look like, keeping in mind there will be no users accounts or community or anything like that". Read as: the page on dontdoubtdusty.com where the game is played.
 
 ## Answer
-Let the page be part of the game. Claude's pick is layout A, the game filling the page as an XP desktop with a start button, and layout C (town only) on phones. The owner picked A the same day, with a clock in the corner; phones are still open. All three run in `GitHub\Dotburg Web Trial` (`Try Dotburg Web.bat`).
+Let the page be part of the game. Claude's pick is layout A, the game filling the page as an XP desktop with a start button, and layout C (town only) on phones. The owner picked A the same day, with a clock in the corner; phones show the town alone. All three run in `GitHub\Dotburg Web Trial` (`Try Dotburg Web.bat`).
 
 ## What was seen (first screen of each page, pictures taken in Edge)
 - The page wears the game's colors, letters and scenery: [Sandstorm](https://managore.itch.io/sandstorm), [meow](https://tak.itch.io/meow), [HopSlide](https://managore.itch.io/hopslide). itch.io says it likes to feature pages "extending the experience of their game to their itch.io page" ([docs](https://itch.io/docs/creators/design)).

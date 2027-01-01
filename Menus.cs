@@ -50,7 +50,8 @@ public partial class Program
         }
 
         // The rows of each menu.
-        MenuRow[] FileRows() => new MenuRow[]
+        // No Exit on a web page: the player closes the tab.
+        MenuRow[] FileRows() => InBrowser ? new MenuRow[] { new("Work offline", Sub: true) } : new MenuRow[]
         {
             new("Work offline", Sub: true),
             new("", Line: true),

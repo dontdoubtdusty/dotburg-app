@@ -43,12 +43,17 @@ public partial class Program
         void OpenWikiInBrowser()
         {
             if (BirbEngine.Harness.Active) return;   // a tool run (chaos clicks Help) never opens another program
+#if BIRB_WEB
+            BirbEngine.WebHost.OpenPage("https://dontdoubtdusty.com/games/dotburg/wiki/" + (helpOpen && helpPage.Length > 0 ? "#" + Uri.EscapeDataString(helpPage) : ""));
+            return;
+#else
             string path = Path.Combine(AppContext.BaseDirectory, "Dotburg Wiki.html");
             try { Wiki.WriteHtml(path, Version); }
             catch { path = Path.Combine(Path.GetTempPath(), "Dotburg Wiki.html"); Wiki.WriteHtml(path, Version); }
             string url = new Uri(path).AbsoluteUri + (helpOpen && helpPage.Length > 0 ? "#" + Uri.EscapeDataString(helpPage) : "");
             try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{url}\"") { UseShellExecute = true }); }
             catch { try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch { } }
+#endif
         }
 
         // The help window, drawn last. A full-screen see-through window holds it, so the town below ignores the

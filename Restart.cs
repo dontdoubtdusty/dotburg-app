@@ -39,7 +39,11 @@ public partial class Program
             fg.AddRectFilled(Vector2.Zero, new Vector2(sw, sh), U(0x000000, 0.35f));
 
             float line = ImGui.GetTextLineHeight();
-            string[] text =
+            string[] text = InBrowser ? new[]
+            {
+                $"Start over? {sim.Name}, its sister towns and every",
+                "conversation will be gone, and a new hamlet founded.",
+            } : new[]
             {
                 $"Start over? {sim.Name}, its sister towns and every",
                 "conversation will be gone, and a new hamlet founded.",

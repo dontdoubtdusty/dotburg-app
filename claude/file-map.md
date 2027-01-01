@@ -1,9 +1,9 @@
 # Dotburg App File Map
-<!-- file-map.js ran 2026-12-31T14:59:51Z -->
+<!-- file-map.js ran 2027-01-01T16:33:48Z -->
 
 One entry per file: what it does today. Read this first each session, then open only the files the task needs. Update it when a file is added, split, renamed or deleted, and when a file's job changes. Describe the current state only; history lives in the session log.
 
-Line counts are rough (counted by file-map.js, 2026-12-31). Files over ~400 lines are marked *. Length only flags a file to look at; a long file with one job is fine.
+Line counts are rough (counted by file-map.js, 2027-01-01). Files over ~400 lines are marked *. Length only flags a file to look at; a long file with one job is fine.
 
 ---
 
@@ -11,9 +11,11 @@ Line counts are rough (counted by file-map.js, 2026-12-31). Files over ~400 line
 
 | File | Lines | What it does |
 |---|---|---|
-| `Program.cs` | 734* | CHECK: Window (starts hidden, fitted to the panels after frame 1, then snapped on resize), main loop (fixed 110 ms ticks, pacing by attention), texture upload, test flags (each described in `CLAUDE.md` under its system), `Version`. |
+| `Program.cs` | 746* | CHECK: Window (starts hidden, fitted to the panels after frame 1, then snapped on resize), main loop (fixed 110 ms ticks, pacing by attention), texture upload, test flags (each described in `CLAUDE.md` under its system), `Version`. |
+| `web/` | | The browser version (0.101). `Web.cs` (start, one frame, save, `FitPage`: the town alone when the windows do not fit), `page/index.html` (the XP desktop round it: start menu, sound, full screen, clock), `check.js` (Edge, Firefox, phones, an old town; `--speed`), `bake/` (makes `resources/xp-text.bin`, the letters drawn by Windows). Compiles every root `.cs` except `Updates.cs`, with `BIRB_WEB` set. |
+| `Build Dotburg Web.bat` | | Builds it into `dddsite/games/dotburg/play`; live once dddsite is pushed. |
 | `Bench.cs` | 66 | `--bench N`: the fixed checkup speed run (frame work, frame interval, sim tick, start-up, memory, GCs) into `bench.txt`. |
-| `Panels.cs` | 1095* | CHECK: The Windows XP (Luna) UI: window, field, button, progress-bar and bold-text helpers, window fitting (`ChromeSizes`, `FittedSize`, `FitWindow`, `ScaleRange`, `SnapWindow`, `RefitHeight`), the frameless maximised window and its own buttons (`FrameOnMaximize`, `WindowButtons`), `DrawUi` layout filling the whole window (town window with government band and the picture, ledger, Messenger), town picture and hover outline, hover tips (building, `MoodTip` and `SisterTip` (true amounts, sources under each reason via `ReasonRow`), `FoodTip`, `ReasonRow`), font and theme. `TitleSquare`: the glossy square under every title-bar button (0.100.1). |
+| `Panels.cs` | 1105* | CHECK: The Windows XP (Luna) UI: window, field, button, progress-bar and bold-text helpers, window fitting (`ChromeSizes`, `FittedSize`, `FitWindow`, `ScaleRange`, `SnapWindow`, `RefitHeight`), the frameless maximised window and its own buttons (`FrameOnMaximize`, `WindowButtons`), `DrawUi` layout filling the whole window (town window with government band and the picture, ledger, Messenger), town picture and hover outline, hover tips (building, `MoodTip` and `SisterTip` (true amounts, sources under each reason via `ReasonRow`), `FoodTip`, `ReasonRow`), font and theme. `TitleSquare`: the glossy square under every title-bar button (0.100.1). |
 | `Sim.cs` | 357 | `Walker` and `Works` classes; sim tuning, state, helpers (`Round`, `Hash`, `Mix`, `Tint`), day and night, seasons, crier (`Say`, `Chatter`) and chronicle queue (`Note`, `Major`), `Tick`, `FreshRegion`. |
 | `Layout.cs` | 195 | Roads and lots, `Build`, `LayLots` (land left out), `DoorOf`, `Entrance`, `PaintStatic` (buildings, banners, statues, street lamps by tier into the static picture). |
 | `Land.cs` | 363 | Land (0.82): grove, pond, rocks, marsh tiles; `NewLand`, `PaintLand`, `DrawLand`, effects helpers (`LandBy`, `AcrossGrove`, `StoneK`), hover (`LandInfo`). |
@@ -53,24 +55,24 @@ Line counts are rough (counted by file-map.js, 2026-12-31). Files over ~400 line
 | `Content.cs` | 106 | Data only: build order, sprites, palettes, schemes, seasons, town names. |
 | `Messenger.cs` | 561* | Messenger data and talk: `ChatLine`, `Convo`, `Toast`, `Presence`; the Town crier chat (`CrierLine`); `Post` (writes each line in its writer's hand), `Tell`, `Gossip`, `Npc`, `SignIn`, `SignOff`, `Pop` (toasts, nudge), `Chatter2`, statuses and personal messages, the dialogue tables (`TheySay`, `WeSay`, `GossipSay`, `NpcSay`, `Mottos`), `TestChat`. |
 | `MsnSkin.cs` | 269 | The Messenger skin (0.83): MSN 7 colour schemes (`MsnSchemes`), the leader's pick (`LeaderScheme`, from traits and rule), the glossy pieces (`SkinBack`, `Pane`, `GlossButton`, `Ball`), the big toolbar (`ToolbarH`, `Toolbar`, `ToolIcon`), `DropArrow`, `Grip`. |
-| `MessengerUi.cs` | 843* | CHECK: The Messenger panel (sign-in page, me, contact groups with the Chronicle and Town crier bots, MSN 7.5 conversation, `StatusBar`; a dot-man's page in place of the middle while one is open, `InspectUi.cs`), `Rich` text with emoticons, display pictures (photo atlas or pixel portrait, `PicFrame`, `Portrait`) and buddy icons, toasts over the town picture, nudge shake. |
+| `MessengerUi.cs` | 844* | CHECK: The Messenger panel (sign-in page, me, contact groups with the Chronicle and Town crier bots, MSN 7.5 conversation, `StatusBar`; a dot-man's page in place of the middle while one is open, `InspectUi.cs`), `Rich` text with emoticons, display pictures (photo atlas or pixel portrait, `PicFrame`, `Portrait`) and buddy icons, toasts over the town picture, nudge shake. |
 | `Pals.cs` | 300 | The leader's own contacts (0.69): Friends and Blocked from the leader's bonds, the previous leader, `StepPals`, `NewLeader` (how the old leader fell becomes a bond), their chatter and the leader's replies. |
 | `Notables.cs` | 82 | Notables off the council are real dot-men (0.89.1): `Keepers` (baker, grocer, ringleader to dot-man id), `NotableOf`, `Free`, `StepKeepers`, `KeepShop`, `KeepRingleader`, `SyncKeeperChats`, `KeepersLine` for the soak. |
 | `Chronicler.cs` | 259 | The chronicler (0.69): who keeps the chronicle (`EnsureChronicler`), their voice and remarks, slant toward or against the leader, crier lines they choose to write down (`MaybeChronicle`). |
 | `Routine.cs` | 169 | Routine voices (0.65): the steward's morning report, the baker and the grocer, daily counts and voice caps, `RoutineSay`. |
 | `Hands.cs` | 278 | Writing hands (0.76): `Hand` (a person's 2006 typing quirks), `HandFor` (rolled from a seed, leaning on traits), `WriteIn` (applies it to a line, bursts, grave lines plainer), `Styled`, `WriterOf`; the shared emoticon codes `Sim.EmoCodes`; `WriteHandSamples` for `--hands`. |
 | `Voices.cs` | 462* | Voices, the dialogue generator (0.79): `VoicePart`, `VoiceBook` (reads `resources/voices.txt`), `Voices` (`Score`, `Pick`, `Message`, `ReplyKey`, `Conversation`, the known tags, events and grave events), the town side (`Book`, `MomentTags`, `SisterTags`, `LeaderTags`, `PostTurns`, `VoiceSister` for `Tell`, `VoiceNpc` for `Npc`, `VoicePal` for the leader's friends and enemies), `WriteVoiceSamples` and `SampleA` for `--voices`. |
-| `Sounds.cs` | 228 | CHECK: Messenger sounds (message, nudge, sign-in, chronicle ding, start-up chord, minimise and restore whooshes): loads `resources/sounds` or makes them in code, picks one per frame (`ListenForSounds`), mute (`ToggleMute`, M, `SpeakerButton`). |
-| `Restart.cs` | 117 | CHECK: Restart button in the town title bar, XP confirm dialog, `Restart()` (backup, archived chronicle, new region). |
+| `Sounds.cs` | 232 | CHECK: Messenger sounds (message, nudge, sign-in, chronicle ding, start-up chord, minimise and restore whooshes): loads `resources/sounds` or makes them in code, picks one per frame (`ListenForSounds`), mute (`ToggleMute`, M, `SpeakerButton`). |
+| `Restart.cs` | 121 | CHECK: Restart button in the town title bar, XP confirm dialog, `Restart()` (backup, archived chronicle, new region). |
 | `Updates.cs` | 141 | Auto-updates: the start-up check (Birb Engine `Updater`), the XP update box (Update / Later / Skip), the note after `--updated`, `--update-box` for screenshots. |
 | `Release Dotburg.bat` | 10 | Release zip through the shared release kit (`..\claude\kit\release\`); `-Upload -Notes` publishes. |
-| `XpText.cs` | 165 | Text drawn by Windows GDI as XP drew it (`GetGlyphOutline`, gasp-table smoothing), copied into the ImGui font atlas as custom glyphs (`Add`, `Paint`). |
+| `XpText.cs` | 231 | Text drawn by Windows GDI as XP drew it (`GetGlyphOutline`, gasp-table smoothing), copied into the ImGui font atlas as custom glyphs (`Add`, `Paint`). For the browser: `Bake` saves the letters, `Baked` and `AddBaked` load them. |
 | `Offline.cs` | 78 | Work offline (0.89): the player's 0, 1 or 2 hours (`offline` file), `PlanCatchUp`, `StepCatchUp` (plays the capped time away behind the sign-in page; starts and ends Dotburg Today), `CatchUpLine`. |
 | `Reigns.cs` | 112 | The roll of leaders (0.93): `Reign`, `Sim.Reigns`, `HowWords`, `OpenReign` (from `Appoint`), `CloseReign`, `RetitleReign`, `EnsureReign` (load), `ReignHeard` (the announcing line and the leader toast), `ReignSpan`, `ReignsLine` (soak). |
 | `TodayUi.cs` | 214 | CHECK: Dotburg Today after a catch-up and View > Leaders (0.93): `TodayStart`/`TodayEnd`, `TodayBox`, `LeadersBox`, `ReignRow`, `LeaderFace` (the leader portrait, shared with the Messenger), `ModalBack`, `ModalFrame`, `ScrollField`, `Heading`. |
-| `Menus.cs` | 206 | The Messenger menu bar (0.89): File (Work offline submenu, Exit), View (Leaders, Dotburg Today; 0.93), Help (Dotburg Help, the wiki in a browser, About Dotburg); `MenuBar`, `MenuLayer` (also F1), `DropDown`, `AboutBox`. |
+| `Menus.cs` | 207 | The Messenger menu bar (0.89): File (Work offline submenu, Exit; no Exit in the browser), View (Leaders, Dotburg Today; 0.93), Help (Dotburg Help, the wiki in a browser, About Dotburg); `MenuBar`, `MenuLayer` (also F1), `DropDown`, `AboutBox`. |
 | `Wiki.cs` | 163 | The wiki, Dotburg's part only (0.93.1; look 0.99.5): name, `Theme` colors, `Layout` styles, the heading font put in the page (`FontFace`), buildings drawn as SVG from their sprites (`SpriteSvg`, `SpritePixels`), picture sizes for Help (`Aspect`, `PngSize`, `ShotPath`), and pass-throughs (`Pages`, `Find`, `Runs`, `Plain`, ...) that `HelpUi.cs` uses. Reading `resources/wiki.txt`, category pages, link checks and `Dotburg Wiki.html` are `BirbEngine.Wiki` (`../birb-engine/src/Wiki.cs`, ProjectReference in `DotburgApp.csproj`). `WikiPage` is `BirbEngine.WikiPage` (global alias at the top). |
-| `HelpUi.cs` | 543* | CHECK: Help > Dotburg Help (0.91, wiki look 0.92): `OpenHelp`, `HelpBox` (XP window: Back, Main page, Open in browser, Close), `HelpContents`, `HelpPage` (own y layout, text wraps beside the infobox), `Infobox`, `DrawWikiPic`, `TocBox`, `Table`, `Boxed` (navbox, categories), `MainExtras` (portals, Did you know), `Flow` (word wrap with links), `OpenWikiInBrowser`. |
+| `HelpUi.cs` | 548* | CHECK: Help > Dotburg Help (0.91, wiki look 0.92): `OpenHelp`, `HelpBox` (XP window: Back, Main page, Open in browser, Close), `HelpContents`, `HelpPage` (own y layout, text wraps beside the infobox), `Infobox`, `DrawWikiPic`, `TocBox`, `Table`, `Boxed` (navbox, categories), `MainExtras` (portals, Did you know), `Flow` (word wrap with links), `OpenWikiInBrowser`. |
 | `Storage.cs` | 369 | Save and load (`town.json`, temp file then move), chronicle file and archive (`ArchiveChronicle`), backup before a restart (`Backup`), `DOTBURG_DIR` override for tests. |
 | `ToolRuns.cs` | 320 | Tool runs in the kit format (0.99.3; `../claude/kit/tools/README.md`, Birb Engine `Harness`): `Dotburg.exe --run smoke, shots, bench, chaos or replay [--seed N]` in a sandbox save folder; smoke (20 town days, `Rules()`, save round trip), shots (town, city, night, winter, inspect, health-healthy, health-old, health-wounded, no-panels), bench (town, city, city-bare), chaos and replay. Verdict last in `Reports\<mode>\last.txt`. |
 
@@ -86,7 +88,7 @@ Line counts are rough (counted by file-map.js, 2026-12-31). Files over ~400 line
 | `screenshots/check/approved/` | The approved shots pictures (6); `new/` beside it is gitignored. |
 | `Design.bat` | Opens the design page with the local saver, so answers can be edited on the page. |
 | `CHANGELOG.md` | CHECK: Player-facing changelog (`../claude/changelog-format.md`). |
-| `README.md`, `docs/screenshot.png` | The player README (`../claude/readme-format.md`) and its screenshot. |
+| `README.md`, `docs/screenshot.png` | CHECK: The player README (`../claude/readme-format.md`) and its screenshot. |
 | `.gitignore` | Build output and `screenshots/check/new/`. |
 | `DotburgApp.csproj` | CHECK: .NET 10, Raylib-cs 8, ImGui.NET, rlImgui-cs; copies `resources/`. |
 | `resources/voices.txt` | The Voices phrase file: tagged hand-written parts (format at its top). Check it with `--voices`. |

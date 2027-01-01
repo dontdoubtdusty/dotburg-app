@@ -22,10 +22,10 @@ if exist "%APP%\wiki-problems.txt" (
     type "%APP%\wiki-problems.txt"
 )
 
-rem The same page on the website (dddsite, served at dontdoubtdusty.com/dotburg/); commit dddsite to put it live.
+rem The same page on the website (dddsite, served at dontdoubtdusty.com/games/dotburg/wiki/); commit dddsite to put it live.
 if exist "%~dp0..\dddsite\" (
-    if not exist "%~dp0..\dddsite\dotburg\" mkdir "%~dp0..\dddsite\dotburg"
-    copy /y "%APP%\Dotburg Wiki.html" "%~dp0..\dddsite\dotburg\index.html" >nul
+    if not exist "%~dp0..\dddsite\games\dotburg\wiki\" mkdir "%~dp0..\dddsite\games\dotburg\wiki"
+    copy /y "%APP%\Dotburg Wiki.html" "%~dp0..\dddsite\games\dotburg\wiki\index.html" >nul
 )
 
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^

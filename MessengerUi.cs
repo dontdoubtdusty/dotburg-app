@@ -737,7 +737,8 @@ public partial class Program
                     var st = tr == null ? null : Sim.ChatStyles.GetValueOrDefault("t:" + tr.Key);
                     RichItem(text, st?.Col ?? Ink, 12, false, st?.Face);
                 }
-                foot = sim.Chronicler != null ? $"Written by {sim.ChroniclerName}. Also saved to chronicle.txt (*)" : "Also written to chronicle.txt (*)";
+                foot = InBrowser ? (sim.Chronicler != null ? $"Written by {sim.ChroniclerName} (*)" : "The town's own story (*)")
+                    : sim.Chronicler != null ? $"Written by {sim.ChroniclerName}. Also saved to chronicle.txt (*)" : "Also written to chronicle.txt (*)";
             }
             else
             {

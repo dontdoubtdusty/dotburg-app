@@ -8,8 +8,12 @@ flood the low streets, wanderers pass through, and now and then a comet hangs ov
 
 ![A city in summer, with a marsh and pond joined by a boardwalk](docs/screenshot.png)
 
+## Play in the browser
+Open [dontdoubtdusty.com/games/dotburg/play](https://dontdoubtdusty.com/games/dotburg/play/). Nothing to install. The town is kept in
+that browser on that device, and waits while the page is closed or its tab is hidden. On a phone you see the town alone.
+
 ## Install
-There is no release download. Dotburg runs on the owner's PC only.
+There is no release download for the desktop version; it is built on this PC.
 
 1. Install the **.NET 10** runtime if it is not there yet.
 2. Double-click **Build Dotburg.bat** in the `dotburg-app` folder and wait for **Done**.
@@ -39,7 +43,8 @@ Help > Dotburg Help in the Messenger (or F1) is the game's wiki: what every part
 Help > Open the wiki in a browser shows the same pages as a web page, `Dotburg Wiki.html` in the `Dotburg Town` folder.
 
 ## Known limits
-- Windows only, and built from source on this PC; there is no installer or signed exe.
+- The desktop version is Windows only, and built from source on this PC; there is no installer or signed exe.
+- The browser town and the desktop town are two separate towns. Clearing the browser's site data deletes the browser one.
 - No growth while closed, on purpose: new things happen while you watch.
 - Land arrived in 0.82: towns saved before that keep none until a new region starts.
 - No levers on purpose. The leader cannot be steered; you only watch and read.

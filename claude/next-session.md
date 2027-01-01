@@ -1,7 +1,7 @@
 # Next session: build the rest of "big moments" (rework, step 1)
 
 **Built 2026-12-31 in 0.100.0: points 4, 5 and 6** (attack sentences, Health page, one age). Left: 1, 2 and 3 (pennant, headline,
-story page), under version 0.101.0. Who dealt a wound is now kept (`Cond.By`); where it happened still is not. The paired towns
+story page), under version 0.102.0 (0.101.0 became the browser version). Who dealt a wound is now kept (`Cond.By`); where it happened still is not. The paired towns
 of seeds 1 and 11 came out the same apart from the new words. A version match is due.
 
 The owner said yes to building this (2026-12-31), in a new session. Why and what was rejected: the 2026-12-31 entry in

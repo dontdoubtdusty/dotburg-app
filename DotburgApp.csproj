@@ -15,6 +15,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The browser version is a project of its own (web/Dotburg.Web.csproj) -->
+    <Compile Remove="web\**" />
+    <None Remove="web\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The same art as a PNG, for the window icon and the legend panel -->
     <None Include="resources\dotburg.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="resources\emoticons.png" CopyToOutputDirectory="PreserveNewest" />

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Dotburg on a web page: the same code as the desktop game, started by web/Web.cs. Built by "Build Dotburg Web.bat". -->
+  <PropertyGroup>
+    <AssemblyName>Dotburg</AssemblyName>
+    <RootNamespace>Dotburg</RootNamespace>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <DefineConstants>$(DefineConstants);BIRB_WEB</DefineConstants>
+    <BirbImGui>true</BirbImGui>
+  </PropertyGroup>
+  <Import Project="..\..\birb-engine\web\Web.props" />
+
+  <ItemGroup>
+    <Compile Include="Web.cs" />
+    <Compile Include="..\*.cs" Exclude="..\Updates.cs" LinkBase="src" />
+    <WebPage Include="page\**\*" />
+    <WebPage Include="..\resources\dotburg.png" />
+    <WebPage Include="..\resources\fonts\PixelifySans.ttf" />
+    <WebFile Include="..\resources\dotburg.png;..\resources\emoticons.png;..\resources\avatars.png;..\resources\voices.txt;..\resources\wiki.txt;..\resources\xp-text.bin" Folder="resources" />
+    <WebFile Include="..\resources\fonts\PixelifySans.ttf" Folder="resources\fonts" />
+    <WebFile Include="..\resources\sounds\*" Folder="resources\sounds" />
+    <WebFile Include="..\CHANGELOG.md" Folder="." />
+    <!-- The pictures in Dotburg Help arrive while the town already runs -->
+    <WebLaterFile Include="..\resources\wiki-images\*.png" Folder="resources\wiki-images" />
+  </ItemGroup>
+
+</Project>

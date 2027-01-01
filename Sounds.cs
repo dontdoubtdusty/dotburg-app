@@ -134,7 +134,11 @@ public partial class Program
             float peak = buf.Max(MathF.Abs);
             short* data = (short*)Marshal.AllocHGlobal(buf.Length * 2);
             for (int i = 0; i < buf.Length; i++) data[i] = (short)(buf[i] / MathF.Max(peak, 1e-4f) * 0.8f * short.MaxValue);
+#if BIRB_WEB   // the browser's newer Raylib-cs calls it FrameCount
+            var w = new Wave { FrameCount = (uint)buf.Length, SampleRate = Rate, SampleSize = 16, Channels = 1, Data = data };
+#else
             var w = new Wave { SampleCount =(uint)buf.Length, SampleRate = Rate, SampleSize = 16, Channels = 1, Data = data };
+#endif
             var snd = Raylib.LoadSoundFromWave(w);
             Marshal.FreeHGlobal((IntPtr)data);
             return snd;

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dotburg: a tiny town that runs itself</title>
+<meta name="description" content="A tiny town that runs itself. Watch the dot-people marry, feud, riot and vote, right in your browser.">
+<meta property="og:title" content="Dotburg">
+<meta property="og:description" content="A tiny town that runs itself. Just watch.">
+<meta property="og:image" content="https://dontdoubtdusty.com/images/games/dotburg-1.webp">
+<link rel="icon" href="dotburg.png">
+<style>
+  @font-face { font-family: Pixelify; src: url(PixelifySans.ttf); font-display: block; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body { height: 100dvh; overflow: hidden; display: grid; grid-template-rows: 1fr auto; background: #5a7edc; color: #1b1d28; font: 18px/1.45 Tahoma, Verdana, sans-serif; }
+  button, a { font: 17px Tahoma, Verdana, sans-serif; cursor: pointer; }
+  :focus-visible { outline: 3px solid #ffd23f; outline-offset: -3px; }
+  main { position: relative; min-height: 0; overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+  canvas:focus-visible { outline: none; }
+
+  /* Before the town: loading, open in another tab, stopped */
+  .cover { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 20px; text-align: center; color: #fff; font: 20px Pixelify, Tahoma, sans-serif; background: linear-gradient(#5a7edc, #7ba2e7); }
+  .cover p { margin: 0; }
+  .cover button { font: inherit; padding: 8px 18px; }
+  #loading img { width: 96px; image-rendering: pixelated; animation: hop .9s steps(3) infinite alternate; }
+  @keyframes hop { to { transform: translateY(-12px); } }
+  .box { width: 260px; height: 16px; padding: 3px; background: #fff; border: 1px solid #0a46c8; border-radius: 4px; }
+  #bar { display: block; width: 0; height: 100%; background: repeating-linear-gradient(90deg, #3fbf3f 0 9px, #fff 9px 11px); }
+  #crash-text { max-width: 90vw; max-height: 40vh; overflow: auto; text-align: left; font: 14px monospace; }
+
+  /* The taskbar, in the game's own blue */
+  nav { position: relative; z-index: 3; height: 46px; display: flex; align-items: center; gap: 10px; min-width: 0; color: #fff; background: linear-gradient(#3f7de8, #1f55cf 15%, #1f55cf 85%, #0c3aa8); margin-bottom: env(safe-area-inset-bottom); overflow-x: clip; }
+  #start { align-self: stretch; padding: 0 30px 2px 14px; border: 0; color: #fff; font: 25px Pixelify, Tahoma, sans-serif; text-shadow: 1px 2px 0 #1a4a1d; display: flex; align-items: center; gap: 9px; background: linear-gradient(#6abf66, #2f7d32 22%, #2f7d32 80%, #215a24); border-radius: 0 14px 14px 0; box-shadow: 3px 0 6px #0005; }
+  #start:hover { filter: brightness(1.1); }
+  #start img { width: 28px; image-rendering: pixelated; }
+  #name { min-width: 0; padding: 6px 16px; border: 0; color: #fff; border-radius: 4px; background: linear-gradient(#5b95f5, #3c74dd); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .tray { margin-left: auto; align-self: stretch; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: linear-gradient(#45b2f3, #128be4 20%, #128be4 85%, #0d6cb8); border-left: 1px solid #0c3aa8; }
+  .tray button { color: #fff; background: none; border: 1px solid transparent; border-radius: 3px; padding: 4px 8px; white-space: nowrap; }
+  .tray button:hover { border-color: #fff8; }
+  #clock { white-space: nowrap; padding: 0 4px; cursor: default; }
+
+  #menu { position: absolute; z-index: 4; left: 0; bottom: 0; width: min(440px, 100%); max-height: 100%; overflow: auto; border-radius: 8px 8px 0 0; border: 2px solid #1f55cf; border-bottom: 0; background: #fff; box-shadow: 4px -4px 16px #0006; }
+  #menu header { display: flex; gap: 12px; align-items: center; padding: 10px 12px; color: #fff; background: linear-gradient(#3f8cf7, #1f55cf 30%); font: 26px Pixelify, Tahoma, sans-serif; }
+  #menu header img { width: 48px; image-rendering: pixelated; border: 2px solid #fff; border-radius: 4px; }
+  #menu a, #menu button { display: block; width: 100%; text-align: left; padding: 10px 16px; border: 0; background: none; color: #1b1d28; text-decoration: none; }
+  #menu b, #menu small { display: block; }
+  #menu small { color: #555c70; font-size: 15px; }
+  #menu a:hover, #menu button:hover, #menu a:hover small, #menu button:hover small { background: #2b62bd; color: #fff; }
+
+  #how { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, 94%); max-height: 96%; overflow: auto; background: #ece9d8; border: 4px solid #0a52dc; border-top: 0; border-radius: 9px 9px 0 0; box-shadow: 0 10px 30px #0a281e66; }
+  #how header { display: flex; align-items: center; gap: 8px; padding: 5px 8px; color: #fff; font-weight: bold; text-shadow: 1px 1px 0 #0a2a80; background: linear-gradient(#3f8cf7, #0a52dc 18%, #0a52dc 80%, #0a46c8); }
+  #how header img { width: 22px; image-rendering: pixelated; }
+  #how header button { margin-left: auto; width: 32px; height: 32px; color: #fff; background: linear-gradient(#e98a6c, #c23d1c); border: 1px solid #fff; border-radius: 4px; }
+  #how div { padding: 16px 20px; }
+  #how dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 12px 0 0; }
+  #how dt { font-weight: bold; } #how dd { margin: 0; }
+
+  /* Dot-men out for a walk along the taskbar: a colored head on a dark body, as in the town */
+  .walk { position: absolute; bottom: 100%; width: 8px; height: 16px; background: linear-gradient(var(--c) 50%, #20222c 50%); animation: stroll var(--t) steps(var(--n)) var(--d) infinite; pointer-events: none; }
+  @keyframes stroll { from { transform: translateX(-20px); } to { transform: translateX(100vw); } }
+  @media (prefers-reduced-motion: reduce) { .walk { animation: none; left: var(--still); } #loading img { animation: none; } }
+  @media (max-width: 600px) { #start { padding: 0 18px 2px 8px; } .tray { padding: 0 6px; } .tray button, #name span { display: none; } #name { padding: 6px 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="canvas" tabindex="0" data-big-pixels aria-label="Dotburg, a tiny town that runs itself"></canvas>
+  <div id="loading" class="cover"><img src="dotburg.png" alt=""><span>The dot-men are waking up</span><div class="box" role="progressbar" aria-label="Loading"><i id="bar"></i></div></div>
+  <div id="busy" class="cover" hidden><p>Your town is open in another tab.</p><button id="busy-play">Watch it here instead</button></div>
+  <div id="crash" class="cover" hidden><p>The town stopped. Your last save is kept.</p><button onclick="location.reload()">Open it again</button><pre id="crash-text"></pre></div>
+  <section id="how" hidden>
+    <header><img src="dotburg.png" alt="">How to watch<button id="how-close" aria-label="Close">X</button></header>
+    <div id="how-big">It runs itself. You just watch. Point at a house to see who lives there, click it to meet them, and read the gossip in the Messenger.
+      <dl><dt>H</dt><dd>hide or show the windows</dd><dt>M</dt><dd>sounds on or off</dd><dt>F</dt><dd>full screen</dd><dt>F1</dt><dd>help</dd></dl></div>
+    <div id="how-small">It runs itself. You just watch. Tap a house to see who lives there. On a bigger screen you also get the Messenger, with all the gossip.</div>
+  </section>
+  <section id="menu" hidden>
+    <header><img src="dotburg.png" alt=""><span>Dotburg</span></header>
+    <button id="menu-how"><b>How to watch</b><small>It takes ten seconds</small></button>
+    <a href="../wiki/" target="_blank"><b>The Dotburg wiki</b><small>Who everyone is and why they riot</small></a>
+    <button id="menu-sound"><b>Sounds</b><small class="sound-says">On</small></button>
+    <button id="menu-full" class="full"><b>Full screen</b><small>Esc brings you back</small></button>
+    <a href="../../../games.html#dotburg"><b>More fresh games</b><small>Back to the fridge</small></a>
+  </section>
+</main>
+<nav>
+  <button id="start" aria-expanded="false" aria-controls="menu"><img src="dotburg.png" alt="">start</button>
+  <button id="name">Dotburg</button>
+  <div class="tray"><button id="sound">Sound: on</button><button id="full" class="full">Full screen</button><time id="clock"></time></div>
+</nav>
+<script>
+  const $ = id => document.getElementById(id);
+  const toTown = () => $('canvas').focus();
+
+  // The start menu and the How to watch window
+  const menu = on => { $('menu').hidden = !on; $('start').setAttribute('aria-expanded', on); };
+  const how = on => { $('how').hidden = !on; if (!on) toTown(); };
+  $('start').onclick = () => menu($('menu').hidden);
+  $('menu-how').onclick = () => { menu(false); how(true); $('how-close').focus(); };
+  $('how-close').onclick = () => how(false);
+  $('name').onclick = toTown;
+  $('canvas').addEventListener('pointerdown', () => menu(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape') { menu(false); if (!$('how').hidden) how(false); } });
+
+  // Full screen keeps the taskbar; iPhones have none, so no button there
+  const page = document.documentElement;
+  for (const b of document.querySelectorAll('.full')) {
+    b.hidden = !page.requestFullscreen;
+    b.onclick = () => { menu(false); (document.fullscreenElement ? document.exitFullscreen() : page.requestFullscreen()).catch(() => { }); toTown(); };
+  }
+  $('sound').onclick = $('menu-sound').onclick = () => { window.birbEngine?.send('mute'); look(); toTown(); };
+
+  // The town's name, its dot-men and the sounds, once a second from the running game
+  function look() {
+    let says; try { says = window.birbEngine?.state() ?? ''; } catch { return; }
+    const m = says.match(/^town (.+?), tick \d+, (\d+) dot-men, (town alone|windows), (muted|sounds on)/);
+    if (!m) return;
+    $('name').replaceChildren(m[1], Object.assign(document.createElement('span'), { textContent: `, ${m[2]} dot-${m[2] === '1' ? 'man' : 'men'}` }));
+    const on = m[4] !== 'muted' ? 'on' : 'off';
+    $('sound').textContent = `Sound: ${on}`; $('menu-sound').querySelector('small').textContent = on === 'on' ? 'On' : 'Off';
+    $('how-big').hidden = m[3] !== 'windows'; $('how-small').hidden = m[3] === 'windows';
+  }
+  setInterval(look, 1000);
+
+  // The time, as on XP: the computer's own clock, and the date when pointed at
+  function tick() {
+    const d = new Date();
+    $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    $('clock').title = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    setTimeout(tick, 60000 - d % 60000 + 20);
+  }
+  tick();
+
+  ['#2f62d0', '#d84030', '#e8c040', '#3c9a3c', '#8a4fc0'].forEach((c, i) => {
+    const dot = document.createElement('i');
+    dot.className = 'walk';
+    dot.style.cssText = `--c:${c};--t:${70 + i * 17}s;--n:${220 + i * 30};--d:-${i * 23 + 5}s;--still:${12 + i * 17}%`;
+    document.querySelector('nav').append(dot);
+  });
+</script>
+<script type="module" src="./birb-engine.js"></script>
+</body>
+</html>

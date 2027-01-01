@@ -22,8 +22,9 @@ class OwnClock : IPowerSource
 public partial class Program
 {
     // The one version number: shows in the window title and crash.txt. major.minor.patch, see CLAUDE.md and claude/versioning.md.
-    const string Version = "Dotburg 0.100.2";
+    const string Version = "Dotburg 0.101.1";
 
+#if !BIRB_WEB   // a page starts in web/Web.cs
     [STAThread]
     static void Main(string[] args)
     {
@@ -35,6 +36,7 @@ public partial class Program
             throw;
         }
     }
+#endif
 
     partial class App
     {
@@ -62,6 +64,12 @@ public partial class Program
         bool showGovTip;             // --gov-tip: show the government tooltip in the screenshot
         bool signInOn;               // the MSN "Signing in..." screen at launch (off in screenshots unless --signin)
         double signInUntil;          // when it ends (GetTime), set on the first frame
+
+#if !BIRB_WEB   // the browser's own are in web/Web.cs
+        static bool InBrowser => false;
+        static bool TownAlone => false;   // a phone: no room for the windows
+        static void ToggleFull() => Raylib.ToggleBorderlessWindowed();
+#endif
 
         bool testing;        // a screenshot, bench or tool run: never touches the saved town, no update check, no sounds
         int fps = 60;        // the frame rate the window is paced at now (PaceWindow)
@@ -270,18 +278,22 @@ public partial class Program
             if (avatarTex.Id != 0) Raylib.UnloadTexture(avatarTex);
             CloseSounds();
             Raylib.CloseWindow();
+#if !BIRB_WEB
             if (UpdateWantsRestart) BirbEngine.Updater.Relaunch();
+#endif
         }
 
         // The window, its textures, sounds (not in test runs) and ImGui with the app's fonts and theme. It starts hidden:
         // after the first frame (which knows the font sizes) it is sized to the panels, then shown (the main loop's first frame, or ToolFrame).
         unsafe void OpenWindow()
         {
+#if !BIRB_WEB   // the page has opened the window already
             Raylib.SetConfigFlags(ConfigFlags.ResizableWindow | ConfigFlags.VSyncHint | ConfigFlags.HiddenWindow);
             Raylib.InitWindow(1600, 900, Version);
             Raylib.SetWindowMinSize(MinWinW, MinWinH);
             Raylib.SetTargetFPS(60);
             Raylib.SetExitKey(KeyboardKey.Null);
+#endif
 
             Image img = Raylib.GenImageColor(Sim.W, Sim.H, Color.Black);
             tex = Raylib.LoadTextureFromImage(img);
@@ -357,7 +369,7 @@ public partial class Program
             FrameOnMaximize();
             if (BirbEngine.Input.IsKeyPressed(KeyboardKey.M)) ToggleMute();
             ListenForSounds();
-            if (BirbEngine.Input.IsKeyPressed(KeyboardKey.F)) Raylib.ToggleBorderlessWindowed();
+            if (BirbEngine.Input.IsKeyPressed(KeyboardKey.F)) ToggleFull();
         }
 
         // Draws one frame: the desk, then every panel through ImGui (fed from Birb Engine Input). A picture asked for with

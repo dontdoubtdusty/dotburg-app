@@ -10,10 +10,10 @@ namespace Dotburg;
 // glyph. Like XP's "Standard" font smoothing, a font's gasp table decides per size: grid-fitted black and white
 // pixels at text sizes, grey smoothing only where the font asks for it.
 // Use: Add() while the fonts are loaded (between rlImGui.BeginInitImGui and EndInitImGui), Paint() after.
-static class XpText
+public static class XpText
 {
     // One glyph waiting to be copied into the atlas once ImGui has packed it.
-    record Pending(int Rect, int W, int H, byte[] Alpha);
+    record Pending(int Rect, int W, int H, byte[] Alpha, int Char = 0, float Advance = 0, Vector2 Offset = default);
     static readonly List<Pending> pending = new();
     static readonly List<IntPtr> keep = new();   // glyph range arrays ImGui reads at build time
 
@@ -90,7 +90,7 @@ static class XpText
                 // GDI measures the glyph from the baseline upwards; ImGui places it from the top of the line.
                 var offset = new Vector2(gm.GlyphOriginX, tm.Ascent - gm.GlyphOriginY);
                 int rect = io.Fonts.AddCustomRectFontGlyph(font, (ushort)ch, w, h, gm.CellIncX, offset);
-                pending.Add(new Pending(rect, w, h, alpha));
+                pending.Add(new Pending(rect, w, h, alpha, ch, gm.CellIncX, offset));
             }
             return font;
         }
@@ -122,6 +122,72 @@ static class XpText
         }
         pending.Clear();
         return true;
+    }
+
+    // ---------- Letters drawn beforehand, for the browser ----------
+    record Letter(ushort Char, int W, int H, float Advance, Vector2 Offset, byte[] Alpha);
+    record Face(string Name, float Size, float Ascent, float Descent, List<Letter> Letters);
+    static readonly List<Face> baked = new();
+    static readonly List<(ImFontPtr Font, Face Face)> bakedFonts = new();
+
+    // Every face in the file, the main font first.
+    public static IEnumerable<string> Baked()
+    {
+        using var r = new BinaryReader(new System.IO.Compression.GZipStream(File.OpenRead(Path.Combine(AppContext.BaseDirectory, "resources", "xp-text.bin")), System.IO.Compression.CompressionMode.Decompress));
+        for (int n = r.ReadInt32(); n > 0; n--)
+        {
+            var f = new Face(r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), new());
+            for (int m = r.ReadInt32(); m > 0; m--)
+            {
+                ushort c = r.ReadUInt16(); int w = r.ReadUInt16(), h = r.ReadUInt16(); float adv = r.ReadSingle(); var off = new Vector2(r.ReadSingle(), r.ReadSingle());
+                f.Letters.Add(new Letter(c, w, h, adv, off, r.ReadBytes(w * h)));
+            }
+            baked.Add(f);
+        }
+        return baked.Select(f => f.Name).ToList();
+    }
+
+    // Like Add, with the letters from the file. The stand-in font underneath only has to exist; AfterBuild gives it the real line height.
+    public static unsafe ImFontPtr AddBaked(string face)
+    {
+        Face f = baked.First(b => b.Name == face);
+        IntPtr ranges = Marshal.AllocHGlobal(3 * sizeof(ushort));
+        ((ushort*)ranges)[0] = 0x20ac; ((ushort*)ranges)[1] = 0x20ac; ((ushort*)ranges)[2] = 0;
+        keep.Add(ranges);
+        var io = ImGui.GetIO();
+        ImFontPtr font = io.Fonts.AddFontFromFileTTF(Path.Combine(AppContext.BaseDirectory, "resources", "fonts", "PixelifySans.ttf"), f.Size, null, ranges);
+        foreach (Letter l in f.Letters)
+            pending.Add(new Pending(io.Fonts.AddCustomRectFontGlyph(font, l.Char, l.W, l.H, l.Advance, l.Offset), l.W, l.H, l.Alpha));
+        bakedFonts.Add((font, f));
+        return font;
+    }
+
+    public static unsafe void AfterBuild() { foreach (var (font, f) in bakedFonts) { font.NativePtr->Ascent = f.Ascent; font.NativePtr->Descent = f.Descent; } }
+
+    // On Windows: draws every face once and writes the file (web/bake).
+    public static unsafe void Bake(string path, string fonts, params string[] faces)
+    {
+        ImGui.SetCurrentContext(ImGui.CreateContext());
+        var made = new List<(string Name, ImFontPtr Font, List<(ushort Char, Pending P)> Letters)>();
+        foreach (string face in faces)
+        {
+            int from = pending.Count;
+            if (Add(Path.Combine(fonts, face + ".ttf"), 18, face == "impact" ? 17 : 18) is not { } font) { Console.WriteLine("missing: " + face); continue; }
+            made.Add((face, font, pending.Skip(from).Select(p => ((ushort)0, p)).ToList()));
+        }
+        var atlas = ImGui.GetIO().Fonts;
+        atlas.GetTexDataAsRGBA32(out byte* _, out int _, out int _);
+        using var w = new BinaryWriter(new System.IO.Compression.GZipStream(File.Create(path), System.IO.Compression.CompressionLevel.SmallestSize));
+        w.Write(made.Count);
+        foreach (var (name, font, letters) in made)
+        {
+            w.Write(name); w.Write(font.FontSize); w.Write(font.Ascent); w.Write(font.Descent); w.Write(letters.Count);
+            foreach (var (_, p) in letters)
+            {
+                w.Write((ushort)p.Char); w.Write((ushort)p.W); w.Write((ushort)p.H); w.Write(p.Advance); w.Write(p.Offset.X); w.Write(p.Offset.Y); w.Write(p.Alpha);
+            }
+            Console.WriteLine($"{name}: {letters.Count} letters, size {font.FontSize}, ascent {font.Ascent}, descent {font.Descent}");
+        }
     }
 
     // XP's "Standard" smoothing: grey edges only at sizes where the font's gasp table sets the gray flag.

@@ -354,7 +354,7 @@ public partial class Program
         [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hwnd, int cmd);
 
         // Is the window free to be snapped (not maximised, minimised or full screen)?
-        static bool Snappable() => !Raylib.IsWindowMaximized() && !Raylib.IsWindowMinimized() && !Raylib.IsWindowState(ConfigFlags.BorderlessWindowMode);
+        static bool Snappable() => !InBrowser && !Raylib.IsWindowMaximized() && !Raylib.IsWindowMinimized() && !Raylib.IsWindowState(ConfigFlags.BorderlessWindowMode);
 
         // After the user resizes the window (and has stopped for a moment), snaps it to the fitted size of the nearest
         // town scale, so a drag grows or shrinks the town a step at a time and never leaves bare space. Top-left stays put.
@@ -1035,7 +1035,7 @@ public partial class Program
             BoldItem(title);
             ImGui.Separator();
             foreach (var l in lines) ImGui.TextWrapped(Esc(l));
-            if (!land && sim.PeopleOfLot(hoverRank).Count > 0) ImGui.TextDisabled("Click to see who is here.");
+            if (!land && !TownAlone && sim.PeopleOfLot(hoverRank).Count > 0) ImGui.TextDisabled("Click to see who is here.");
             ImGui.PopTextWrapPos();
             ImGui.EndTooltip();
         }
@@ -1047,6 +1047,16 @@ public partial class Program
             var io = ImGui.GetIO();
             string fonts = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Fonts");
             string[] tries = { Path.Combine(fonts, "tahoma.ttf"), Path.Combine(fonts, "lucon.ttf"), Path.Combine(fonts, "segoeui.ttf"), Path.Combine(AppContext.BaseDirectory, "resources", "fonts", "PixelifySans.ttf") };
+#if BIRB_WEB
+            // No Windows fonts in a browser: every letter comes from resources/xp-text.bin, drawn by Windows beforehand (web/bake)
+            foreach (string face in XpText.Baked())
+            {
+                ImFontPtr font = XpText.AddBaked(face);
+                if (face == "tahomabd") { boldFont = font; hasBold = true; }
+                if (Sim.ChatFaces.Contains(face)) chatFonts[face] = font;
+            }
+            return;
+#endif
             string? path = tries.FirstOrDefault(File.Exists);
             if (path == null) { io.Fonts.AddFontDefault(); io.FontGlobalScale = 1.5f; return; }
             // Each font is drawn by Windows' GDI renderer when it can be (XpText, XP-style crisp text), else by ImGui.

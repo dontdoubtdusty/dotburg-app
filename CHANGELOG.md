@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.101.1 (2027-01-01)
+- The browser game moved to dontdoubtdusty.com/games/dotburg/play/ and the wiki to dontdoubtdusty.com/games/dotburg/wiki/. Old links still work, and your town comes along.
+
+## 0.101.0 (2027-01-01)
+- Dotburg plays in your browser, with nothing to install, at dontdoubtdusty.com/dotburg/play/. It has its own taskbar with a start menu and a clock, and your town is kept in that browser.
+- On a phone you get the town by itself: tap a house to see who lives there.
+
 ## 0.100.2 (2026-12-31)
 - Fixed: Dotburg could close by itself when councillors lost an election and nobody in town was free to take their seats.
 
